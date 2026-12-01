@@ -9,6 +9,7 @@ import { GenericObjectService } from './services/generic-object.service';
 import { LanguageService } from './services/language.service';
 import { CustomTranslationService } from './services/custom-translation.service';
 import { CrxObjectService } from './services/crx-object-service';
+import { PwaInstallService } from './services/pwa-install.service';
 
 @Component({
   standalone: false,
@@ -29,7 +30,10 @@ export class AppComponent {
     private customTranslationService: CustomTranslationService,
     private platform: Platform,
     private router: Router,
-    private storage: Storage
+    private storage: Storage,
+    // Instantiated here so the 'beforeinstallprompt' listener is registered
+    // early, before the login page (which shows the install button) is created.
+    public pwaInstallService: PwaInstallService
   ) {
     console.log("AppComponenet ngOnInit");
     this.storage.create();

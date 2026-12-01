@@ -35,11 +35,12 @@
                 "input": "node_modules/ionicons/dist/ionicons/svg",
                 "output": "./svg"
               },
-	      "src/manifest.json"
-	      }
+              "src/manifest.json"
             ],
             "styles": ["src/global.scss", "src/theme/ion-custom.scss", "src/theme/cranix-custom.scss", "src/theme/fonts.css", "src/theme/variables.scss"],
-            "scripts": []
+            "scripts": [],
+            "serviceWorker": true,
+            "ngswConfigPath": "ngsw-config.json"
           },
           "configurations": {
 	    "android": {

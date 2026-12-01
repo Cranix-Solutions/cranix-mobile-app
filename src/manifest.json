@@ -2,6 +2,8 @@
   "name": "CRANIX",
   "short_name": "CRANIX",
   "display": "standalone",
+  "id": "/",
+  "scope": "/",
   "start_url": "/",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
@@ -10,17 +12,17 @@
     {
       "src": "assets/icon/icon-192.png",
       "sizes": "192x192",
-      "type": "assets/image/png"
+      "type": "image/png"
     },
     {
       "src": "assets/icon/icon-512.png",
       "sizes": "512x512",
-      "type": "assets/image/png"
+      "type": "image/png"
     },
     {
       "src": "assets/icon/icon-180.png",
       "sizes": "180x180",
-      "type": "assets/image/png"
+      "type": "image/png"
     }
   ]
 }

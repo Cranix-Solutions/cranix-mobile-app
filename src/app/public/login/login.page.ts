@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 //Own modules
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { PwaInstallService } from 'src/app/services/pwa-install.service';
 import { SystemService } from 'src/app/services/system.service';
 import { LoginForm } from 'src/app/shared/models/server-models';
 
@@ -18,9 +19,11 @@ export class LoginPage implements OnInit {
     totp: boolean = false;
     totppin: string = "";
     user: LoginForm;
+    isIosHelpOpen: boolean = false;
 
     constructor(
         public authService: AuthenticationService,
+        public pwaInstall: PwaInstallService,
         private systemService: SystemService,
         private objectService: GenericObjectService,
     ) { }
@@ -32,6 +35,14 @@ export class LoginPage implements OnInit {
 
     login(): void {
         this.authService.setUpSession(this.user, this.instituteName);
+    }
+
+    async installApp(): Promise<void> {
+        await this.pwaInstall.install();
+    }
+
+    showIosInstallHelp(): void {
+        this.isIosHelpOpen = true;
     }
 
     checkPin() {
