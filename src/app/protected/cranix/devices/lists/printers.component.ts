@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController, PopoverController, ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { Storage } from '@ionic/storage-angular';
@@ -18,6 +18,7 @@ import { YesNoBTNRenderer } from 'src/app/pipes/ag-yesno-renderer';
   standalone: false,
   selector: 'cranix-printers',
   templateUrl: './printers.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./printers.component.scss'],
 })
 export class PrintersComponent {

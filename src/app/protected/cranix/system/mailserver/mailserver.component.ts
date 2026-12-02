@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';
@@ -9,6 +9,7 @@ import { MailAccess } from 'src/app/shared/models/server-models'
   standalone: false,
     selector: 'app-mailserver',
   templateUrl: './mailserver.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./mailserver.component.scss'],
 })
 export class MailserverComponent implements OnInit {

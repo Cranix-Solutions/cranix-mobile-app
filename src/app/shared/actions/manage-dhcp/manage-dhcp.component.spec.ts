@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { ManageDhcpComponent } from './manage-dhcp.component';
@@ -7,7 +7,7 @@ describe('ManageDhcpComponent', () => {
   let component: ManageDhcpComponent;
   let fixture: ComponentFixture<ManageDhcpComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ManageDhcpComponent ],
       imports: [IonicModule.forRoot()]

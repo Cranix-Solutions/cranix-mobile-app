@@ -1,5 +1,5 @@
 import { ICellRendererAngularComp } from "ag-grid-angular";
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ToastController } from '@ionic/angular';
 //Own Stuff
 import { CephalixService } from 'src/app/services/cephalix.service';
@@ -8,6 +8,7 @@ import { WindowRef } from 'src/app/shared/models/ohters'
 @Component({
     standalone: false,
     selector: 'uuid-cell',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if(noteUse){
     <button  class="icon-button" (click)="openNote($event)" matTooltip="{{'note' | translate }}">

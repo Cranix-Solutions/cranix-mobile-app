@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 //Own stuff
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { LanguageService } from 'src/app/services/language.service';
@@ -9,6 +9,7 @@ import { SoftwareStatus } from 'src/app/shared/models/data-model';
   standalone: false,
     selector: 'cranix-software-status',
   templateUrl: './software-status.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./software-status.component.scss'],
 })
 export class SoftwareStatusComponent {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Platform } from '@ionic/angular'
 import { Location } from '@angular/common'
 import { Router } from '@angular/router';
@@ -16,6 +16,7 @@ import { PwaUpdateService } from './services/pwa-update.service';
   standalone: false,
   selector: 'app-root',
   templateUrl: 'app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['app.component.scss']
 })
 export class AppComponent {

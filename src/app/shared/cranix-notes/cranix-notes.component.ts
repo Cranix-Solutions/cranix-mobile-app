@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController, AlertController } from '@ionic/angular'
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GroupsService } from 'src/app/services/groups.service';
@@ -18,6 +18,7 @@ export interface MemberGradeRow {
     standalone: false,
     selector: 'cranix-notes',
     templateUrl: './cranix-notes.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './cranix-notes.component.css'
 })
 export class CranixNotesComponent implements OnInit {

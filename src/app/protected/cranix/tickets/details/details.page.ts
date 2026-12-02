@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController, IonContent } from '@ionic/angular';
 
@@ -14,6 +14,7 @@ import { CrxTicket, CrxTicketArticle } from 'src/app/shared/models/data-model';
   standalone: false,
   selector: 'cranix-crxticket-details',
   templateUrl: './details.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./details.page.scss'],
 })
 export class DetailsPage implements OnInit, OnDestroy {

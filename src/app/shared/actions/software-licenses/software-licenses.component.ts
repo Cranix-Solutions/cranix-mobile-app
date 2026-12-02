@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SoftwareService } from 'src/app/services/softwares.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { License, Software } from 'src/app/shared/models/data-model';
@@ -9,6 +9,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
   standalone: false,
     selector: 'cranix-software-licenses',
   templateUrl: './software-licenses.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./software-licenses.component.scss'],
 })
 export class SoftwareLicensesComponent implements OnInit {

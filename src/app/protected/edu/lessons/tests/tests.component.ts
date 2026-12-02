@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { ChallengesService } from 'src/app/services/challenges.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -9,6 +9,7 @@ import { CrxChallenge } from 'src/app/shared/models/data-model';
   standalone: false,
     selector: 'app-tests',
   templateUrl: './tests.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../challenges/challenges.component.scss', './tests.component.scss'],
 })
 export class TestsComponent implements OnInit {

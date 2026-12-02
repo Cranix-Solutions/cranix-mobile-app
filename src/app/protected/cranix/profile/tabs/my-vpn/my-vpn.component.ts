@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { SelfManagementService } from 'src/app/services/selfmanagement.service';
 import { takeWhile } from 'rxjs/internal/operators/takeWhile';
@@ -8,6 +8,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
   standalone: false,
     selector: 'cranix-my-vpn',
   templateUrl: './my-vpn.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./my-vpn.component.scss'],
 })
 export class MyVPNComponent implements OnDestroy {

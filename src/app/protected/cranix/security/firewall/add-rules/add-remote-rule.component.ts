@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RemoteRule } from 'src/app/shared/models/secutiry-model';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { ModalController } from '@ionic/angular';
@@ -9,6 +9,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
   selector: 'cranix-add-remote-rule',
   templateUrl: './add-remote-rule.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-remote-rule.component.scss'],
 })
 export class AddRemoteRuleComponent implements OnInit {

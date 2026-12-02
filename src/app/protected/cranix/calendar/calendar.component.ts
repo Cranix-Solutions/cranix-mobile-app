@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, OnInit } from '@angular/core';
+import { Component, ElementRef, ViewChild, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { GestureController } from '@ionic/angular';
 import { CalendarOptions, DateSelectArg, EventChangeArg, EventClickArg } from '@fullcalendar/core';
 import interactionPlugin from '@fullcalendar/interaction';
@@ -20,6 +20,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
   standalone: false,
     selector: 'crx-calendar',
   templateUrl: './calendar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './calendar.component.css'
 })
 export class CalendarComponent implements OnInit {

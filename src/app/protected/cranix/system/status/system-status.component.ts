@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { Storage } from '@ionic/storage-angular';
 //Own stuff
@@ -14,6 +14,7 @@ import { CreateSupport } from 'src/app/shared/actions/create-support/create-supp
   standalone: false,
     selector: 'cranix-system-status',
   templateUrl: './system-status.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./system-status.component.scss'],
 })
 export class SystemStatusComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Output, EventEmitter, forwardRef, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter, forwardRef, SimpleChanges, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -7,6 +7,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     selector: 'cranix-search',
   templateUrl: './cranix-search.component.html',
   styleUrl: './cranix-search.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [{
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => CranixSearchComponent),

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { IdRequest, User } from 'src/app/shared/models/data-model';
 import { SelfManagementService } from 'src/app/services/selfmanagement.service';
 import { takeWhile } from 'rxjs/internal/operators/takeWhile';
@@ -13,6 +13,7 @@ import { LanguageService } from 'src/app/services/language.service';
   standalone: false,
     selector: 'cranix-myself',
   templateUrl: './myself.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./myself.component.scss'],
 })
 export class MyselfComponent implements OnInit, OnDestroy {

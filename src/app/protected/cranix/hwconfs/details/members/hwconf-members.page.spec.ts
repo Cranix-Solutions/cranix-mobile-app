@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { HwconfMembersPage } from './hwconf-members.page';
@@ -7,7 +7,7 @@ describe('HwconfMembersPage', () => {
   let component: HwconfMembersPage;
   let fixture: ComponentFixture<HwconfMembersPage>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ HwconfMembersPage ],
       imports: [IonicModule.forRoot()]

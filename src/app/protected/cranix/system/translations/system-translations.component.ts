@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController } from '@ionic/angular';
 import { LanguageService } from 'src/app/services/language.service';
 import { CustomTranslationService, TranslationOverrides } from 'src/app/services/custom-translation.service';
@@ -14,6 +14,7 @@ interface TranslationRow {
   standalone: false,
   selector: 'cranix-system-translations',
   templateUrl: './system-translations.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./system-translations.component.scss'],
 })
 export class SystemTranslationsComponent implements OnInit, OnDestroy {

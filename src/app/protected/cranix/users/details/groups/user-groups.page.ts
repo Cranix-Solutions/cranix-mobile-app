@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { ModalController } from '@ionic/angular';
 
@@ -11,6 +11,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
   selector: 'cranix-user-groups',
   templateUrl: './user-groups.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./user-groups.page.scss'],
 })
 export class UserGroupsPage implements OnInit {

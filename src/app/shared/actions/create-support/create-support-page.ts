@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { SystemService } from 'src/app/services/system.service';
@@ -12,6 +12,7 @@ import { Institute } from '../../models/cephalix-data-model';
     standalone: false,
     selector: 'create-support-page',
     styleUrls: ['./create-support.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: 'create-support.html'
   })
   export class CreateSupport implements OnInit {

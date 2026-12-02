@@ -247,7 +247,7 @@
                    <div class="crx-item" style="margin: 6 0 6 0; ">
                        <div class="crx-text">
                            <ion-icon slot="start" [name]="getTypeConfig(note.noteType)?.icon || 'document'"
-                                  [color]="getTypeConfig(note.noteType)?.color">
+                                  [color]="$safeNavigationMigration(getTypeConfig(note.noteType)?.color)">
                            </ion-icon>
                        </div>
                        <div class="crx-text-fix">{{ noteDataPreview(note) }}</div>

@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { SystemService } from 'src/app/services/system.service';
 
 @Component({
   standalone: false,
     selector: 'cranix-access-log',
   templateUrl: './access-log.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./access-log.component.scss'],
 })
 export class AccessLogComponent {

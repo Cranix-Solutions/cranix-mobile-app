@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { OutgoingRule } from 'src/app/shared/models/secutiry-model';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { ModalController } from '@ionic/angular';
@@ -13,6 +13,7 @@ class SourceObject {
   standalone: false,
     selector: 'cranix-add-outgoing-rule',
   templateUrl: './add-outgoing-rule.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-outgoing-rule.component.scss'],
 })
 export class AddOutgoingRuleComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Platform } from '@angular/cdk/platform';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -9,6 +9,7 @@ import { Crx2fa } from 'src/app/shared/models/server-models';
   standalone: false,
     selector: 'app-my-crx2fa',
   templateUrl: './my-crx2fa.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./my-crx2fa.component.scss'],
 })
 export class MyCrx2faComponent implements OnInit {

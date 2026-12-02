@@ -1,4 +1,4 @@
-import { Component, Inject, Input, LOCALE_ID, OnInit } from '@angular/core';
+import { Component, Inject, Input, LOCALE_ID, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { formatDate } from '@angular/common';
 import { PopoverController, ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
@@ -18,6 +18,7 @@ import { GroupsService } from 'src/app/services/groups.service';
   standalone: false,
     selector: 'cranix-mygroups',
   templateUrl: './mygroups.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./mygroups.page.scss'],
 })
 export class MyGroupsPage implements OnInit {
@@ -154,6 +155,7 @@ export class MyGroupsPage implements OnInit {
 @Component({
   standalone: false,
     selector: 'cranix-add-edit-guest',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './add-edit-guest.html'
 })
 export class AddEditGuestPage {

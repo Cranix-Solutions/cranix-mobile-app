@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { SetquotaComponent } from './setquota.component';
@@ -7,7 +7,7 @@ describe('SetquotaComponent', () => {
   let component: SetquotaComponent;
   let fixture: ComponentFixture<SetquotaComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SetquotaComponent ],
       imports: [IonicModule.forRoot()]

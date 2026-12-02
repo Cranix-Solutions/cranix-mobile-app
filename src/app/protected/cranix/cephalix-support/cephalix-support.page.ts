@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { IonContent, ModalController } from '@ionic/angular';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -12,6 +12,7 @@ import { SupportRequest } from 'src/app/shared/models/data-model';
   standalone: false,
   selector: 'app-cephalix-support',
   templateUrl: './cephalix-support.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cephalix-support.page.scss'],
 })
 export class CephalixSupportPage implements OnInit, OnDestroy {

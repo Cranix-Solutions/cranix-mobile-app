@@ -1,10 +1,11 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { ICellRendererAngularComp } from "ag-grid-angular";
 
 @Component({
     standalone: false,
     selector: 'user-action-cell-renderer',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <button class="icon-button" (click)="groups($event)" matTooltip="{{'groups' | translate }}">
              <ion-icon name="people"></ion-icon>

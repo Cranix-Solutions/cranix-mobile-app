@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { CrxObjectService } from 'src/app/services/crx-object-service'; 
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -8,6 +8,7 @@ import { SubjectArea, TeachingSubject } from 'src/app/shared/models/data-model';
   standalone: false,
   selector: 'app-teaching-subjects',
   templateUrl: './teaching-subjects.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./teaching-subjects.component.scss'],
 })
 export class TeachingSubjectsComponent {

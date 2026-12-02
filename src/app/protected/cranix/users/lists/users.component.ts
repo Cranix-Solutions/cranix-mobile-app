@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { PopoverController, ModalController } from '@ionic/angular';
 
 //own modules
@@ -13,6 +13,7 @@ import { SystemService } from 'src/app/services/system.service';
 @Component({
   standalone: false,
     selector: 'cranix-users',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './users.component.html'
 })
 export class UsersComponent {

@@ -1,19 +1,19 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
-import { GroupDetailsPage } from './group-details.page';
+import { HwconfDetailsPage } from './hwconf-details.page';
 
-describe('GroupDetailsPage', () => {
-  let component: GroupDetailsPage;
-  let fixture: ComponentFixture<GroupDetailsPage>;
+describe('HwconfDetailsPage', () => {
+  let component: HwconfDetailsPage;
+  let fixture: ComponentFixture<HwconfDetailsPage>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ GroupDetailsPage ],
+      declarations: [ HwconfDetailsPage ],
       imports: [IonicModule.forRoot()]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(GroupDetailsPage);
+    fixture = TestBed.createComponent(HwconfDetailsPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }));

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ToastController, ModalController } from '@ionic/angular';
 //own stuff
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -10,6 +10,7 @@ import { Printer, Device } from 'src/app/shared/models/data-model'
   standalone: false,
     selector: 'cranix-device-printers',
   templateUrl: './device-printers.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./device-printers.component.scss'],
 })
 export class DevicePrintersComponent implements OnInit {

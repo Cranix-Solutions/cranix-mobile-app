@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 //own modules
 import { ChallengesService } from 'src/app/services/challenges.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -6,6 +6,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
 @Component({
   standalone: false,
     selector: 'cranix-lessons',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './lessons.page.html',
 })
 export class LessonsPage{

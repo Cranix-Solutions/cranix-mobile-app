@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 //Our Stuff
 import { PositivList, SubjectArea, TeachingSubject } from 'src/app/shared/models/data-model'
@@ -12,6 +12,7 @@ import { CrxObjectService } from 'src/app/services/crx-object-service';
   standalone: false,
   selector: 'cranix-mypositive',
   templateUrl: './mypositive.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./mypositive.component.scss'],
 })
 export class MypositiveComponent {

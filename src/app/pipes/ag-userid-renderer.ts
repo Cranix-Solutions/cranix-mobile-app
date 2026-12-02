@@ -1,9 +1,10 @@
-import {Component} from "@angular/core";
+import {Component, ChangeDetectionStrategy} from "@angular/core";
 import {ICellRendererAngularComp} from "ag-grid-angular";
 
 @Component({
     standalone: false,
     selector: 'userid-cell',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `{{ params.value | userIdToUid }}`,
 })
 export class UserIdCellRenderer implements ICellRendererAngularComp {

@@ -1,10 +1,11 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { ICellRendererAngularComp } from "ag-grid-angular";
 
 @Component({
     standalone: false,
     selector: 'edit-cell-renderer',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
             @if(id){#{{ id }}}
             <button  class="icon-button" (click)="delete($event)" matTooltip="{{'delete' | translate }}">

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { Hwconf } from 'src/app/shared/models/data-model';
@@ -10,6 +10,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
     selector: 'cranix-hwconf-edit',
   templateUrl: './hwconf-edit.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./hwconf-edit.page.scss'],
 })
 export class HwconfEditPage implements OnInit {

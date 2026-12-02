@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 //Own modules
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -11,6 +11,7 @@ import { LoginForm } from 'src/app/shared/models/server-models';
     standalone: false,
     selector: 'app-login',
     templateUrl: './login.page.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./login.page.scss'],
 })
 export class LoginPage implements OnInit {

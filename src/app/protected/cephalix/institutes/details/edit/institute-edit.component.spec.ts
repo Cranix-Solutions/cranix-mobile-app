@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { InstituteEditComponent } from './institute-edit.component';
@@ -7,7 +7,7 @@ describe('InstituteEditComponent', () => {
   let component: InstituteEditComponent;
   let fixture: ComponentFixture<InstituteEditComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ InstituteEditComponent ],
       imports: [IonicModule.forRoot()]

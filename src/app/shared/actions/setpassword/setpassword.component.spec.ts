@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { SetpasswordComponent } from './setpassword.component';
@@ -7,7 +7,7 @@ describe('SetpasswordComponent', () => {
   let component: SetpasswordComponent;
   let fixture: ComponentFixture<SetpasswordComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SetpasswordComponent ],
       imports: [IonicModule.forRoot()]

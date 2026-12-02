@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { LanguageService } from 'src/app/services/language.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -11,6 +11,7 @@ import { ApplyCheckBoxBTNRenderer } from 'src/app/pipes/ag-apply-checkbox-render
   standalone: false,
   selector: 'cranix-proxy',
   templateUrl: './proxy.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./proxy.component.scss'],
 })
 export class ProxyComponent {

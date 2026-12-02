@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PopoverController, ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 
@@ -13,6 +13,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
     selector: 'cranix-hwconfs',
   templateUrl: './hwconfs.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./hwconfs.page.scss'],
 })
 export class HwconfsPage {

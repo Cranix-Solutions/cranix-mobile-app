@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { ProxyComponent } from './proxy.component';
@@ -7,7 +7,7 @@ describe('ProxyComponent', () => {
   let component: ProxyComponent;
   let fixture: ComponentFixture<ProxyComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ProxyComponent ],
       imports: [IonicModule.forRoot()]

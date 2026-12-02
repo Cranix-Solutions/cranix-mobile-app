@@ -1,10 +1,11 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { ICellRendererAngularComp } from "ag-grid-angular";
 
 @Component({
     standalone: false,
     selector: 'update-cell-renderer',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <ng-template [ngIf]="doUpate" [ngIfElse]="elseBlock">
             <ion-button fill="clear" size="small" (click)="update($event)" matTooltip="{{ updates }}" matTooltipPosition="after">

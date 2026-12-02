@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { PopoverController, ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 
@@ -14,6 +14,7 @@ import { User } from 'src/app/shared/models/data-model';
   standalone: false,
   selector: 'cranix-institutes',
   templateUrl: './institutes.manage.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./institutes.manage.scss'],
 })
 export class InstitutesManage {

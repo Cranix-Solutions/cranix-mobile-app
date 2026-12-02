@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 
@@ -14,6 +14,7 @@ import { ManageDhcpComponent } from 'src/app/shared/actions/manage-dhcp/manage-d
   standalone: false,
     selector: 'cranix-rooms',
   templateUrl: './rooms.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./rooms.component.scss'],
 })
 export class RoomsComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
 //Own stuff
@@ -13,6 +13,7 @@ import { SystemService } from 'src/app/services/system.service';
   standalone: false,
     selector: 'cranix-institute-edit',
   templateUrl: './institute-edit.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./institute-edit.component.scss'],
 })
 export class InstituteEditComponent implements OnInit {

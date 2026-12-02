@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 
@@ -13,6 +13,7 @@ import { CrxTicket } from 'src/app/shared/models/data-model';
   standalone: false,
   selector: 'cranix-crxtickets',
   templateUrl: './tickets.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./tickets.page.scss'],
 })
 export class TicketsPage implements OnInit {

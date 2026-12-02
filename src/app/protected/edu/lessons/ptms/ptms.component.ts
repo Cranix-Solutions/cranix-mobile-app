@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { CrxObjectService } from 'src/app/services/crx-object-service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -14,6 +14,7 @@ import { WindowRef } from 'src/app/shared/models/ohters';
   standalone: false,
     selector: 'app-ptms',
   templateUrl: './ptms.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ptms.component.css'
 })
 export class PtmsComponent implements OnInit {

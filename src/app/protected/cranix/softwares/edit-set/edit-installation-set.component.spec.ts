@@ -1,19 +1,19 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
-import { AddSoftwareSetComponent } from './add-software-set.component';
+import { EditInstallationSetComponent } from './edit-installation-set.component';
 
-describe('AddSoftwareSetComponent', () => {
-  let component: AddSoftwareSetComponent;
-  let fixture: ComponentFixture<AddSoftwareSetComponent>;
+describe('EditInstallationSetComponent', () => {
+  let component: EditInstallationSetComponent;
+  let fixture: ComponentFixture<EditInstallationSetComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ AddSoftwareSetComponent ],
+      declarations: [ EditInstallationSetComponent ],
       imports: [IonicModule.forRoot()]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(AddSoftwareSetComponent);
+    fixture = TestBed.createComponent(EditInstallationSetComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }));

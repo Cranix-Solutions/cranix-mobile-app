@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { CrxTicketService } from 'src/app/services/crxticket.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -9,6 +9,7 @@ import { CrxTicket } from '../../models/data-model';
   standalone: false,
   selector: 'create-crxticket-page',
   styleUrls: ['./create-crxticket.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: 'create-crxticket.html'
 })
 export class CreateCrxTicket {

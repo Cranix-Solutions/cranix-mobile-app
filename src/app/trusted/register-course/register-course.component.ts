@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { CourseService } from 'src/app/services/course.service';
@@ -17,6 +17,7 @@ import { LanguageService } from 'src/app/services/language.service';
   standalone: false,
   selector: 'app-register-course',
   templateUrl: './register-course.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./register-course.component.scss'],
 })
 export class RegisterCourseComponent implements OnInit {

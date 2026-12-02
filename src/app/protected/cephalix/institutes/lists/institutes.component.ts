@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 
@@ -14,6 +14,7 @@ import { WindowRef } from 'src/app/shared/models/ohters';
   standalone: false,
   selector: 'cranix-institutes',
   templateUrl: './institutes.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./institutes.component.scss'],
 })
 export class InstitutesComponent {

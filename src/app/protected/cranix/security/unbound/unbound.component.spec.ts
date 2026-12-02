@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { UnboundComponent } from './unbound.component';
@@ -7,7 +7,7 @@ describe('UnboundComponent', () => {
   let component: UnboundComponent;
   let fixture: ComponentFixture<UnboundComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ UnboundComponent ],
       imports: [IonicModule.forRoot()]

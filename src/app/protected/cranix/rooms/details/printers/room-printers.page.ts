@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ToastController, ModalController } from '@ionic/angular';
 //own stuff
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -11,6 +11,7 @@ import { ServerResponse } from 'src/app/shared/models/server-models';
   standalone: false,
     selector: 'cranix-room-printers',
   templateUrl: './room-printers.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./room-printers.page.scss'],
 })
 export class RoomPrintersPage implements OnInit {

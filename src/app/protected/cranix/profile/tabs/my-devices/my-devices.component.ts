@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { SelfManagementService } from 'src/app/services/selfmanagement.service';
 import { takeWhile } from 'rxjs/internal/operators/takeWhile';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -10,6 +10,7 @@ import { Device } from 'src/app/shared/models/data-model';
   standalone: false,
   selector: 'cranix-my-devices',
   templateUrl: './my-devices.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./my-devices.component.scss'],
 })
 export class MyDevicesComponent {

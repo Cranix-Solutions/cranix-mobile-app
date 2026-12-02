@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 //own
 import { Ticket, Article, Institute, Customer } from 'src/app/shared/models/cephalix-data-model';
@@ -15,6 +15,7 @@ import { LoadingService } from 'src/app/services/loading.service';
   standalone: false,
   selector: 'cranix-details',
   templateUrl: './details.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./details.page.scss'],
 })
 export class DetailsPage implements OnInit, OnDestroy {

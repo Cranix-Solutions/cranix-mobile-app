@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { PopoverController, ModalController } from '@ionic/angular';
 //Own stuff
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -12,6 +12,7 @@ import { DownloadSoftwaresComponent } from 'src/app/shared/actions/download-soft
   standalone: false,
   selector: 'cranix-software-packages',
   templateUrl: './software-packages.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./software-packages.component.scss'],
 })
 export class SoftwarePackagesComponent {

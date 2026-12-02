@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController, ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -13,6 +13,7 @@ import { MailViewComponent } from './mail-view.component';
   standalone: false,
   selector: 'cranix-mail-list',
   templateUrl: './mail-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./mail-list.component.scss'],
 })
 export class MailListComponent implements OnInit {

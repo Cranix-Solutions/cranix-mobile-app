@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController } from '@ionic/angular'
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { CourseService } from 'src/app/services/course.service';
@@ -14,6 +14,7 @@ import { WindowRef } from 'src/app/shared/models/ohters';
   standalone: false,
   selector: 'app-courses',
   templateUrl: './courses.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./courses.component.scss'],
 })
 export class CoursesComponent implements OnInit {

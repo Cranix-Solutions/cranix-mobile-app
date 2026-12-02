@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 //own stuff
 import { DevicesService } from 'src/app/services/devices.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -16,6 +16,7 @@ import { FormGroup } from '@angular/forms';
   standalone: false,
     selector: 'cranix-add-device',
   templateUrl: './add-device.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-device.component.scss'],
 })
 export class AddDeviceComponent implements OnInit, OnDestroy {

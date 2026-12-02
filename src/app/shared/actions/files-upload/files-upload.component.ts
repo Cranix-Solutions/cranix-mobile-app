@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { sprintf } from "sprintf-js";
 import { CrxActionMap } from '../../models/server-models';
@@ -11,6 +11,7 @@ import { takeWhile } from 'rxjs/internal/operators/takeWhile';
   standalone: false,
     selector: 'cranix-files-upload',
   templateUrl: './files-upload.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./files-upload.component.scss'],
 })
 export class FilesUploadComponent implements OnInit {

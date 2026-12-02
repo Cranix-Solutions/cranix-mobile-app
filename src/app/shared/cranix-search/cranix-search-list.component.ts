@@ -1,10 +1,11 @@
-import { Component, Input, OnInit, OnChanges, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, Output, EventEmitter, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 
 @Component({
   standalone: false,
   selector: 'cranix-search-list',
   templateUrl: './cranix-search-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cranix-search.component.css',
   /*providers: [{
     provide: NG_VALUE_ACCESSOR,

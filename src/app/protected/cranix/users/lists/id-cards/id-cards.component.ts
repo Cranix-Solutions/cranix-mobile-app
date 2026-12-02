@@ -1,4 +1,4 @@
-import { Component, AfterViewInit } from '@angular/core';
+import { Component, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -9,6 +9,7 @@ import { IdRequest } from 'src/app/shared/models/data-model';
   standalone: false,
   selector: 'app-id-cards',
   templateUrl: './id-cards.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './id-cards.component.css'
 })
 export class IdCardsComponent implements AfterViewInit {

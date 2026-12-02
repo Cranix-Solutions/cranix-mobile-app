@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { ModalController } from '@ionic/angular';
 
@@ -13,6 +13,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
   standalone: false,
     selector: 'cranix-installation-sets',
   templateUrl: './installation-sets.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./installation-sets.component.scss'],
 })
 export class InstallationSetsComponent {

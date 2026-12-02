@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { DevicePrintersComponent } from './device-printers.component';
@@ -7,7 +7,7 @@ describe('DevicePrintersComponent', () => {
   let component: DevicePrintersComponent;
   let fixture: ComponentFixture<DevicePrintersComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DevicePrintersComponent ],
       imports: [IonicModule.forRoot()]

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -7,6 +7,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
     selector: 'cranix-set-validity',
   templateUrl: './set-validity.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./set-validity.component.scss'],
 })
 export class SetValidityComponent implements OnInit {

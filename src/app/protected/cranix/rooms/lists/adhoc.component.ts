@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 
 //Own stuff
@@ -11,6 +11,7 @@ import { ObjectsEditComponent } from 'src/app/shared/objects-edit/objects-edit.c
   standalone: false,
     selector: 'cranix-adhoc',
   templateUrl: './adhoc.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./adhoc.component.scss'],
 })
 export class AdhocComponent {

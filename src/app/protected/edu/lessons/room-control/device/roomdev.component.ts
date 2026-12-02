@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Device } from 'src/app/shared/models/data-model';
 import { ActionsComponent } from 'src/app/shared/actions/actions.component';
 import { ModalController, PopoverController } from '@ionic/angular';
@@ -11,6 +11,7 @@ import { WindowRef } from 'src/app/shared/models/ohters'
   standalone: false,
     selector: 'cranix-roomdev',
   templateUrl: './roomdev.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./roomdev.component.scss'],
 })
 export class RoomDevComponent implements OnInit, OnDestroy {

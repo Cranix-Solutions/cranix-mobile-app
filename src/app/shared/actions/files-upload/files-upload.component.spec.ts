@@ -1,13 +1,13 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { FilesUploadComponent } from './files-upload.component';
 
 describe('FilesUploadComponent', () => {
   let component: FilesUploadComponent;
-  let fixture: ComponentFixture<FileUploadComponent>;
+  let fixture: ComponentFixture<FilesUploadComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ FilesUploadComponent ],
       imports: [IonicModule.forRoot()]

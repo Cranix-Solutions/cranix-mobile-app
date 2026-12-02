@@ -1,10 +1,11 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { ICellRendererAngularComp } from "ag-grid-angular";
 
 @Component({
     standalone: false,
     selector: 'file-system-usage-renderer',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<span [style]="style">{{value}}</span>`
 })
 

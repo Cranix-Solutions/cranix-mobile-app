@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 //Own stuff
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -8,6 +8,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
 @Component({
   standalone: false,
   selector: 'cranix-institutes-sync-objects',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './institutes-sync-objects.component.html'
 })
 export class InstitutesSyncObjectsComponent {

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController } from '@ionic/angular'
 import { PTMEvent, PTMTeacherInRoom, ParentTeacherMeeting, Room, User } from '../models/data-model';
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -16,6 +16,7 @@ import { interval, takeWhile } from 'rxjs';
   standalone: false,
     selector: 'cranix-ptm-view',
   templateUrl: './cranix-ptm-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cranix-ptm-view.component.css'
 })
 export class CranixPtmViewComponent implements OnInit {

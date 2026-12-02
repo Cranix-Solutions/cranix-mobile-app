@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { AddRemoteRuleComponent } from './add-remote-rule.component';
@@ -7,7 +7,7 @@ describe('AddRemoteRuleComponent', () => {
   let component: AddRemoteRuleComponent;
   let fixture: ComponentFixture<AddRemoteRuleComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ AddRemoteRuleComponent ],
       imports: [IonicModule.forRoot()]

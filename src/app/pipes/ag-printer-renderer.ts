@@ -1,10 +1,11 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { ICellRendererAngularComp } from "ag-grid-angular";
 
 @Component({
     standalone: false,
     selector: 'printer-action-cell-renderer',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <button class="icon-button" (click)="reset($event)" matTooltip="{{'Reset printer' | translate }}">
             <ion-icon name="refresh" ></ion-icon>

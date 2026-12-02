@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 //Own modules
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -17,6 +17,7 @@ class server {
     standalone: false,
     selector: 'mobil-app-login',
     templateUrl: './mobile-login.page.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./login.page.scss'],
 })
 export class MobileLoginPage{

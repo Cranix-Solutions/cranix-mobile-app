@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { SystemServicesComponent } from './system-services.component';
@@ -7,7 +7,7 @@ describe('SystemServicesComponent', () => {
   let component: SystemServicesComponent;
   let fixture: ComponentFixture<SystemServicesComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SystemServicesComponent ],
       imports: [IonicModule.forRoot()]

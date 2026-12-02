@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { SystemService } from 'src/app/services/system.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -7,6 +7,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
     selector: 'cranix-setpassword',
   templateUrl: './setpassword.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./setpassword.component.scss'],
 })
 export class SetpasswordComponent implements OnInit {

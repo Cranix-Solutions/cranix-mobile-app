@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { LanguageService } from 'src/app/services/language.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -12,6 +12,7 @@ import { SystemService } from 'src/app/services/system.service';
   standalone: false,
     selector: 'cranix-firewall',
   templateUrl: './firewall.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./firewall.component.scss'],
 })
 export class FirewallComponent {

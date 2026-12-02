@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { PopoverController, ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { Storage } from '@ionic/storage-angular';
@@ -20,6 +20,7 @@ import { DateCellRenderer } from 'src/app/pipes/ag-date-renderer';
     selector: 'cranix-institutes-status',
   templateUrl: './institutes-status.component.html',
   styleUrls: ['./institutes-status.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None
 })
 export class InstitutesStatusComponent {

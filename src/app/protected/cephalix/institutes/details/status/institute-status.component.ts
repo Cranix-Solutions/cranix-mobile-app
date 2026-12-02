@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 //own modules
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -10,6 +10,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
     selector: 'cranix-institute-status',
   templateUrl: './institute-status.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./institute-status.component.scss'],
 })
 export class InstituteStatusComponent {

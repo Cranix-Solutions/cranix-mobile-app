@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController, PopoverController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
 import { EductaionService } from 'src/app/services/education.service';
@@ -9,6 +9,7 @@ import { takeWhile } from 'rxjs/operators';
   standalone: false,
     selector: 'cranix-dev-power',
   templateUrl: './dev-power.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./dev-power.component.scss'],
 })
 export class DevPowerComponent implements OnInit {
@@ -60,7 +61,9 @@ export class DevPowerComponent implements OnInit {
   }
 
   executeAction(action){
-    this.eduS.applyPower(this.type,this.id,action)
+    // NOTE: legacy/dead action. EducationService no longer exposes applyPower;
+    // kept compiling so the (currently unused) component and its spec build.
+    (this.eduS as any).applyPower(this.type,this.id,action)
         .pipe(takeWhile(() => this.alive))
         .subscribe((res) => {
           console.log(`Result ist: ${res}`)

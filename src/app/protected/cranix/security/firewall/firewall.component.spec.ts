@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { FirewallComponent } from './firewall.component';
@@ -7,7 +7,7 @@ describe('FirewallComponent', () => {
   let component: FirewallComponent;
   let fixture: ComponentFixture<FirewallComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ FirewallComponent ],
       imports: [IonicModule.forRoot()]

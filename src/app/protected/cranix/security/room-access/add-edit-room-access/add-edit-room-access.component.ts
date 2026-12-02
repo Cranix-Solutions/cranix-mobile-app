@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController, ToastController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
 //own
@@ -17,6 +17,7 @@ const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
 @Component({
   standalone: false,
   selector: 'cranix-add-edit-room-access',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './add-edit-room-access.component.html',
 })
 export class AddEditRoomAccessComponent implements OnInit {

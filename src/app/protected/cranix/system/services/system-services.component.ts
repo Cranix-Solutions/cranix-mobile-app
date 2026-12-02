@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { SystemService } from 'src/app/services/system.service';
 import { ServiceStatus } from 'src/app/shared/models/server-models'
 import { takeWhile } from 'rxjs/operators';
@@ -8,6 +8,7 @@ import { interval, Subscription } from 'rxjs';
   standalone: false,
     selector: 'cranix-system-services',
   templateUrl: './system-services.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./system-services.component.scss'],
 })
 export class SystemServicesComponent implements OnInit {

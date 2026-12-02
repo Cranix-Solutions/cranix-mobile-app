@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 //Own stuff
 import { SoftwareService } from 'src/app/services/softwares.service';
@@ -10,6 +10,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
   selector: 'cranix-download-softwares',
   templateUrl: './download-softwares.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./download-softwares.component.scss'],
 })
 export class DownloadSoftwaresComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { SelfManagementService } from 'src/app/services/selfmanagement.service';
@@ -10,6 +10,7 @@ import { firstValueFrom } from 'rxjs';
   standalone: false,
   selector: 'app-my-data',
   templateUrl: './my-data.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./my-data.component.scss'],
 })
 export class MyDataComponent  implements OnInit {

@@ -1,9 +1,10 @@
-import {Component} from "@angular/core";
+import {Component, ChangeDetectionStrategy} from "@angular/core";
 import {ICellRendererAngularComp} from "ag-grid-angular";
 
 @Component({
     standalone: false,
     selector: 'groupid-cell',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `{{ params.value | idToName:'group' }}`,
 })
 export class GroupIdCellRenderer implements ICellRendererAngularComp {

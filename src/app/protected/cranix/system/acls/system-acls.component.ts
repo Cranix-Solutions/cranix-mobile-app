@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { ModalController } from '@ionic/angular';
@@ -9,6 +9,7 @@ import { ManageAclsComponent } from './manage-acls/manage-acls.component';
   standalone: false,
   selector: 'cranix-system-acls',
   templateUrl: './system-acls.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./system-acls.component.scss'],
 })
 export class SystemAclsComponent {

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 //own stuff
 import { PrintersService } from 'src/app/services/printers.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -12,6 +12,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
     selector: 'cranix-add-printer',
   templateUrl: './add-printer.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-printer.component.scss'],
 })
 export class AddPrinterComponent implements OnInit {

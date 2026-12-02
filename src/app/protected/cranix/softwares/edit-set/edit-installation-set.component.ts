@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -10,6 +10,7 @@ import { SoftwareService } from 'src/app/services/softwares.service';
   standalone: false,
     selector: 'cranix-edit-installation-set',
   templateUrl: './edit-installation-set.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./edit-installation-set.component.scss'],
 })
 export class EditInstallationSetComponent {

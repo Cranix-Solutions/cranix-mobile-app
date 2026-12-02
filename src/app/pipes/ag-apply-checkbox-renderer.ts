@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { ICellRendererAngularComp } from "ag-grid-angular";
 
@@ -8,6 +8,7 @@ import { ICellRendererAngularComp } from "ag-grid-angular";
     /*template: `
         <ion-checkbox  *ngIf="params.data" class="ion-align-self-center" [checked]="checked" color="success" (ionChange)="toggle($event)"></ion-checkbox>
         `*/
+        changeDetection: ChangeDetectionStrategy.Eager,
         template: `
         <ion-button *ngIf="params.data" style="padding-horizontal : 2px" fill="clear" size="small" (click)="toggle($event)" matTooltip="{{'apply' | translate }}">
             <ion-icon name="checkmark-circle" color="tertiary"></ion-icon>

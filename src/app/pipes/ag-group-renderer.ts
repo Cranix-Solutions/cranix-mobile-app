@@ -1,10 +1,11 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { ICellRendererAngularComp } from "ag-grid-angular";
 
 @Component({
     standalone: false,
     selector: 'group-action-cell-renderer',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         @if(mayEdit){
         <button class="icon-button" (click)="members($event)" matTooltip="{{'Members of the group:' | translate }}">

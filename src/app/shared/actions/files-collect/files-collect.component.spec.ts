@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { FilesCollectComponent } from './files-collect.component';
@@ -7,7 +7,7 @@ describe('FilesCollectComponent', () => {
   let component: FilesCollectComponent;
   let fixture: ComponentFixture<FilesCollectComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ FilesCollectComponent ],
       imports: [IonicModule.forRoot()]

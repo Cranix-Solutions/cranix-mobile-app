@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 
 @Component({
   standalone: false,
     selector: 'room-renderer',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `@if(params.value != "0") {
   @if(context.isPtmManager) {
   <ion-button fill="clear" size="small" (click)="context.registerRoom(params.data.teacherId, params.data.ptmId)">

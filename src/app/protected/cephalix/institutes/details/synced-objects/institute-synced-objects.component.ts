@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 //Own stuff
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -9,6 +9,7 @@ import { Institute, SynchronizedObject } from 'src/app/shared/models/cephalix-da
 @Component({
   standalone: false,
     selector: 'cranix-institute-synced-objects',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './institute-synced-objects.component.html'
 })
 export class InstituteSyncedObjectsComponent {

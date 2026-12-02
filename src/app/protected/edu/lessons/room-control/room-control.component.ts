@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Room } from 'src/app/shared/models/data-model';
 import { EductaionService } from 'src/app/services/education.service';
 import { takeWhile } from 'rxjs/operators';
@@ -13,6 +13,7 @@ import { CranixSearchComponent } from 'src/app/shared/cranix-search/cranix-searc
   standalone: false,
     selector: 'cranix-room-control',
   templateUrl: './room-control.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./room-control.component.scss'],
 })
 export class RoomControlComponent implements OnInit, OnDestroy, AfterViewInit {

@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   standalone: false,
   selector: 'cranix-show-screenshot',
   templateUrl: './show-screenshot.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./show-screenshot.component.scss'],
 })
 export class ShowScreenshotComponent implements OnInit {

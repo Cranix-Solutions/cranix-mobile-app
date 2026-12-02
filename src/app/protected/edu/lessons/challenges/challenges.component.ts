@@ -1,5 +1,5 @@
 import { ChallengesService } from 'src/app/services/challenges.service';
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
 import { DomSanitizer } from '@angular/platform-browser';
 import { CrxChallenge, CrxQuestion, CrxQuestionAnswer, SubjectArea, TeachingSubject } from 'src/app/shared/models/data-model';
@@ -13,6 +13,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
     selector: 'app-challenges',
   templateUrl: './challenges.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./challenges.component.scss'],
 })
 export class ChallengesComponent {

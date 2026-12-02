@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 //Own stuff
 import { MailService } from 'src/app/services/mail.service';
@@ -9,6 +9,7 @@ import { MailAttachment, MailMessage } from 'src/app/shared/models/mail-model';
   standalone: false,
   selector: 'cranix-mail-view',
   templateUrl: './mail-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./mail-view.component.scss'],
 })
 export class MailViewComponent implements OnInit {

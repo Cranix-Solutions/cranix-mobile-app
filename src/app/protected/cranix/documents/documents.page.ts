@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController } from '@ionic/angular';
 import { Storage } from '@ionic/storage-angular';
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -11,6 +11,7 @@ import { Document, DocumentFolder, DocumentRight, DocumentVersion, Group, User }
     standalone: false,
     selector: 'cranix-documents',
     templateUrl: './documents.page.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./documents.page.scss'],
 })
 export class DocumentsPage implements OnInit {

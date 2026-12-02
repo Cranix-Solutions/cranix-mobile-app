@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { SecurityService } from 'src/app/services/security-service';
 import { LanguageService } from 'src/app/services/language.service';
@@ -9,6 +9,7 @@ import { SafeSearch } from 'src/app/shared/models/secutiry-model';
   standalone: false,
     selector: 'cranix-unbound',
   templateUrl: './unbound.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./unbound.component.scss'],
 })
 export class UnboundComponent implements OnInit {

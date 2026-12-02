@@ -1,9 +1,10 @@
-import {Component} from "@angular/core";
+import {Component, ChangeDetectionStrategy} from "@angular/core";
 import {ICellRendererAngularComp} from "ag-grid-angular";
 
 @Component({
     standalone: false,
     selector: 'roomid-cell',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `{{ params.value | idToName:'room' }}`,
 })
 export class RoomIdCellRenderer implements ICellRendererAngularComp {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { SystemService } from 'src/app/services/system.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { AlertController } from '@ionic/angular';
@@ -9,6 +9,7 @@ import { LanguageService } from 'src/app/services/language.service';
   standalone: false,
     selector: 'cranix-system-addons',
   templateUrl: './system-addons.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./system-addons.component.scss'],
 })
 export class SystemAddonsComponent implements OnInit {

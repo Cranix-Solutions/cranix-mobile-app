@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { SystemAclsComponent } from './system-acls.component';
@@ -7,7 +7,7 @@ describe('SystemAclsComponent', () => {
   let component: SystemAclsComponent;
   let fixture: ComponentFixture<SystemAclsComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SystemAclsComponent ],
       imports: [IonicModule.forRoot()]

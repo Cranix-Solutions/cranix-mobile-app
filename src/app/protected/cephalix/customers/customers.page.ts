@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { GridApi, ColDef } from 'ag-grid-community';
 import { PopoverController, ModalController } from '@ionic/angular';
 import { Storage } from '@ionic/storage-angular';
@@ -15,6 +15,7 @@ import { CephalixService } from 'src/app/services/cephalix.service';
   standalone: false,
     selector: 'cranix-customers',
   templateUrl: './customers.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./customers.page.scss'],
 })
 export class CustomersPage{
@@ -100,6 +101,7 @@ export class CustomersPage{
 @Component({
   standalone: false,
     selector: 'edit-institutes-component',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: 'edit-institutes.html'
 })
 export class EditInstitutes implements OnInit {

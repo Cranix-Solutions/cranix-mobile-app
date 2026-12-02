@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { DHCPOptions, DHCPStatements } from './dhcp-constants';
 import { CrxConfig } from 'src/app/shared/models/data-model';
 import { UtilsService } from 'src/app/services/utils.service';
@@ -12,6 +12,7 @@ import { ModalController } from '@ionic/angular';
   standalone: false,
     selector: 'cranix-manage-dhcp',
   templateUrl: './manage-dhcp.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./manage-dhcp.component.scss'],
 })
 export class ManageDhcpComponent implements OnInit {

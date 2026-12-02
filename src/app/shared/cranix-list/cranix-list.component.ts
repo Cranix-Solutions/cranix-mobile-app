@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Storage } from '@ionic/storage-angular';
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -32,6 +32,7 @@ import { SoftwareService } from 'src/app/services/softwares.service';
   standalone: false,
   selector: 'cranix-list',
   templateUrl: './cranix-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cranix-list.component.scss'],
 })
 export class CranixListComponent implements OnInit, OnChanges {

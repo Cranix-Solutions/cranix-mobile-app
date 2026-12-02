@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { ParentsService } from 'src/app/services/parents.service';
@@ -8,6 +8,7 @@ import { ParentTeacherMeeting, User } from 'src/app/shared/models/data-model';
   standalone: false,
   selector: 'app-register-ptm',
   templateUrl: './register-ptm.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './register-ptm.component.css'
 })
 export class RegisterPTMComponent implements OnInit {

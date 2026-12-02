@@ -1,10 +1,11 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { ICellRendererAngularComp } from "ag-grid-angular";
 
 @Component({
     standalone: false,
     selector: 'yesno-cell',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <ion-button *ngIf="params.value != null && active" fill="clear" size="small"
             [color]="params.value ? 'success' : 'danger'" (click)="toggle($event)">

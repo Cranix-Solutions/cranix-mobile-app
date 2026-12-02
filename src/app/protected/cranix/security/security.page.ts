@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -7,6 +7,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
     selector: 'cranix-security',
   templateUrl: './security.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./security.page.scss'],
 })
 export class SecurityPage {

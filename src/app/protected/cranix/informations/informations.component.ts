@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { InformationsService } from 'src/app/services/informations.services';
 import { ModalController } from '@ionic/angular';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -9,6 +9,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
     selector: 'cranix-informations',
   templateUrl: './informations.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./informations.component.scss'],
 })
 export class InformationsComponent implements OnInit {
@@ -201,6 +202,7 @@ export class InformationsComponent implements OnInit {
 @Component({
   standalone: false,
     selector: 'add-edit-info-page',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: 'add-edit-info.html'
 })
 export class AddEditInfoPage implements OnInit {
@@ -284,6 +286,7 @@ export class AddEditInfoPage implements OnInit {
 @Component({
   standalone: false,
     selector: 'show-responses-page',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: 'show-responses-page.html'
 })
 export class ShowResponses implements OnInit {

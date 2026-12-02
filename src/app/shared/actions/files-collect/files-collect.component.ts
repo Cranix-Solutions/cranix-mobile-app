@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { CrxActionMap } from '../../models/server-models';
 import { EductaionService } from 'src/app/services/education.service';
@@ -7,6 +7,7 @@ import { EductaionService } from 'src/app/services/education.service';
   standalone: false,
     selector: 'cranix-files-collect',
   templateUrl: './files-collect.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./files-collect.component.scss'],
 })
 export class FilesCollectComponent implements OnInit {

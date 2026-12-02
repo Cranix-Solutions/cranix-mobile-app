@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController, PopoverController } from '@ionic/angular'
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { CrxObjectService } from 'src/app/services/crx-object-service';
@@ -12,6 +12,7 @@ import { ActionsComponent } from '../actions/actions.component';
   standalone: false,
   selector: 'cranix-md-list',
   templateUrl: './cranix-md-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cranix-md-list.component.scss'],
 })
 export class CranixMdListComponent implements OnInit, OnChanges, OnDestroy {

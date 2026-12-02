@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 //own stuff
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';
@@ -14,6 +14,7 @@ import { takeWhile } from 'rxjs/operators';
   standalone: false,
   selector: 'cranix-hwconf-members',
   templateUrl: './hwconf-members.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./hwconf-members.page.scss'],
 })
 export class HwconfMembersPage {

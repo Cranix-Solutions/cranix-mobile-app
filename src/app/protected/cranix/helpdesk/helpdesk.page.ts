@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController, IonContent, ModalController } from '@ionic/angular';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -12,6 +12,7 @@ import { CrxTicket, CrxTicketArticle } from 'src/app/shared/models/data-model';
   standalone: false,
   selector: 'app-helpdesk',
   templateUrl: './helpdesk.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./helpdesk.page.scss'],
 })
 export class HelpdeskPage implements OnInit, OnDestroy {

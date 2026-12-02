@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { PopoverController, ModalController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
 import { AngularCsv } from 'angular-csv-ext/dist/Angular-csv';
@@ -23,6 +23,7 @@ import { SetValidityComponent } from './set-validity/set-validity.component';
   standalone: false,
     selector: 'cranix-actions',
   templateUrl: './actions.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./actions.component.scss'],
 })
 export class ActionsComponent implements OnInit {

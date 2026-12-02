@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { AlertController } from '@ionic/angular';
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -9,6 +9,7 @@ import { LanguageService } from 'src/app/services/language.service';
   standalone: false,
   selector: 'app-logout',
   templateUrl: './logout.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./logout.page.scss'],
 })
 export class LogoutPage implements OnInit {

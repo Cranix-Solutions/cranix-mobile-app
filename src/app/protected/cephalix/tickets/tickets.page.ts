@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 
@@ -15,6 +15,7 @@ import { CreateSupport } from 'src/app/shared/actions/create-support/create-supp
   standalone: false,
   selector: 'cranix-tickets',
   templateUrl: './tickets.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./tickets.page.scss'],
 })
 export class TicketsPage {

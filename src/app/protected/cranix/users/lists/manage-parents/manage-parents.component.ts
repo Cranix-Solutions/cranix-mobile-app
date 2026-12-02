@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController } from '@ionic/angular'
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -11,6 +11,7 @@ import { Group, PTMTeacherInRoom, ParentTeacherMeeting, User } from 'src/app/sha
   standalone: false,
     selector: 'app-manage-parents',
   templateUrl: './manage-parents.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './manage-parents.component.css'
 })
 export class ManageParentsComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController, PopoverController, ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 
@@ -16,6 +16,7 @@ import { ManageDhcpComponent } from 'src/app/shared/actions/manage-dhcp/manage-d
   standalone: false,
     selector: 'cranix-devices',
   templateUrl: './devices.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./devices.component.scss'],
 })
 export class DevicesComponent implements OnInit {

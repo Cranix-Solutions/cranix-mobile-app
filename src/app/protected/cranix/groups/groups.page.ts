@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { PopoverController, ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 
@@ -14,6 +14,7 @@ import { GroupMembersPage } from 'src/app/shared/actions/group-members/group-mem
   standalone: false,
     selector: 'cranix-groups',
   templateUrl: './groups.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./groups.page.scss'],
 })
 export class GroupsPage {

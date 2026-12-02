@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController, ModalController } from '@ionic/angular';
 import { HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
@@ -19,6 +19,7 @@ import { Router } from '@angular/router';
   standalone: false,
   selector: 'cranix-toolbar',
   templateUrl: './cranix-toolbar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cranix-toolbar.component.scss'],
 })
 export class CranixToolbarComponent  implements OnDestroy {

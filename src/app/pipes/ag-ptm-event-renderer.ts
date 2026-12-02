@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { PTMEvent } from 'src/app/shared/models/data-model';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 
 @Component({
   standalone: false,
     selector: 'event-renderer',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `@if(event){
   @if(event.blocked){
   <ion-button fill="clear" size="small">

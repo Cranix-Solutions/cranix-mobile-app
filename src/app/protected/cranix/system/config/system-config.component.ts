@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -10,6 +10,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   standalone: false,
     selector: 'cranix-system-config',
   templateUrl: './system-config.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./system-config.component.scss'],
 })
 export class SystemConfigComponent implements OnInit {

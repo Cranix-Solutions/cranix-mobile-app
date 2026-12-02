@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 //Own stuff
 import { MailService } from 'src/app/services/mail.service';
@@ -10,6 +10,7 @@ import { MailMessage } from 'src/app/shared/models/mail-model';
   standalone: false,
   selector: 'cranix-mail-compose',
   templateUrl: './mail-compose.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./mail-compose.component.scss'],
 })
 export class MailComposeComponent implements OnInit {
