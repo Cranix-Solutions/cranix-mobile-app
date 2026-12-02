@@ -2,7 +2,7 @@ import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core
 import { SoftwareService } from 'src/app/services/softwares.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { License, Software } from 'src/app/shared/models/data-model';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/lazy';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 
 @Component({

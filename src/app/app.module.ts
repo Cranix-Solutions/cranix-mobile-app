@@ -2,14 +2,14 @@ import { NgModule,CUSTOM_ELEMENTS_SCHEMA, isDevMode, provideZoneChangeDetection 
 import { RouteReuseStrategy } from '@angular/router';
 import { ServiceWorkerModule } from '@angular/service-worker';
 
-import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
+import { IonicModule, IonicRouteStrategy } from '@ionic/angular/lazy';
 import { IonicStorageModule } from '@ionic/storage-angular';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
 import { HttpClientModule, HttpClient } from '@angular/common/http';
-import { TranslateLoader, TranslateModule, TranslateService, TranslateStore } from '@ngx-translate/core';
+import { provideTranslateService, TranslateLoader } from '@ngx-translate/core';
 import { CrxTranslateLoader } from './services/custom-translate-loader';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { QuillConfigModule } from 'ngx-quill/config';
@@ -61,13 +61,6 @@ export function createTranslateLoader(http: HttpClient) {
     HttpClientModule,
     IonicModule.forRoot(),
     IonicStorageModule.forRoot(),
-    TranslateModule.forRoot({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: (createTranslateLoader),
-        deps: [HttpClient]
-      }
-    }),
     QuillConfigModule.forRoot({
       modules: {
         syntax: false,
@@ -104,8 +97,13 @@ export function createTranslateLoader(http: HttpClient) {
     SecurityService,
     SoftwareService,
     SystemService,
-    TranslateService,
-    TranslateStore,
+    provideTranslateService({
+      loader: {
+        provide: TranslateLoader,
+        useFactory: createTranslateLoader,
+        deps: [HttpClient]
+      }
+    }),
     UsersService,
     UtilsService
   ],

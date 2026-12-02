@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { SystemService } from 'src/app/services/system.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
-import { AlertController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular/lazy';
 import { LangChangeEvent } from '@ngx-translate/core';
 import { LanguageService } from 'src/app/services/language.service';
 

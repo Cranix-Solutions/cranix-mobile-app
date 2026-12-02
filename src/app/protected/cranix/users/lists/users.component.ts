@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { PopoverController, ModalController } from '@ionic/angular';
+import { PopoverController, ModalController } from '@ionic/angular/lazy';
 
 //own modules
 import { ObjectsEditComponent } from 'src/app/shared/objects-edit/objects-edit.component';

@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Ticket, Article, Institute, Customer } from 'src/app/shared/models/cephalix-data-model';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { CephalixService } from 'src/app/services/cephalix.service';
-import { AlertController, IonContent } from '@ionic/angular';
+import { AlertController, IonContent } from '@ionic/angular/lazy';
 import { User } from 'src/app/shared/models/data-model';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { WindowRef } from 'src/app/shared/models/ohters';

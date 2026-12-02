@@ -1,6 +1,6 @@
 import { ICellRendererAngularComp } from "ag-grid-angular";
 import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { ToastController } from '@ionic/angular';
+import { ToastController } from '@ionic/angular/lazy';
 //Own Stuff
 import { CephalixService } from 'src/app/services/cephalix.service';
 import { WindowRef } from 'src/app/shared/models/ohters'

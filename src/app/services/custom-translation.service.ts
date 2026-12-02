@@ -54,8 +54,9 @@ export class CustomTranslationService {
     }
     // If the current language was already loaded before the storage was ready
     // apply the overrides now, otherwise onLangChange will do it.
-    if (this.translate.currentLang) {
-      this.apply(this.translate.currentLang);
+    const currentLang = this.translate.currentLang();
+    if (currentLang) {
+      this.apply(currentLang);
     }
   }
 
@@ -72,7 +73,8 @@ export class CustomTranslationService {
     if (!overrides || Object.keys(overrides).length === 0) {
       return;
     }
-    if (!this.translate.translations[l]) {
+    const existing = this.translate.getTranslations(l);
+    if (!existing || Object.keys(existing).length === 0) {
       // Base translation not loaded yet, retry when the language changes.
       return;
     }

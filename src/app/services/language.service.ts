@@ -33,7 +33,7 @@ export class LanguageService {
   setLanguage(lang: string) {
     this.language =  lang.toLowerCase();
     this.translate.use(this.language);
-    this.translate.setDefaultLang(this.language);
+    this.translate.setFallbackLang(this.language);
   }
   saveLanguage(lang: string) {
     this.storage.set(LNG_KEY, lang);

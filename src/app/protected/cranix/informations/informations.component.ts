@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { InformationsService } from 'src/app/services/informations.services';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/lazy';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { Announcenement, Contact, FAQ, TaskResponse } from 'src/app/shared/models/data-model';
 import { AuthenticationService } from 'src/app/services/auth.service';

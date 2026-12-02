@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ModalController, ToastController } from '@ionic/angular';
+import { ModalController, ToastController } from '@ionic/angular/lazy';
 import { TranslateService } from '@ngx-translate/core';
 //own
 import { CephalixService } from 'src/app/services/cephalix.service';

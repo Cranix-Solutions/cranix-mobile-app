@@ -17,7 +17,7 @@ import { PrinterActionBTNRenderer } from 'src/app/pipes/ag-printer-renderer';
 import { RoomActionBTNRenderer } from 'src/app/pipes/ag-room-renderer';
 import { UserActionBTNRenderer } from 'src/app/pipes/ag-user-renderer';
 import { ActionsComponent } from '../actions/actions.component';
-import { ModalController, PopoverController } from '@ionic/angular';
+import { ModalController, PopoverController } from '@ionic/angular/lazy';
 import { SelectColumnsComponent } from 'src/app/shared/select-columns/select-columns.component';
 import { hiddenColumns, getObjectKeys } from 'src/app/shared/models/constants';
 import { YesNoBTNRenderer } from 'src/app/pipes/ag-yesno-renderer';

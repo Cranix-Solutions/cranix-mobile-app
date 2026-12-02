@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AlertController, IonContent } from '@ionic/angular';
+import { AlertController, IonContent } from '@ionic/angular/lazy';
 
 //own modules
 import { AuthenticationService } from 'src/app/services/auth.service';

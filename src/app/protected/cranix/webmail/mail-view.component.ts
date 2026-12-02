@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/lazy';
 //Own stuff
 import { MailService } from 'src/app/services/mail.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';

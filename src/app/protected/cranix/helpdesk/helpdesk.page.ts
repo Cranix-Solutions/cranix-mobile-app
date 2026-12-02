@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { AlertController, IonContent, ModalController } from '@ionic/angular';
+import { AlertController, IonContent, ModalController } from '@ionic/angular/lazy';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';

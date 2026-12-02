@@ -1,6 +1,6 @@
 import { Component, Inject, Input, LOCALE_ID, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { formatDate } from '@angular/common';
-import { PopoverController, ModalController } from '@ionic/angular';
+import { PopoverController, ModalController } from '@ionic/angular/lazy';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { TranslateLoader } from '@ngx-translate/core';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
@@ -26,19 +26,13 @@ export const CUSTOM_I18N_PREFIXES: string[] = [
  * Loads the translations delivered with the app and merges the optional
  * customer specific translations on top of them.
  */
-export class CrxTranslateLoader extends TranslateHttpLoader {
+export class CrxTranslateLoader implements TranslateLoader {
 
-  constructor(
-    private httpClient: HttpClient,
-    prefix: string = I18N_PREFIX,
-    suffix: string = I18N_SUFFIX
-  ) {
-    super(httpClient, prefix, suffix);
-  }
+  constructor(private httpClient: HttpClient) { }
 
   getTranslation(lang: string): Observable<any> {
     const requests: Observable<any>[] = [
-      this.loadFrom(this.prefix, lang)
+      this.loadFrom(I18N_PREFIX, lang)
     ];
     for (const customPrefix of CUSTOM_I18N_PREFIXES) {
       requests.push(this.loadFrom(customPrefix, lang));
@@ -53,7 +47,7 @@ export class CrxTranslateLoader extends TranslateHttpLoader {
    * translation so that e.g. an absent custom file does not break the load.
    */
   private loadFrom(prefix: string, lang: string): Observable<any> {
-    return this.httpClient.get<any>(`${prefix}${lang}${this.suffix}`).pipe(
+    return this.httpClient.get<any>(`${prefix}${lang}${I18N_SUFFIX}`).pipe(
       catchError(() => of({}))
     );
   }

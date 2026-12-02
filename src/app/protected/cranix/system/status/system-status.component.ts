@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/lazy';
 import { Storage } from '@ionic/storage-angular';
 //Own stuff
 import { GenericObjectService } from 'src/app/services/generic-object.service';

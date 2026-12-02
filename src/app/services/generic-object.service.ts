@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { AlertController, ToastController, PopoverController } from '@ionic/angular';
+import { AlertController, ToastController, PopoverController } from '@ionic/angular/lazy';
 // own modules
 
 import { ActionsComponent } from 'src/app/shared/actions/actions.component';

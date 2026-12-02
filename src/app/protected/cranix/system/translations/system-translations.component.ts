@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { AlertController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular/lazy';
 import { LanguageService } from 'src/app/services/language.service';
 import { CustomTranslationService, TranslationOverrides } from 'src/app/services/custom-translation.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';

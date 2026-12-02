@@ -1,5 +1,5 @@
 import { Component, ElementRef, ViewChild, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { GestureController } from '@ionic/angular';
+import { GestureController } from '@ionic/angular/lazy';
 import { CalendarOptions, DateSelectArg, EventChangeArg, EventClickArg } from '@fullcalendar/core';
 import interactionPlugin from '@fullcalendar/interaction';
 import dayGridPlugin from '@fullcalendar/daygrid';

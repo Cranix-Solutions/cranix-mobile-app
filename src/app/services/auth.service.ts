@@ -1,7 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { HttpClient, HttpHeaders, } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Platform, ToastController } from '@ionic/angular';
+import { Platform, ToastController } from '@ionic/angular/lazy';
 import { Storage } from '@ionic/storage-angular';
 import { Router } from '@angular/router';
 import { isDevMode } from '@angular/core';

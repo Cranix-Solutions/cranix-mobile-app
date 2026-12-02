@@ -1,6 +1,6 @@
 import { ChallengesService } from 'src/app/services/challenges.service';
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { PopoverController } from '@ionic/angular';
+import { PopoverController } from '@ionic/angular/lazy';
 import { DomSanitizer } from '@angular/platform-browser';
 import { CrxChallenge, CrxQuestion, CrxQuestionAnswer, SubjectArea, TeachingSubject } from 'src/app/shared/models/data-model';
 import { GenericObjectService } from 'src/app/services/generic-object.service';

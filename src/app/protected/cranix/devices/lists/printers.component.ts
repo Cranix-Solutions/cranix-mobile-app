@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { AlertController, PopoverController, ModalController } from '@ionic/angular';
+import { AlertController, PopoverController, ModalController } from '@ionic/angular/lazy';
 import { Router } from '@angular/router';
 import { Storage } from '@ionic/storage-angular';
 

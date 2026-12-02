@@ -35,7 +35,7 @@ import { GroupIdCellRenderer } from 'src/app/pipes/ag-groupid-renderer';
 import { GroupMembersPage } from 'src/app/shared/actions/group-members/group-members.page';
 import { HwconfIdCellRenderer } from 'src/app/pipes/ag-hwconfid-renderer';
 import { InstituteActionCellRenderer } from 'src/app/pipes/ag-institute-action-renderer';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule } from '@ionic/angular/lazy';
 import { ManageDhcpComponent } from 'src/app/shared/actions/manage-dhcp/manage-dhcp.component'
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -55,7 +55,7 @@ import { SetpasswordComponent } from 'src/app/shared/actions/setpassword/setpass
 import { SetquotaComponent } from 'src/app/shared/actions/setquota/setquota.component';
 import { ShowImportComponent } from 'src/app/shared/actions/show-import/show-import.component'
 import { SoftwareEditBTNRenderer } from 'src/app/pipes/ag-software-edit-renderer';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateDirective, TranslatePipe } from '@ngx-translate/core';
 import { UpdateRenderer } from 'src/app/pipes/ag-update-renderer';
 import { UserActionBTNRenderer } from 'src/app/pipes/ag-user-renderer';
 import { UserIdCellRenderer } from 'src/app/pipes/ag-userid-renderer';
@@ -130,7 +130,8 @@ import { QuillModule } from 'ngx-quill'
     PipesModule,
     QuillModule.forRoot(),
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
   ], exports: [
     AgChartsModule,
     AgGridModule,
@@ -150,7 +151,8 @@ import { QuillModule } from 'ngx-quill'
     MatTooltipModule,
     PipesModule,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
   ],
   providers: [WindowRef,CanActivateViaAcls ]
 })

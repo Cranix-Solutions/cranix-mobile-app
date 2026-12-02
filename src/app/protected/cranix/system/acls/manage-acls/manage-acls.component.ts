@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/lazy';
 import { SystemService } from 'src/app/services/system.service';
 import { Acl } from 'src/app/shared/models/server-models';
 
