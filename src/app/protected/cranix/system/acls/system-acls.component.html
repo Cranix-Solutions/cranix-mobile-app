@@ -5,8 +5,11 @@
       <ion-segment-button value="groups">
         <ion-label>{{'Groups' | translate}}</ion-label>
       </ion-segment-button>
-      <ion-segment-button value="Settings">
+      <ion-segment-button value="users">
         <ion-label>{{'Users' | translate}}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="acls">
+        <ion-label>{{'Acls' | translate}}</ion-label>
       </ion-segment-button>
     </ion-segment>
   </ion-toolbar>
@@ -22,7 +25,7 @@
       }
     </div>
   </ion-list>
-  }@else{
+  }@else if(segment=='users'){
   <ion-list [inset]="true">
     <ion-list-header>
       <ion-input type="text" placeholder="{{'search' | translate }}" (input)="userFilterChanged()"
@@ -34,5 +37,41 @@
       }
     </div>
   </ion-list>
+  }@else{
+  <ion-list [inset]="true">
+    <ion-list-header>
+      <ion-input type="text" placeholder="{{'search' | translate }}" (input)="aclFilterChanged()"
+        id="aclsFilter"></ion-input>
+    </ion-list-header>
+  </ion-list>
+  <ion-accordion-group>
+    @for(a of aclsData; track a.acl){
+    <ion-accordion [value]="a.acl">
+      <ion-item slot="header" color="light">
+        <ion-label>{{a.acl}}</ion-label>
+        <ion-note slot="end">{{a.groups.length}} {{'Groups' | translate}} / {{a.users.length}} {{'Users' |
+          translate}}</ion-note>
+      </ion-item>
+      <div slot="content" class="ion-padding">
+        <ion-list>
+          <ion-list-header>{{'Assigned groups' | translate}}</ion-list-header>
+          @for(g of a.groups; track g.id){
+          <ion-item>{{g.name}} {{g.description}}</ion-item>
+          }@empty{
+          <ion-item>{{'not assigned' | translate}}</ion-item>
+          }
+        </ion-list>
+        <ion-list>
+          <ion-list-header>{{'Assigned users' | translate}}</ion-list-header>
+          @for(u of a.users; track u.id){
+          <ion-item>{{u.fullName}}</ion-item>
+          }@empty{
+          <ion-item>{{'not assigned' | translate}}</ion-item>
+          }
+        </ion-list>
+      </div>
+    </ion-accordion>
+    }
+  </ion-accordion-group>
   }
 </ion-content>

@@ -168,6 +168,12 @@ export class SystemService {
 		return this.http.get<Acl[]>(this.url, { headers: this.authService.headers });
 	}
 
+	getAssignedAcls() {
+		this.url = this.hostname + `/system/acls/assigned`;
+		console.log(this.url);
+		return this.http.get<Acl[]>(this.url, { headers: this.authService.headers });
+	}
+
 	setAclOfObject(objectType, id, acl) {
 		this.url = this.hostname + `/system/acls/${objectType}s/${id}`;
 		console.log(this.url);
