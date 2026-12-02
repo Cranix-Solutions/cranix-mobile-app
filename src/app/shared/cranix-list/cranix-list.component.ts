@@ -61,7 +61,9 @@ export class CranixListComponent implements OnInit, OnChanges {
   selectionColumnDef: SelectionColumnDef = {
     sortable: true,
     resizable: true,
-    width: 120,
+    width: 50,
+    minWidth: 50,
+    maxWidth: 60,
     suppressHeaderMenuButton: false,
     pinned: 'left',
   };
@@ -154,10 +156,10 @@ export class CranixListComponent implements OnInit, OnChanges {
         cellRenderer = EditBTNRenderer; break
       }
       case 'room': {
-        cellRenderer = RoomActionBTNRenderer; actionWidth = 125; break
+        cellRenderer = RoomActionBTNRenderer; actionWidth = 135; break
       }
       case 'device': {
-        cellRenderer = DeviceActionBTNRenderer; actionWidth = 145; break
+        cellRenderer = DeviceActionBTNRenderer; actionWidth = 150; break
       }
       case 'printer': {
         cellRenderer = PrinterActionBTNRenderer; break
@@ -185,7 +187,7 @@ export class CranixListComponent implements OnInit, OnChanges {
           col['colId'] = '1';
           col['suppressRowClickSelection'] = true;
           col['cellStyle'] = params => this.mayEditObject(params.data) ?
-            { cursor: 'pointer', color: 'var(--ion-color-primary)', textDecoration: 'underline' } : {};
+            { cursor: 'pointer', color: 'white', backgroundColor: 'var(--ion-color-primary)', fontStyle: 'italic' } : {};
           col['onCellClicked'] = params => this.onIdentifierClicked(params);
           columnDefs.push(col);
           columnDefs.push({

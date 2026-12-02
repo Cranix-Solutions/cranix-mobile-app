@@ -516,7 +516,7 @@ export class GenericObjectService {
    */
   typeOf(key: string, object, action: string) {
     let obj = object[key];
-    console.log(key)
+    //console.log(key)
     if ( action == 'add' && ( readOnlyAttributes.indexOf(key) != -1 && setOnlyAttributes.indexOf(key) == -1 )) {
       console.log("Not for add")
       return '';

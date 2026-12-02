@@ -1,12 +1,9 @@
-.ag-theme-quartz {
-    --ag-cell-horizontal-padding: 5px;
-}
-.ag-theme-alpine {
-    --ag-cell-horizontal-padding: 5px;
-}
-.ag-theme-material {
-    --ag-cell-horizontal-padding: 5px;
-}
+.ag-theme-quartz,
+.ag-theme-alpine,
+.ag-theme-material,
 .ag-theme-balham {
     --ag-cell-horizontal-padding: 5px;
+    /* Colour the row-selection checkboxes like the identifier columns (title/name/uid). */
+    --ag-checkbox-checked-color: var(--ion-color-primary);
+    --ag-checkbox-unchecked-color: var(--ion-color-primary);
 }
