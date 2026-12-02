@@ -10,6 +10,7 @@ import { LanguageService } from './services/language.service';
 import { CustomTranslationService } from './services/custom-translation.service';
 import { CrxObjectService } from './services/crx-object-service';
 import { PwaInstallService } from './services/pwa-install.service';
+import { PwaUpdateService } from './services/pwa-update.service';
 
 @Component({
   standalone: false,
@@ -33,7 +34,10 @@ export class AppComponent {
     private storage: Storage,
     // Instantiated here so the 'beforeinstallprompt' listener is registered
     // early, before the login page (which shows the install button) is created.
-    public pwaInstallService: PwaInstallService
+    public pwaInstallService: PwaInstallService,
+    // Instantiated here so the service worker update handling starts early and
+    // the app reloads automatically when a new version is available.
+    public pwaUpdateService: PwaUpdateService
   ) {
     console.log("AppComponenet ngOnInit");
     this.storage.create();
