@@ -5,7 +5,6 @@ import { FormsModule } from '@angular/forms';
 import { CanActivateViaAcls } from 'src/app/services/auth-guard.service';
 import { IonicModule } from '@ionic/angular/lazy';
 import { CranixSharedModule } from 'src/app/shared/cranix-shared.module';
-import { TranslateService } from '@ngx-translate/core';
 import { PipesModule } from 'src/app/pipes/pipe-modules';
 import { ProfileComponent } from './profile.component'
 import { MyselfComponent } from './tabs/myself/myself.component'
@@ -59,6 +58,6 @@ const routes: Routes = [
     CranixSharedModule
   ],
   declarations: [ProfileComponent,MyselfComponent,MyDataComponent, MyDevicesComponent,MyVPNComponent,MyCrx2faComponent],
-  providers: [TranslateService, PipesModule,SelfManagementService,AdHocLanService]
+  providers: [PipesModule,SelfManagementService,AdHocLanService]
 })
 export class ProfileModule { }

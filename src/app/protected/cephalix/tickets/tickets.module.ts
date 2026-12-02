@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular/lazy';
 import { RouterModule, Routes } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
 
 //own modules
 import { CanActivateViaAcls } from 'src/app/services/auth-guard.service';
@@ -31,7 +30,6 @@ const routes: Routes = [
     IonicModule,
     CranixSharedModule
   ],
-  declarations: [TicketsPage],
-  providers: [TranslateService]
+  declarations: [TicketsPage]
 })
 export class TicketsPageModule {}

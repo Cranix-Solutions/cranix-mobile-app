@@ -2,7 +2,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { RouterModule, Routes } from '@angular/router';
-import { TranslateService  } from '@ngx-translate/core';
 
 import { CalendarComponent } from './calendar.component';
 import { CanActivateViaAcls } from 'src/app/services/auth-guard.service';
@@ -24,7 +23,6 @@ const routes: Routes = [
     FullCalendarModule,
     RouterModule.forChild(routes),
     CranixSharedModule
-  ],
-  providers: [TranslateService]
+  ]
 })
 export class CalendarModule { }

@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateService  } from '@ngx-translate/core';
 import { RouterModule, Routes } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 
@@ -27,6 +26,6 @@ const routes: Routes = [
     CranixSharedModule
   ],
   declarations: [ CustomersPage, EditInstitutes],
-  providers: [TranslateService, PipesModule]
+  providers: [PipesModule]
 })
 export class CustomersPageModule {}
