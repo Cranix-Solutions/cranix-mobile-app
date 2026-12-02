@@ -102,7 +102,6 @@ export class Settings {
         warningMessageDuration: number = 6;
         lineProPageMD: number = 15;
         agGridThema: string = "ag-theme-alpine";
-        rowHeight: number = 35;
         rowMultiSelectWithClick: boolean = true;
         checkboxSelection: boolean = true;
         headerCheckboxSelection: boolean = true;

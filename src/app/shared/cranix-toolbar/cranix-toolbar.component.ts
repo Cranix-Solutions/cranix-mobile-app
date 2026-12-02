@@ -141,7 +141,6 @@ export class CranixToolbarComponent  implements OnDestroy {
     let settings: Settings = this.authService.settings;
     if (this.authService.isMD()) {
       delete settings.agGridThema
-      delete settings.rowHeight
       delete settings.rowMultiSelectWithClick
       delete settings.checkboxSelection
       delete settings.headerCheckboxSelection
