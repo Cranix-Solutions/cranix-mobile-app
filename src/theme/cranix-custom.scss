@@ -312,6 +312,25 @@ $breakpoints-values: map.values($grid-breakpoints);
   justify-content: center;
 }
 */
+
+/*
+ * AG Grid: vertically centre the cell content.
+ * The legacy theme derives the cell line-height from --ag-row-height, which no
+ * longer matches the row height set through the [rowHeight] option, so the
+ * text sat a few pixels too high. AG Grid exposes the configured row height as
+ * --ag-line-height; use it so the content is centred for any row height.
+ */
+.ag-theme-alpine .ag-cell,
+.ag-theme-material .ag-cell,
+.ag-theme-balham .ag-cell,
+.ag-theme-quartz .ag-cell,
+.ag-theme-alpine .ag-full-width-row .ag-cell-wrapper.ag-row-group,
+.ag-theme-material .ag-full-width-row .ag-cell-wrapper.ag-row-group,
+.ag-theme-balham .ag-full-width-row .ag-cell-wrapper.ag-row-group,
+.ag-theme-quartz .ag-full-width-row .ag-cell-wrapper.ag-row-group {
+  line-height: calc(var(--ag-line-height, 35px) - 2px);
+}
+
 .uuid-flex {
   display       : flex;
   flex-direction: row;
