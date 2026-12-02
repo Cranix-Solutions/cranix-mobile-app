@@ -52,6 +52,10 @@ export class SystemAclsComponent implements OnInit {
         let users = this.objectService.allObjects['user'] || [];
         let overview = new Map<string, AclAssignment>();
         for (let acl of acls) {
+          // An explicit deny (allowed = false) is not an assignment.
+          if (acl.allowed === false) {
+            continue;
+          }
           let entry = overview.get(acl.acl);
           if (!entry) {
             entry = { acl: acl.acl, groups: [], users: [] };
