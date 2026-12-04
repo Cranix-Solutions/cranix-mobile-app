@@ -50,14 +50,14 @@
     <ion-row>
       <ion-col style="padding: 0px;">
         <div class="crx-item">
-          {{'Ticket Owner'| translate}}
+          <div class="crx-label">{{'Ticket Owner'| translate}}:</div>
           <cranix-search objectType="user" [items]="workers" [(ngModel)]="ticketCreator" name="selecteWorker"
             (onChange)="setCreator()" itemTextField="fullName"></cranix-search>
         </div>
       </ion-col>
       <ion-col style="padding: 0px;">
         <div class="crx-item">
-          {{'Institute'| translate}}
+          <div class="crx-label">{{'Institute'| translate}}:</div>
           <cranix-search objectType="institute" [(ngModel)]="institute" name="selecteInstitue"
             (onChange)="setInstitute()" [itemTextField]="['name','locality']"></cranix-search>
         </div>
@@ -76,12 +76,12 @@
   </ion-grid>
   @if(devices.length > 0){
   <div class="crx-item">
-    {{'Devices'|translate}}: {{devices.join(', ')}}
+    <div class="crx-label"><b>{{'affected'|translate}} {{'Devices'|translate}}:</b></div> {{devices.join(', ')}}
   </div>
   }
   @if(rooms.length > 0){
   <div class="crx-item">
-    {{'Rooms'|translate}}: {{rooms.join(', ')}}
+    <div class="crx-label"><b>{{'affected'|translate}} {{'Rooms'|translate}}:</b></div> {{rooms.join(', ')}}
   </div>
   }
 </ion-card>

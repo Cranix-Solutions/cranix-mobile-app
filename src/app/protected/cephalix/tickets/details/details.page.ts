@@ -153,7 +153,6 @@ export class DetailsPage implements OnInit, OnDestroy {
     }
     let article = new Article();
     article.recipient = this.recipient;
-    article.title = this.ticket.fullName;
     article.articleType = 'O';
     article.text = this.newText;
     article.attachment = this.answerAttachment;

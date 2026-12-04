@@ -187,7 +187,8 @@ export class CranixListComponent implements OnInit, OnChanges {
           col['colId'] = '1';
           col['suppressRowClickSelection'] = true;
           col['cellStyle'] = params => this.mayEditObject(params.data) ?
-            { cursor: 'pointer', color: 'white', backgroundColor: 'var(--ion-color-primary)', fontStyle: 'italic' } : {};
+            { cursor: 'pointer', backgroundColor: 'lightgrey', fontStyle: 'italic' } : {};
+            //{ cursor: 'pointer', color: 'white', backgroundColor: 'var(--ion-color-primary)', fontStyle: 'italic' } : {};
           col['onCellClicked'] = params => this.onIdentifierClicked(params);
           columnDefs.push(col);
           columnDefs.push({

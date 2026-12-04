@@ -75,7 +75,6 @@ export class Ticket {
 export class Article {
     id?: number = 0;
     cephalixTicketId: number = 0;
-    title: string = "";
     sender: string = "";
     recipient: string = "";
     articleType: string = "";
