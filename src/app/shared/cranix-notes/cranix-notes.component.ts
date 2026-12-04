@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ModalController, AlertController } from '@ionic/angular'
+import { ModalController, AlertController } from '@ionic/angular/lazy'
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GroupsService } from 'src/app/services/groups.service';
 import { NotesService } from 'src/app/services/notes.service';

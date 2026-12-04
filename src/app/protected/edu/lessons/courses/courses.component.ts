@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { AlertController } from '@ionic/angular'
+import { AlertController } from '@ionic/angular/lazy'
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { CourseService } from 'src/app/services/course.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';

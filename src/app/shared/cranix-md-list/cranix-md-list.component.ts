@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-import { ModalController, PopoverController } from '@ionic/angular'
+import { ModalController, PopoverController } from '@ionic/angular/lazy'
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { CrxObjectService } from 'src/app/services/crx-object-service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
