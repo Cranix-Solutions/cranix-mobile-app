@@ -39,64 +39,61 @@
   </ion-buttons>
 </ion-toolbar>
 <ion-item-divider></ion-item-divider>
-<ion-content>
-  @if(segment == 'basic') {
-  <ion-item lines="none">
-    <ion-searchbar placeholder="{{'search' | translate }}" (input)="onQuickFilterChanged()" id="proxyQuickFilter">
-    </ion-searchbar>
-  </ion-item>
-  <div style="display: flex; width: 100%; background-color : {{authService.rowColors[2]}}">
-    <div class="divclass" style="padding: 5px 10px 5px; margin-left: 15px;">{{'Name'|translate}}</div>
-    <div class="divclass" style="padding: 5px 10px 5px 10px;">{{'applyForAll'|translate}}</div>
-    @for(group of groups; track group; let last = $last){
-    @if(last){
-    <div class="divclass" style="padding: 5px 0px 5px 10px; margin-right: 25px;">{{group|translate}} </div>
-    }@else{
-    <div class="divclass" style="padding: 5px 10px 5px 10px;">{{group|translate}} </div>
-    }
+@if(segment == 'basic') {
+<ion-item lines="none">
+  <ion-searchbar placeholder="{{'search' | translate }}" (input)="onQuickFilterChanged()" id="proxyQuickFilter">
+  </ion-searchbar>
+</ion-item>
 
-    }
-  </div>
-  <div class="button-container">
+<ion-content>
+<table class="crx-table">
+  <thead>
+    <tr>
+      <th>{{'Name'|translate}}</th>
+      <th style="text-align: center;">{{'applyForAll'|translate}}</th>
+      @for(group of groups; track group; let last = $last){
+      <th style="text-align: center;">{{group|translate}}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
     @for(acl of rowData; track acl.name; let i = $index){
-    <div style="display: flex; width: 100%; background-color : {{authService.rowColors[i%2]}}">
-      <div class="divclass" style="padding: 5px 10px 5px;">{{acl.name}}</div>
-      <div class="divclass" style="padding:  5px 10px 5px 10px;">
+    <tr>
+      <td>{{acl.name}}</td>
+      <td style="text-align: center;">
         <ion-button class="ion-align-self-center" fill="clear" size="small" (click)="toggleAcl(acl, i)"
           matTooltip="{{'apply' | translate }}">
           <ion-icon name="checkmark-circle" color="tertiary"></ion-icon>
         </ion-button>
-      </div>
+      </td>
       @for(group of groups; track group){
-      <div class="divclass" style="padding: 10px 10px 5px 10px;">
+      <td style="text-align: center;">
         <ion-checkbox [checked]="acl[group]" color="success" (ionChange)="toggle(acl,group)"></ion-checkbox>
         <!-- input type="checkbox" [checked]="acl[group]" (onClick)="toggle(acl,group)" -->
-      </div>
+      </td>
       }
-    </div>
+    </tr>
     }
-  </div>
-
-  <!--- ag-grid-angular style="width: 100%; height: 100%;" class="{{authService.settings.agGridThema}}"
-    [rowData]="rowData" [columnDefs]="columnDefs" [context]="context"
-    (gridReady)="proxyGridReady($event)" id="proxyGridTable">
-  </ag-grid-angular -->
-  }@else{
-  <form #addNewDomainForm="ngForm">
-    <ion-item>
-      <ion-input [(ngModel)]="newDomain" name="newDomain" placeholder="{{'Enter a new domain name'| translate}}"
-        pattern="[a-z0-9.-]+\.[a-z]{2,}$"></ion-input>
-      <ion-button fill="clear" slot="end" (click)="addNewDomain()" [disabled]="!addNewDomainForm.valid">
-        <ion-icon slot="icon-only" name="add-circle"></ion-icon>
-      </ion-button>
-    </ion-item>
-  </form>
-  <ion-list>
-    <ion-item *ngFor=" let dom of lists[segment]; index as i">{{dom}}
-      <ion-button fill="clear" slot="end" (click)="deleteDomain(i)">
-        <ion-icon color="danger" slot="icon-only" name="trash"></ion-icon>
-      </ion-button>
-    </ion-item>
-  </ion-list>
-  }
+  </tbody>
+</table>
 </ion-content>
+}@else{
+<ion-content>
+<form #addNewDomainForm="ngForm">
+  <ion-item>
+    <ion-input [(ngModel)]="newDomain" name="newDomain" placeholder="{{'Enter a new domain name'| translate}}"
+      pattern="[a-z0-9.-]+\.[a-z]{2,}$"></ion-input>
+    <ion-button fill="clear" slot="end" (click)="addNewDomain()" [disabled]="!addNewDomainForm.valid">
+      <ion-icon slot="icon-only" name="add-circle"></ion-icon>
+    </ion-button>
+  </ion-item>
+</form>
+<ion-list>
+  <ion-item *ngFor=" let dom of lists[segment]; index as i">{{dom}}
+    <ion-button fill="clear" slot="end" (click)="deleteDomain(i)">
+      <ion-icon color="danger" slot="icon-only" name="trash"></ion-icon>
+    </ion-button>
+  </ion-item>
+</ion-list>
+</ion-content>
+}

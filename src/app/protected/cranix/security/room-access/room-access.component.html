@@ -63,33 +63,36 @@
 </ion-item>
 <ion-content>
   @if(segment == 'list' && rowData){
-  <ion-grid style="height: 80vh;">
-    <ion-row style="background-color : {{authService.rowColors[2]}}">
-      <ion-col size="3">
-        {{ 'room' | translate}}
-      </ion-col>
-      <ion-col size="3">
-        {{ 'pointInTime' | translate}}
-      </ion-col>
-      <ion-col size="2">
-        {{ 'accessType' | translate}}
-      </ion-col>
-      <ion-col size="4">
-      </ion-col>
-    </ion-row>
-    <div class="button-container" style="padding-left: 0px; padding-right: 0px;">
-      <ion-row *ngFor="let obj of rowData; index as i" button (click)="redirectToAddEdit(obj)"
-        style="background-color : {{authService.rowColors[i%2]}}">
-        <ion-col size="3">
+  <div class="crx-table-scroll">
+  <table class="crx-table">
+    <thead>
+      <tr>
+        <th style="width: 25%">
+          {{ 'room' | translate}}
+        </th>
+        <th style="width: 25%">
+          {{ 'pointInTime' | translate}}
+        </th>
+        <th style="width: 17%">
+          {{ 'accessType' | translate}}
+        </th>
+        <th style="width: 33%">
+          {{ 'status' | translate}}
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let obj of rowData" (click)="redirectToAddEdit(obj)">
+        <td>
           {{ obj.roomId | idToName:'room' }}
-        </ion-col>
-        <ion-col size="3">
+        </td>
+        <td>
           {{ obj.pointInTime }}
-        </ion-col>
-        <ion-col size="2">
+        </td>
+        <td>
           {{ obj.accessType }}
-        </ion-col>
-        <ion-col size="4">
+        </td>
+        <td>
           @if(obj.accessType == 'ACT'){
             {{obj.action}}
           }@else{
@@ -99,98 +102,103 @@
             <ion-icon name="print" [color]="obj.printing ? 'success' : 'danger'"></ion-icon>
             <ion-icon name="globe" [color]="obj.proxy ? 'success' : 'danger'"></ion-icon>
           }
-        </ion-col>
-      </ion-row>
-    </div>
-  </ion-grid>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
   }@else if(segment == 'status' && rowData){
-  <ion-grid style="height: 85vh;">
-    <ion-row style="background-color : {{authService.rowColors[2]}}">
-      <ion-col size="2">{{ 'room' | translate}}</ion-col>
-      <ion-col size="2">
-        @if(authService.isMD()){
-        <ion-icon name="log-in"></ion-icon>
-        }@else{
-        {{'Login'|translate}}
+  <div class="crx-table-scroll">
+  <table class="crx-table room-access-status">
+    <thead>
+      <tr>
+        <th style="width: 20%">{{ 'room' | translate}}</th>
+        <th style="width: 20%">
+          @if(authService.isMD()){
+          <ion-icon name="log-in"></ion-icon>
+          }@else{
+          {{'Login'|translate}}
+          }
+        </th>
+        <th style="width: 20%">
+          @if(authService.isMD()){
+          <ion-icon name="mail"></ion-icon>
+          }@else{
+          {{'portal'|translate}}
+          }
+        </th>
+        <th style="width: 20%">
+          @if(authService.isMD()){
+          <ion-icon name="print"></ion-icon>
+          }@else{
+          {{'printing'|translate}}
+          }
+        </th>
+        @if(authService.isAllowed('system.proxy')){
+        <th style="width: 20%">
+          @if(authService.isMD()){
+          <ion-icon color="warning" name="globe"></ion-icon>
+          }@else{
+          {{'proxy'|translate}}
+          }
+        </th>
         }
-      </ion-col>
-      <ion-col size="2">
-        @if(authService.isMD()){
-        <ion-icon name="mail"></ion-icon>
-        }@else{
-        {{'portal'|translate}}
+        @if(authService.isAllowed('room.direct')){
+        <th style="width: 20%">
+          @if(authService.isMD()){
+          <ion-icon color="success" name="globe"></ion-icon>
+          }@else{
+            {{'direct'|translate}}
+          }
+        </th>
         }
-      </ion-col>
-      <ion-col size="2">
-        @if(authService.isMD()){
-        <ion-icon name="print"></ion-icon>
-        }@else{
-        {{'printing'|translate}}
-        }
-      </ion-col>
-      @if(authService.isAllowed('system.proxy')){
-      <ion-col size="2">
-        @if(authService.isMD()){
-        <ion-icon color="warning" name="globe"></ion-icon>
-        }@else{
-        {{'proxy'|translate}}
-        }
-      </ion-col>
-      }
-      @if(authService.isAllowed('room.direct')){
-      <ion-col size="2">
-        @if(authService.isMD()){
-        <ion-icon color="success" name="globe"></ion-icon>
-        }@else{
-          {{'direct'|translate}}
-        }
-      </ion-col>
-      }
-    </ion-row>
-    <div class="button-container" style="padding-left: 0px; padding-right: 0px;">
-      @for(obj of rowData; track obj.id; let i = $index){
-      <ion-row style="background-color : {{authService.rowColors[i%2]}}">
-        <ion-col size="2">
+      </tr>
+    </thead>
+    <tbody>
+      @for(obj of rowData; track obj.id){
+      <tr>
+        <td>
           {{ obj.roomId | idToName:'room' }}
-        </ion-col>
-        <ion-col size="2">
+        </td>
+        <td>
           <ion-button fill="clear" size="small" [color]="obj.login ? 'success' : 'danger'"
             (click)="toggleButton(obj,'login')">
             <ion-icon [name]="obj.login ? 'checkmark-circle' : 'close-circle'" slot="icon-only"></ion-icon>
           </ion-button>
-        </ion-col>
-        <ion-col size="2">
+        </td>
+        <td>
           <ion-button fill="clear" size="small" [color]="obj.portal ? 'success' : 'danger'"
             (click)="toggleButton(obj,'portal')">
             <ion-icon [name]="obj.portal ? 'checkmark-circle' : 'close-circle'" slot="icon-only"></ion-icon>
           </ion-button>
-        </ion-col>
-        <ion-col size="2">
+        </td>
+        <td>
           <ion-button fill="clear" size="small" [color]="obj.printing ? 'success' : 'danger'"
             (click)="toggleButton(obj,'printing')">
             <ion-icon [name]="obj.printing ? 'checkmark-circle' : 'close-circle'" slot="icon-only"></ion-icon>
           </ion-button>
-        </ion-col>
+        </td>
         @if(authService.isAllowed('system.proxy')){
-        <ion-col size="2">
+        <td>
           <ion-button fill="clear" size="small" [color]="obj.proxy ? 'success' : 'danger'"
             (click)="toggleButton(obj,'proxy')">
             <ion-icon [name]="obj.proxy ? 'checkmark-circle' : 'close-circle'" slot="icon-only"></ion-icon>
           </ion-button>
-        </ion-col>
+        </td>
         }
         @if(authService.isAllowed('room.direct')){
-        <ion-col size="2">
+        <td>
           <ion-button fill="clear" size="small" [color]="obj.direct ? 'success' : 'danger'"
             (click)="toggleButton(obj,'direct')">
             <ion-icon [name]="obj.direct ? 'checkmark-circle' : 'close-circle'" slot="icon-only"></ion-icon>
           </ion-button>
-        </ion-col>
+        </td>
         }
-      </ion-row>
+      </tr>
       }
-    </div>
-  </ion-grid>
+    </tbody>
+  </table>
+  </div>
   }@else{
     {{'Loading data ...'|translate}}
   }

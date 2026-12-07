@@ -153,84 +153,96 @@
   }
   }
   @case('out'){
-  <ion-grid>
-    <ion-row style="background-color : {{authService.rowColors[2]}}">
-      <ion-col size=3>
-        {{ 'name' | translate}}
-      </ion-col>
-      <ion-col size=2>
-        {{ 'type' | translate}}
-      </ion-col>
-      <ion-col size=2>
-        {{ 'dest' | translate}}
-      </ion-col>
-      <ion-col size=2>
-        {{ 'prot' | translate}}
-      </ion-col>
-      <ion-col size=2>
-        {{ 'port' | translate}}
-      </ion-col>
-      <ion-col size=1></ion-col>
-    </ion-row>
-    @for(obj of securityService.outgoingRules; track obj; let i = $index){
-    <ion-row style="background-color : {{authService.rowColors[i%2]}}">
-      <ion-col size=3>
-        {{ obj.name }}
-      </ion-col>
-      <ion-col size=2>
-        {{ obj.type }}
-      </ion-col>
-      <ion-col size=2>
-        {{ obj.dest }}
-      </ion-col>
-      <ion-col size=2>
-        {{ obj.protocol }}
-      </ion-col>
-      <ion-col size=2>
-        {{ obj.port }}
-      </ion-col>
-      <ion-col size=1>
-        <ion-button fill="clear" (click)="securityService.deleteOutgoingRule(obj)">
-          <ion-icon color="danger" name="trash" slot="icon-only"></ion-icon>
-        </ion-button>
-      </ion-col>
-    </ion-row>
-    }
-  </ion-grid>
+  <div class="crx-table-scroll">
+  <table class="crx-table">
+    <thead>
+      <tr>
+        <th style="width: 25%">
+          {{ 'name' | translate}}
+        </th>
+        <th style="width: 17%">
+          {{ 'type' | translate}}
+        </th>
+        <th style="width: 16%">
+          {{ 'dest' | translate}}
+        </th>
+        <th style="width: 16%">
+          {{ 'prot' | translate}}
+        </th>
+        <th style="width: 16%">
+          {{ 'port' | translate}}
+        </th>
+        <th style="width: 10%"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(obj of securityService.outgoingRules; track obj){
+      <tr>
+        <td>
+          {{ obj.name }}
+        </td>
+        <td>
+          {{ obj.type }}
+        </td>
+        <td>
+          {{ obj.dest }}
+        </td>
+        <td>
+          {{ obj.protocol }}
+        </td>
+        <td>
+          {{ obj.port }}
+        </td>
+        <td class="action-cell">
+          <ion-button fill="clear" size="small" (click)="securityService.deleteOutgoingRule(obj)">
+            <ion-icon color="danger" name="trash" slot="icon-only"></ion-icon>
+          </ion-button>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  </div>
   }
   @case('remote'){
-  <ion-grid>
-    <ion-row style="background-color : {{authService.rowColors[2]}}">
-      <ion-col size="3">
-        {{ 'External Port' | translate}}
-      </ion-col>
-      <ion-col size="4">
-        {{ 'device' | translate}}
-      </ion-col>
-      <ion-col size="3">
-        {{ 'Internal Port' | translate}}
-      </ion-col>
-      <ion-col size="2"></ion-col>
-    </ion-row>
-    @for(obj of securityService.remoteRules; track obj; let i = $index){
-    <ion-row style="background-color : {{authService.rowColors[i%2]}}">
-      <ion-col size="3">
-        {{ obj.ext }}
-      </ion-col>
-      <ion-col size="4">
-        {{ obj.name }}
-      </ion-col>
-      <ion-col size="3">
-        {{ obj.port }}
-      </ion-col>
-      <ion-col size="2">
-        <ion-button fill="clear" (click)="securityService.deleteRemoteRule(obj)">
-          <ion-icon color="danger" name="trash" slot="icon-only"></ion-icon>
-        </ion-button>
-      </ion-col>
-    </ion-row>
-    }
-  </ion-grid>
+  <div class="crx-table-scroll">
+  <table class="crx-table">
+    <thead>
+      <tr>
+        <th style="width: 30%">
+          {{ 'External Port' | translate}}
+        </th>
+        <th style="width: 30%">
+          {{ 'device' | translate}}
+        </th>
+        <th style="width: 30%">
+          {{ 'Internal Port' | translate}}
+        </th>
+        <th style="width: 10%"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(obj of securityService.remoteRules; track obj){
+      <tr>
+        <td>
+          {{ obj.ext }}
+        </td>
+        <td>
+          {{ obj.name }}
+        </td>
+        <td>
+          {{ obj.port }}
+        </td>
+        <td class="action-cell">
+          <ion-button fill="clear" size="small" (click)="securityService.deleteRemoteRule(obj)">
+            <ion-icon color="danger" name="trash" slot="icon-only"></ion-icon>
+          </ion-button>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  </div>
   }
   }
 </ion-content>

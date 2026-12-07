@@ -9,3 +9,15 @@
     padding-left: 2px;
     padding-right: 2px;
 } */
+.room-access-status {
+
+  th,
+  td {
+    text-align: center;
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+}

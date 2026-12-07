@@ -1,0 +1,6 @@
+/* The AgGrid-style table look is provided globally by the .crx-table class
+   (see src/theme/cranix-custom.scss). Here we only center the action
+   (delete) button columns. */
+.action-cell {
+  text-align: center;
+}
