@@ -24,7 +24,6 @@ import { YesNoBTNRenderer } from 'src/app/pipes/ag-yesno-renderer';
 import { CranixNotesComponent } from '../cranix-notes/cranix-notes.component';
 import { EditBTNRenderer } from 'src/app/pipes/ag-edit-renderer';
 import { UpdateRenderer } from 'src/app/pipes/ag-update-renderer';
-import { FileSystemUsageRenderer } from 'src/app/pipes/ag-filesystem-usage-renderer';
 import { SoftwareEditBTNRenderer } from 'src/app/pipes/ag-software-edit-renderer';
 import { SoftwareService } from 'src/app/services/softwares.service';
 
@@ -210,9 +209,10 @@ export class CranixListComponent implements OnInit, OnChanges {
           col['resizable'] = false
           col['maxWidth'] = 100
           col['minWidth'] = 100
-	  break
+          break
         }
         case 'created': {
+          col['minWidth'] = 150;
           col['valueFormatter'] = params => {
             try {
               return new Date(params.value).toISOString().substring(0, 16);
@@ -338,24 +338,38 @@ export class CranixListComponent implements OnInit, OnChanges {
           col['valueFormatter'] = params => params.data.userIds ? params.data.userIds.length : 0; break;
         }
         case 'availableUpdates': {
-          col['width'] = 60
+          col['resizable'] = false
+          col['maxWidth'] = 60
+          col['minWidth'] = 60
           col['cellRenderer'] = UpdateRenderer;
           break;
         }
-        case 'rootUsage': {
-          col['cellRenderer'] = FileSystemUsageRenderer;
-          break;
-        }
-        case 'homeUsage': {
-          col['cellRenderer'] = FileSystemUsageRenderer;
-          break;
-        }
-        case 'srvUsage': {
-          col['cellRenderer'] = FileSystemUsageRenderer;
-          break;
-        }
+        case 'homeUsage':
+        case 'rootUsage':
+        case 'srvUsage':
         case 'varUsage': {
-          col['cellRenderer'] = FileSystemUsageRenderer;
+          col['cellStyle'] = function (params) {
+            if(params.value) {
+            let result = params.value.split(" ");
+            if( result ) {
+               if (Number(result[1].replace('%', '')) > 80){
+                   return { 'background-color': 'red' }
+               }
+            }
+            }
+            return { 'background-color': '#2dd36f' }
+          }
+          col['valueFormatter'] = function (params) {
+            if(params.value){
+            let result = params.value.split(" ");
+            if( result ) {
+               if (Number(result[1].replace('%', '')) > 80){
+                   return result[1]
+               }
+               return result[0]
+            }
+            }
+          }
           break;
         }
         case 'version': {
@@ -377,7 +391,20 @@ export class CranixListComponent implements OnInit, OnChanges {
           break;
         }
         case 'runningKernel': {
-          col['width'] = 60
+          col['resizable'] = false
+          col['maxWidth'] = 60
+          col['minWidth'] = 60
+          col['cellStyle'] = function (params) {
+            if (params.data.runningKernel) {
+              let index = params.data.runningKernel.indexOf("-default");
+              let run = params.data.runningKernel.substring(0, index);
+              let inst = params.data.installedKernel.substring(0, index);
+              if (run == inst) {
+                 return { 'background-color': '#2dd36f' }
+              }
+              return { 'background-color': 'yellow' }
+            }
+	  }
           col['valueGetter'] = function (params) {
             if (params.data.runningKernel) {
               let index = params.data.runningKernel.indexOf("-default");
