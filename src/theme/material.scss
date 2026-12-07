@@ -1,0 +1,161 @@
+/* Material Symbols are self-hosted so the installed PWA continues to work offline. */
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/MaterialSymbolsOutlined.woff2') format('woff2');
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+:root {
+  --crx-primary: #3c4252;
+  --crx-primary-tint: #2d323e;
+  --crx-accent: #fab90a;
+  --crx-success: #2dd36f;
+  --crx-warning: #ffc409;
+  --crx-danger: #eb445a;
+}
+
+/* Shared desktop page container. Mobile pages use ion-content instead. */
+.crx-page-content {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 16px 16px;
+}
+
+.crx-page-content.crx-no-padding {
+  padding: 0;
+}
+
+.crx-toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+.crx-desktop-shell {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.crx-desktop-shell .mat-drawer-container,
+.crx-desktop-shell .mat-sidenav-container {
+  height: 100%;
+}
+
+/* Content area: stack the routed page vertically and let it fill the viewport. */
+.crx-desktop-shell .mat-sidenav-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.crx-desktop-shell .mat-sidenav-content > *:not(router-outlet),
+.crx-desktop-shell router-outlet + * {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Toolbar is always the first line; the page content fills the rest. */
+.crx-desktop-shell cranix-toolbar,
+.crx-desktop-shell crx-toolbar-desktop {
+  flex: 0 0 auto;
+}
+
+/* Pages that still use ion-content fill the available height on desktop. */
+.crx-desktop-shell ion-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  --background: transparent;
+}
+
+.crx-desktop-sidenav {
+  width: 260px;
+  border-right: 0;
+  background: var(--crx-primary) !important;
+  color: #fff;
+}
+
+.crx-desktop-sidenav .mat-mdc-list-item {
+  --mdc-list-list-item-label-text-color: #fff;
+  --mdc-list-list-item-leading-icon-color: #fff;
+  --mdc-list-list-item-hover-label-text-color: #fff;
+  --mdc-list-list-item-hover-leading-icon-color: #fff;
+  --mdc-list-list-item-focus-label-text-color: #fff;
+  --mdc-list-list-item-focus-leading-icon-color: #fff;
+}
+
+.crx-desktop-sidenav .mat-mdc-list-item,
+.crx-desktop-sidenav .mat-mdc-list-item .mat-icon,
+.crx-desktop-sidenav .mat-mdc-list-item .mdc-list-item__primary-text,
+.crx-desktop-sidenav .mat-mdc-list-item .mat-mdc-list-item-title,
+.crx-desktop-sidenav .mat-mdc-list-item .mdc-list-item__start {
+  color: #fff !important;
+}
+
+.crx-desktop-sidenav .mdc-list-item--activated {
+  background: var(--crx-primary-tint);
+}
+
+.crx-desktop-sidenav .mdc-list-item--activated .mat-icon,
+.crx-desktop-sidenav .mdc-list-item--activated .mdc-list-item__start {
+  color: var(--crx-accent) !important;
+}
+
+/* Material snackbar colours mirror the Ionic toast colours. */
+.crx-snackbar .mdc-snackbar__surface {
+  color: #fff;
+}
+
+.crx-snackbar .mat-mdc-snack-bar-label,
+.crx-snackbar .mat-mdc-button {
+  color: #fff;
+}
+
+.crx-snackbar-success .mdc-snackbar__surface {
+  background: var(--crx-success);
+}
+
+.crx-snackbar-danger .mdc-snackbar__surface {
+  background: var(--crx-danger);
+}
+
+.crx-snackbar-warning .mdc-snackbar__surface {
+  background: var(--crx-warning);
+  color: #222;
+}
+
+.crx-snackbar-info .mdc-snackbar__surface {
+  background: var(--crx-primary);
+}
+
+.crx-loading-backdrop {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.crx-loading-dialog .mat-mdc-dialog-surface {
+  border-radius: 12px;
+}
+

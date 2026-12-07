@@ -1,0 +1,284 @@
+@if(host.isRegisterEventOpen){
+<ion-toolbar class="page-toolbar">
+    <ion-title>{{'Event Registrations'|translate}} {{host.selectedPTM.start|date:'yyyy-MM-dd'}}
+        {{host.selectedPTM.start|date:'HH:mm'}} - {{host.selectedPTM.end|date:'HH:mm'}}</ion-title>
+    <ion-buttons slot="end">
+        <ion-button fill="clear" size="small" (click)="host.isRegisterEventOpen = false">
+            <ion-icon slot="icon-only" color="danger" name="close"></ion-icon>
+        </ion-button>
+    </ion-buttons>
+</ion-toolbar>
+<ion-content>
+    <cranix-ptm-view [id]="host.selectedPTM.id"></cranix-ptm-view>
+</ion-content>
+}
+@else
+{
+<ion-toolbar class="page-toolbar">
+    <ion-segment (ionChange)="host.segmentChanged($event)" color="secondary" value="parents">
+        <ion-segment-button value="parents">
+            <ion-label>{{'Parents'|translate}}</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="ptm">
+            <ion-label>{{'PTM'|translate}}</ion-label>
+        </ion-segment-button>
+    </ion-segment>
+</ion-toolbar>
+@if(host.segment == 'ptm'){
+<ion-content>
+    <form #addEditPTMForm="ngForm">
+        <ion-toolbar class="page-toolbar">
+            @if(host.selectedPTM){
+            @if(host.selectedPTM.id > 0){
+            <ion-title>{{'Edit parent teacher meeting'|translate}} </ion-title>
+            }@else{
+            <ion-title>{{'Create parent teacher meeting'|translate}} </ion-title>
+            }
+            }@else{
+            @if(host.loadingData){
+            <ion-title>{{'Loading data'|translate}} ...</ion-title>
+            }@else{
+            <ion-title>{{'Select or create parent teacher meeting'|translate}}</ion-title>
+            }
+            }
+            <ion-buttons slot="end">
+                <ion-button (click)="host.openPtmSettings()" fill="solid" matTooltip="{{'Settings'|translate}}">
+                    <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
+                </ion-button>
+                <ion-button (click)="host.openSelectPtm()" fill="solid" matTooltip="{{'Select PTM'|translate}}">
+                    <ion-icon slot="icon-only" color="success" name="list-outline"></ion-icon>
+                </ion-button>
+                <ion-button (click)="host.addEditPTM()" fill="solid" matTooltip="{{'Apply'|translate}}"
+                    [disabled]="!addEditPTMForm.valid || !host.isUpcomming">
+                    <ion-icon slot="icon-only" color="success" name="checkmark-sharp"></ion-icon>
+                </ion-button>
+                <ion-button (click)="host.selectPtm(null)" fill="solid"
+                    matTooltip="{{'Create parent teacher meeting'|translate}}">
+                    <ion-icon slot="icon-only" color="success" name="add-circle"></ion-icon>
+                </ion-button>
+                <ion-button (click)="host.sendMails()" fill="solid" [disabled]="!host.isUpcomming"
+                    matTooltip="{{'Send mail to the parents'|translate}}">
+                    <ion-icon slot="icon-only" name="mail-outline"></ion-icon>
+                </ion-button>
+                <ion-button (click)="host.isRegisterEventOpen = true" fill="solid" [disabled]="!host.isUpcomming"
+                    matTooltip="{{'Register students rooms and teachers for the PTM'|translate}}">
+                    <ion-icon slot="icon-only" color="tertiary" name="people"></ion-icon>
+                </ion-button>
+                <ion-button (click)="host.presentDeleteAlert()" fill="solid"
+                    [disabled]="!host.selectedPTM || host.selectedPTM.id == 0" matTooltip="{{'Remove PTM'|translate}}">
+                    <ion-icon slot="icon-only" color="danger" name="trash"></ion-icon>
+                </ion-button>
+            </ion-buttons>
+        </ion-toolbar>
+        @if(host.selectedPTM){
+        <ion-list>
+            <ion-item>
+                <ion-input [(ngModel)]="host.selectedPTM.title" name="title" label="{{'Title'|translate}}*"
+                    labelPlacement="fixed" required part="custom-label"></ion-input>
+            </ion-item>
+            <ion-item>
+                <ion-toggle labelPlacement="start" [(ngModel)]="host.selectedPTM.released" name="released"
+                    [enableOnOffLabels]="true">{{'Released'|translate}}</ion-toggle>
+            </ion-item>
+            <ion-item style="display: flex; align-items: center; justify-content: space-between;">
+                <ion-label [position]="host.authService.settings.labelPlacement">{{'From'|translate}}*</ion-label>
+                <input style="margin-left: auto;" [(ngModel)]="host.selectedPTM.start" name="startTime"
+                    type="datetime-local" required (change)="host.startTimeSet()"
+                    [disabled]="host.selectedPTM.ptmTeacherInRoomList.length > 0" />
+            </ion-item>
+            <ion-item style="display: flex; align-items: center; justify-content: space-between;">
+                <ion-label [position]="host.authService.settings.labelPlacement">{{'Until'|translate}}*</ion-label>
+                <input style="margin-left: auto;" [(ngModel)]="host.selectedPTM.end" name="endTime" type="datetime-local"
+                    required [disabled]="host.selectedPTM.ptmTeacherInRoomList.length > 0" />
+            </ion-item>
+            <ion-item style="display: flex; align-items: center; justify-content: space-between;">
+                <ion-label [position]="host.authService.settings.labelPlacement">{{'Duration of a
+                    Session'|translate}}*</ion-label>
+                <input style="margin-left: auto; max-width: 100px;" [(ngModel)]="host.selectedPTM.duration" name="duration"
+                    type="number" required [disabled]="host.selectedPTM.ptmTeacherInRoomList.length > 0" />
+                <div slot="end">{{'minute(s)'|translate}}</div>
+            </ion-item>
+            <ion-item style="display: flex; align-items: center; justify-content: space-between;">
+                <ion-label [position]="host.authService.settings.labelPlacement">{{'Start Registration'|translate}}*</ion-label>
+                <input style="margin-left: auto;" [(ngModel)]="host.selectedPTM.startRegistration" name="startRegistration"
+                    type="datetime-local" required />
+            </ion-item>
+            <ion-item style="display: flex; align-items: center; justify-content: space-between;">
+                <ion-label [position]="host.authService.settings.labelPlacement">{{'End Registration'|translate}}*</ion-label>
+                <input style="margin-left: auto;" [(ngModel)]="host.selectedPTM.endRegistration" name="endRegistration"
+                    type="datetime-local" required />
+            </ion-item>
+            @if(host.isUpcomming || host.selectedPTM.id == 0){
+            <ion-item>
+                <ion-label>{{'Classes for the PTM' | translate}}</ion-label>
+                <cranix-search objectType="group" [(ngModel)]="host.selectedPTM.classes" name="classes" [items]="host.classes"
+                    [multiple]="true"></cranix-search>
+            </ion-item>
+            }
+            @if(host.selectedPTM.id == 0 && host.formerPtms.length > 0) {
+            <ion-item>
+                <ion-select label="{{'Select template for room reservation'|translate}}"
+                    [labelPlacement]="host.authService.settings.labelPlacement" [(ngModel)]="host.selectedPTM.templateId"
+                    name="templateId" part="custom-label">
+                    <ion-select-option *ngFor="let ptm of host.formerPtms" [value]="ptm.id">{{ptm.title}}</ion-select-option>
+                </ion-select>
+            </ion-item>
+            }
+        </ion-list>
+        }
+    </form>
+</ion-content>
+}@else{
+<ion-content>
+    <cranix-md-list [context]="host.context" objectType="parent" [rowData]="host.rowData"></cranix-md-list>
+</ion-content>
+}
+}
+
+<ion-modal [isOpen]="host.isAddEditParentOpen">
+    <ng-template>
+        <ion-header>
+            <ion-toolbar color="primary">
+                <ion-title></ion-title>
+                <ion-buttons slot="end">
+                    <ion-button class="ion-no-margin" (click)="host.addEditParent()">
+                        <ion-icon slot="icon-only" color="success" name="checkmark-sharp"></ion-icon>
+                    </ion-button>
+                    <ion-button fill="clear" size="small" (click)="host.isAddEditParentOpen = false">
+                        <ion-icon slot="icon-only" color="danger" name="close"></ion-icon>
+                    </ion-button>
+                </ion-buttons>
+            </ion-toolbar>
+        </ion-header>
+        <ion-content>
+            <ion-list>
+                <ion-item>
+                    <ion-input label="{{'surName'|translate}}" labelPlacement="fixed"
+                        [(ngModel)]="host.selectedParent.surName" name="surName"></ion-input>
+                </ion-item>
+                <ion-item>
+                    <ion-input label="{{'givenName'|translate}}" labelPlacement="fixed"
+                        [(ngModel)]="host.selectedParent.givenName" name="givenName"></ion-input>
+                </ion-item>
+                <ion-item>
+                    <ion-input label="{{'emailAddress'|translate}}" labelPlacement="fixed"
+                        [(ngModel)]="host.selectedParent.emailAddress" name="emailAddress"></ion-input>
+                </ion-item>
+                <ion-item>
+                    <ion-input label="{{'telephoneNumber'|translate}}" labelPlacement="fixed"
+                        [(ngModel)]="host.selectedParent.telephoneNumber" name="telephoneNumber"></ion-input>
+                </ion-item>
+                <ion-item>
+                    <ion-label>{{'Select children for the parent' | translate}}</ion-label>
+                    <cranix-search objectType="user" [(ngModel)]="host.selectedChildren" name="selectedChildren"
+                        [items]="host.children"></cranix-search>
+                </ion-item>
+            </ion-list>
+        </ion-content>
+    </ng-template>
+</ion-modal>
+<ion-modal [isOpen]="host.isSelectPtmOpen">
+    <ng-template>
+        <ion-header>
+            <ion-toolbar color="primary">
+                <ion-title>{{'Select PTM'|translate}}</ion-title>
+                <ion-buttons slot="end">
+                    <ion-button fill="clear" size="small" (click)="host.isSelectPtmOpen = false">
+                        <ion-icon slot="icon-only" color="danger" name="close"></ion-icon>
+                    </ion-button>
+                </ion-buttons>
+            </ion-toolbar>
+        </ion-header>
+        <ion-content>
+            <ion-list>
+                <ion-header lines="full">{{'Upcoming PTMs'|translate}}:</ion-header>
+                <ion-item *ngFor="let ptm of host.nextPtms">
+                    <ion-button fill="clear" expand="block" (click)="host.selectPtm(ptm)">{{ptm.start|date:'yyyy-MM-dd'}}:
+                        {{ptm.title}}</ion-button>
+                </ion-item>
+            </ion-list>
+            @if(host.formerPtms.length > 0) {
+            <ion-list>
+                <ion-header lines="full">{{'Former PTMs'|translate}}:</ion-header>
+                <ion-item *ngFor="let ptm of host.formerPtms">
+                    <ion-button fill="clear" expand="block" (click)="host.selectPtm(ptm)">{{ptm.start|date:'yyyy-MM-dd'}}:
+                        {{ptm.title}}</ion-button>
+                </ion-item>
+            </ion-list>
+            }
+        </ion-content>
+    </ng-template>
+</ion-modal>
+<ion-modal #ptmManagementSetting [isOpen]="host.isPtmSettingsOpen" [backdropDismiss]="false">
+    <ng-template>
+        <ion-header>
+            <ion-toolbar color="primary">
+                <ion-title>{{'Settings'|translate}}</ion-title>
+                <ion-buttons slot="end">
+                    <ion-button fill="clear" size="small" (click)="host.setPTMSettings(1,ptmManagementSetting)">
+                        <ion-icon slot="icon-only" color="success" name="checkmark"></ion-icon>
+                    </ion-button>
+                    <ion-button fill="clear" size="small" (click)="host.setPTMSettings(0,ptmManagementSetting)">
+                        <ion-icon slot="icon-only" color="danger" name="close"></ion-icon>
+                    </ion-button>
+                </ion-buttons>
+            </ion-toolbar>
+        </ion-header>
+        <ion-content>
+            <ion-list lines="full">
+                <ion-item-divider [sticky]="true">{{'Settings'|translate}}:</ion-item-divider>
+                <ion-item>
+                    <ion-select [(ngModel)]="host.ptmSettings.ALLOW_MULTI_USE_OF_ROOMS" name="ALLOW_MULTI_USE_OF_ROOMS"
+                        [labelPlacement]="host.authService.settings.labelPlacement"
+                        label="{{'Allow multi use of rooms'|translate}}" part="custom-label">
+                        <ion-select-option value="yes">yes</ion-select-option>
+                        <ion-select-option value="no">no</ion-select-option>
+                    </ion-select>
+                </ion-item>
+                <ion-item>
+                    <ion-select [(ngModel)]="host.ptmSettings.SEND_NOTIFICATION_TO_STUDENTS"
+                        name="SEND_NOTIFICATION_TO_STUDENTS" [labelPlacement]="host.authService.settings.labelPlacement"
+                        label="{{'Send notifications to the email addresses of the students'|translate}}"
+                        part="custom-label">
+                        <ion-select-option value="yes">yes</ion-select-option>
+                        <ion-select-option value="no">no</ion-select-option>
+                    </ion-select>
+                </ion-item>
+                <ion-item>
+                    <ion-select [(ngModel)]="host.ptmSettings.DELAY_BETWEEN_EMAILS" name="DELAY_BETWEEN_EMAILS"
+                        label="{{'Delay between sending two emails'|translate}}" part="custom-label"
+                        [labelPlacement]="host.authService.settings.labelPlacement">
+                        <ion-select-option value="1">1</ion-select-option>
+                        <ion-select-option value="2">2</ion-select-option>
+                        <ion-select-option value="3">3</ion-select-option>
+                        <ion-select-option value="4">4</ion-select-option>
+                    </ion-select>
+                    <div slot="end">{{'second(s)'|translate}}</div>
+                </ion-item>
+                <ion-item>
+                    <ion-input [(ngModel)]="host.ptmSettings.SENDER_ADDRESS" name="SENDER_ADDRESS" type="email"
+                        label="{{'Sender address'|translate}}:" [labelPlacement]="host.authService.settings.labelPlacement"
+                        inputmode="email" part="custom-label"></ion-input>
+                </ion-item>
+                <ion-item-divider [sticky]="true">{{'Mail subject template'|translate}}:</ion-item-divider>
+                <ion-item>
+                    <ion-input [(ngModel)]="host.ptmSettings.LetterSubjectTemplate" name="LetterSubjectTemplate"
+                        [labelPlacement]="host.authService.settings.labelPlacement" part="custom-label">
+                    </ion-input>
+                </ion-item>
+                <ion-item-divider [sticky]="true">{{'Mail template for students'|translate}}:</ion-item-divider>
+                <ion-item>
+                    <ion-textarea [(ngModel)]="host.ptmSettings.LetterStudentTemplate" name="LetterStudentTemplate"
+                        [labelPlacement]="host.authService.settings.labelPlacement" [autoGrow]="true">
+                    </ion-textarea>
+                </ion-item>
+                <ion-item-divider [sticky]="true">{{'Mail template for parents'|translate}}:</ion-item-divider>
+                <ion-item>
+                    <ion-textarea [(ngModel)]="host.ptmSettings.LetterParentTemplate" name="LetterParentTemplate"
+                        [labelPlacement]="host.authService.settings.labelPlacement" [autoGrow]="true">
+                    </ion-textarea>
+                </ion-item>
+            </ion-list>
+        </ion-content>
+    </ng-template>
+</ion-modal>

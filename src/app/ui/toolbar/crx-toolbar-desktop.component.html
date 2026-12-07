@@ -1,0 +1,74 @@
+<mat-toolbar class="crx-app-toolbar">
+  <button mat-icon-button type="button" (click)="shellService.toggle()" [matTooltip]="'Toggle navigation' | translate">
+    <crx-icon name="list"></crx-icon>
+  </button>
+
+  <span class="crx-toolbar-title">{{ host.title }}</span>
+
+  <span class="crx-toolbar-session">
+    {{ host.authService.session?.fullName }}
+    {{ host.authService.session?.instituteName }}
+    {{ host.authService.session?.roomName }}
+  </span>
+
+  <span class="crx-toolbar-spacer"></span>
+
+  @if (host.authService.isAllowed('ticket.manage')) {
+    <button mat-icon-button type="button" (click)="host.route.navigate(['/pages/cephalix/tickets'])"
+      [matTooltip]="'CEPHALIX ticket system' | translate"
+      [matBadge]="host.newTickets"
+      [matBadgeHidden]="host.newTickets === 0"
+      matBadgeColor="warn">
+      <crx-icon name="ticket"></crx-icon>
+    </button>
+  }
+  @if (host.authService.isAllowed('cephalix.support')) {
+    <button mat-icon-button type="button" (click)="host.route.navigate(['/cephalix-support'])"
+      [matTooltip]="'Support questions' | translate"
+      [matBadge]="host.newResponses"
+      [matBadgeHidden]="host.newResponses === 0"
+      matBadgeColor="warn">
+      <crx-icon name="help-buoy"></crx-icon>
+    </button>
+  }
+  @if (host.isTicketWorker()) {
+    <button mat-icon-button type="button" (click)="host.route.navigate(['/pages/cranix/tickets'])"
+      [matTooltip]="'Internal ticket system' | translate"
+      [matBadge]="host.crxTickets"
+      [matBadgeHidden]="host.crxTickets === 0"
+      matBadgeColor="warn">
+      <crx-icon name="ticket"></crx-icon>
+    </button>
+  }
+  @if (host.isHelpDeskUser()) {
+    <button mat-icon-button type="button" (click)="host.route.navigate(['/pages/cranix/helpdesk'])"
+      [matTooltip]="'Help Desk' | translate"
+      [matBadge]="host.crxTickets"
+      [matBadgeHidden]="host.crxTickets === 0"
+      matBadgeColor="warn">
+      <crx-icon name="help-buoy"></crx-icon>
+    </button>
+  }
+  <button mat-icon-button type="button" (click)="host.reloadAllObjects()"
+    [matTooltip]="'Refresh all objects' | translate">
+    <crx-icon name="refresh"></crx-icon>
+  </button>
+  <a mat-icon-button href="https://wiki.cephalix.eu" target="_blank" rel="noopener"
+    [matTooltip]="'Documentation' | translate">
+    <crx-icon name="book"></crx-icon>
+  </a>
+
+  <button mat-icon-button type="button" [matMenuTriggerFor]="userMenu" [matTooltip]="'User menu' | translate">
+    <crx-icon name="person"></crx-icon>
+  </button>
+  <mat-menu #userMenu="matMenu">
+    <button mat-menu-item type="button" (click)="host.retirectToSettings()">
+      <crx-icon name="cog" size="small"></crx-icon>
+      <span>{{ 'Edit user preferences' | translate }}</span>
+    </button>
+    <button mat-menu-item type="button" (click)="host.logOut()">
+      <crx-icon name="log-out" size="small"></crx-icon>
+      <span>{{ 'Log out' | translate }}</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>

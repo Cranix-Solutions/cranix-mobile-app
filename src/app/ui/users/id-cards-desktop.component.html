@@ -1,0 +1,77 @@
+<div class="crx-id-toolbar">
+  <mat-form-field appearance="outline" class="crx-id-mode" subscriptSizing="dynamic">
+    <mat-label>{{ 'Show' | translate }}</mat-label>
+    <mat-select [value]="host.workMode" (selectionChange)="host.setWorkMode($event.value)">
+      @for (mode of host.workModes; track mode) {
+        <mat-option [value]="mode">{{ mode | translate }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="crx-id-validity" subscriptSizing="dynamic">
+    <mat-label>{{ 'Next Validity' | translate }}</mat-label>
+    <input matInput type="date" [(ngModel)]="host.nextValidity">
+  </mat-form-field>
+
+  @if (host.workMode != 'release') {
+    <mat-form-field appearance="outline" class="crx-id-search" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput id="search-requests" [placeholder]="'search' | translate" (input)="host.searchRequests()">
+    </mat-form-field>
+    <span class="crx-id-count">#{{ host.requests.length }}</span>
+    <span class="crx-toolbar-spacer"></span>
+    <button mat-icon-button type="button" (click)="host.deleteAllShown()"
+      [matTooltip]="'Do you realy want to delete all shown IDs?' | translate">
+      <crx-icon name="trash-outline" color="danger"></crx-icon>
+    </button>
+  } @else {
+    <mat-form-field appearance="outline" class="crx-id-pictures" subscriptSizing="dynamic">
+      <mat-label>{{ 'Pictures pro site' | translate }}</mat-label>
+      <mat-select [value]="host.picturesProSite" (selectionChange)="host.doRelease(true)">
+        @for (i of host.pictures; track i) {
+          <mat-option [value]="i">{{ i }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <span class="crx-id-count">#{{ host.requests.length }}</span>
+    <span class="crx-toolbar-spacer"></span>
+    <button mat-flat-button color="primary" type="button" (click)="host.release()"
+      [disabled]="host.releasing || !host.nextValidity">
+      <crx-icon name="checkmark-done-circle-outline" size="small"></crx-icon>
+      {{ 'Release' | translate }}
+    </button>
+  }
+</div>
+
+<div class="crx-id-grid">
+  @for (request of host.requests; track request.id; let idx = $index) {
+    <div class="crx-id-card">
+      <div class="crx-id-card-header">
+        <span class="crx-id-card-name">{{ request.creator.surName }}, {{ request.creator.givenName }}</span>
+        @if (host.workMode == 'release') {
+          <button mat-icon-button type="button" [disabled]="host.releasing" (click)="host.doNotRelease(idx)">
+            <crx-icon name="close" color="danger" size="small"></crx-icon>
+          </button>
+        } @else {
+          <button mat-icon-button type="button" [disabled]="host.releasing" (click)="host.deleteIdRequest(request)">
+            <crx-icon name="trash" color="danger" size="small"></crx-icon>
+          </button>
+        }
+      </div>
+      <div class="crx-id-card-header">
+        <span>{{ 'validUntil' | translate }}: {{ request.validUntil }}</span>
+        <crx-icon [name]="request.allowed ? 'checkmark' : 'eye'"
+          [color]="request.allowed ? 'success' : 'warning'" size="small"></crx-icon>
+      </div>
+      @if (host.workMode == 'release') {
+        <div class="crx-id-card-image-big">
+          <img [src]="request.picture" alt="{{ request.creator.surName }}">
+        </div>
+      } @else {
+        <div class="crx-id-card-image" (click)="host.getIdRequest(request.id)">
+          <img [src]="request.avatar" alt="{{ request.creator.surName }}">
+        </div>
+      }
+    </div>
+  }
+</div>

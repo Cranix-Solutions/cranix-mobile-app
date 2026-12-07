@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>
+  {{ 'groups' | translate }}: {{ user.givenName }} {{ user.surName }} ({{ user.uid }})
+</h2>
+<mat-dialog-content>
+  <div class="crx-groups-columns">
+    <section class="crx-groups-column">
+      <h3>{{ 'Member of' | translate }}</h3>
+      <mat-list>
+        @for (group of memberGroups; track group.id) {
+          <mat-list-item>
+            <span matListItemTitle>{{ group.name }}</span>
+            <span matListItemLine>{{ group.description }}</span>
+            <button mat-icon-button matListItemMeta type="button" (click)="removeFromGroup(group)"
+              [disabled]="busy" [matTooltip]="'Remove from group' | translate">
+              <mat-icon color="warn">remove_circle</mat-icon>
+            </button>
+          </mat-list-item>
+        } @empty {
+          <p class="crx-empty">{{ 'No groups' | translate }}</p>
+        }
+      </mat-list>
+    </section>
+
+    <section class="crx-groups-column">
+      <h3>{{ 'Available groups' | translate }}</h3>
+      <mat-list>
+        @for (group of availableGroups; track group.id) {
+          <mat-list-item>
+            <span matListItemTitle>{{ group.name }}</span>
+            <span matListItemLine>{{ group.description }}</span>
+            <button mat-icon-button matListItemMeta type="button" (click)="addToGroup(group)"
+              [disabled]="busy" [matTooltip]="'Add to group' | translate">
+              <mat-icon color="primary">add_circle</mat-icon>
+            </button>
+          </mat-list-item>
+        } @empty {
+          <p class="crx-empty">{{ 'No groups' | translate }}</p>
+        }
+      </mat-list>
+    </section>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" type="button" (click)="close()">{{ 'Close' | translate }}</button>
+</mat-dialog-actions>

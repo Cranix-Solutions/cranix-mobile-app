@@ -1,0 +1,63 @@
+ion-button {
+    margin-left: 0 !important;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    padding: 12px;
+}
+
+.card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    background: transparent;
+    white-space: nowrap;
+}
+
+.card:hover {
+    border: 1px solid #888;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.card-header button {
+    margin-left: auto;
+    background: #fff;
+}
+
+.card-image {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card-image img {
+    width: 3cm;
+    height: 3cm;
+    object-fit: contain;
+    display: block;
+}
+
+.card-image-big {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card-image-big img {
+    width: 4cm;
+    height: 4cm;
+    object-fit: contain;
+    display: block;
+}

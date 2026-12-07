@@ -1,0 +1,21 @@
+.crx-ptm-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(240px, 1fr));
+  gap: 0 16px;
+  min-width: 560px;
+}
+
+.crx-ptm-span {
+  grid-column: span 2;
+}
+
+@media (max-width: 640px) {
+  .crx-ptm-settings {
+    grid-template-columns: 1fr;
+    min-width: 0;
+  }
+
+  .crx-ptm-span {
+    grid-column: auto;
+  }
+}

@@ -1,0 +1,78 @@
+<h2 mat-dialog-title>{{ 'Start a new user import' | translate }}</h2>
+<mat-dialog-content>
+  <div class="crx-import-grid">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'role' | translate }} *</mat-label>
+      <mat-select [(ngModel)]="userImport.role" name="role" required>
+        @for (role of roles; track role) {
+          <mat-option [value]="role">{{ role | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'identifier' | translate }} *</mat-label>
+      <mat-select [(ngModel)]="userImport.identifier" name="identifier" required>
+        @for (identifier of identifiers; track identifier) {
+          <mat-option [value]="identifier">{{ identifier | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Language' | translate }}</mat-label>
+      <mat-select [(ngModel)]="userImport.lang" name="lang">
+        @for (language of languages; track language) {
+          <mat-option [value]="language">{{ language }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'password' | translate }}</mat-label>
+      <input matInput type="password" [(ngModel)]="userImport.password" name="password"
+        autocomplete="new-password">
+    </mat-form-field>
+
+    <div class="crx-import-file crx-span-2">
+      <label class="crx-file-label" for="crx-import-file">{{ 'Import file' | translate }} *</label>
+      <input id="crx-import-file" type="file" (change)="onFileSelected($event)">
+      @if (file) {
+        <span class="crx-file-name">{{ file.name }}</span>
+      }
+    </div>
+  </div>
+
+  <div class="crx-import-toggles">
+    <mat-checkbox [(ngModel)]="userImport.test" name="test">
+      {{ 'Test run' | translate }}
+    </mat-checkbox>
+    <mat-checkbox [(ngModel)]="userImport.mustChange" name="mustChange">
+      {{ 'mustChange' | translate }}
+    </mat-checkbox>
+    <mat-checkbox [(ngModel)]="userImport.resetPassword" name="resetPassword">
+      {{ 'resetPassword' | translate }}
+    </mat-checkbox>
+    <mat-checkbox [(ngModel)]="userImport.full" name="full">
+      {{ 'full' | translate }}
+    </mat-checkbox>
+    <mat-checkbox [(ngModel)]="userImport.allClasses" name="allClasses">
+      {{ 'allClasses' | translate }}
+    </mat-checkbox>
+    <mat-checkbox [(ngModel)]="userImport.cleanClassDirs" name="cleanClassDirs">
+      {{ 'cleanClassDirs' | translate }}
+    </mat-checkbox>
+    <mat-checkbox [(ngModel)]="userImport.appendBirthdayToPassword" name="appendBirthdayToPassword">
+      {{ 'appendBirthdayToPassword' | translate }}
+    </mat-checkbox>
+    <mat-checkbox [(ngModel)]="userImport.appendClassToPassword" name="appendClassToPassword">
+      {{ 'appendClassToPassword' | translate }}
+    </mat-checkbox>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancel()" [disabled]="saving">{{ 'Cancel' | translate }}</button>
+  <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="saving">
+    {{ 'Start import' | translate }}
+  </button>
+</mat-dialog-actions>

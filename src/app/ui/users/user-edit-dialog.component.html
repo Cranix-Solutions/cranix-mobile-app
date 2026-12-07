@@ -1,0 +1,75 @@
+<h2 mat-dialog-title>{{ title | translate }}</h2>
+<mat-dialog-content>
+  <div class="crx-user-grid">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'uid' | translate }} *</mat-label>
+      <input matInput [(ngModel)]="user.uid" name="uid" [readonly]="!isAdd" required>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'role' | translate }} *</mat-label>
+      <mat-select [(ngModel)]="user.role" name="role" required>
+        @for (role of roles; track role) {
+          <mat-option [value]="role">{{ role | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'givenName' | translate }} *</mat-label>
+      <input matInput [(ngModel)]="user.givenName" name="givenName" required>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'surName' | translate }} *</mat-label>
+      <input matInput [(ngModel)]="user.surName" name="surName" required>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'birthDay' | translate }}</mat-label>
+      <input matInput type="date" [(ngModel)]="user.birthDay" name="birthDay">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'password' | translate }}</mat-label>
+      <input matInput type="password" [(ngModel)]="user.password" name="password"
+        autocomplete="new-password">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'emailAddress' | translate }}</mat-label>
+      <input matInput type="email" [(ngModel)]="user.emailAddress" name="emailAddress">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'telefonNumber' | translate }}</mat-label>
+      <input matInput type="tel" [(ngModel)]="user.telephoneNumber" name="telephoneNumber">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="crx-span-2">
+      <mat-label>{{ 'mailAliases' | translate }}</mat-label>
+      <input matInput [(ngModel)]="mailAliasesText" name="mailAliases"
+        placeholder="{{ 'Comma separated list' | translate }}">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'msQuota' | translate }}</mat-label>
+      <input matInput type="number" min="0" [(ngModel)]="user.msQuota" name="msQuota">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'fsQuota' | translate }}</mat-label>
+      <input matInput type="number" min="0" [(ngModel)]="user.fsQuota" name="fsQuota">
+    </mat-form-field>
+  </div>
+
+  <mat-checkbox [(ngModel)]="user.mustChange" name="mustChange">
+    {{ 'Must change password' | translate }}
+  </mat-checkbox>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancel()" [disabled]="saving">{{ 'Cancel' | translate }}</button>
+  <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="saving">
+    {{ 'Save' | translate }}
+  </button>
+</mat-dialog-actions>

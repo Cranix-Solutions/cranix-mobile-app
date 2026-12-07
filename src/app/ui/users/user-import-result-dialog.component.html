@@ -1,0 +1,32 @@
+<h2 mat-dialog-title>
+  {{ userImport.startTime }} &middot; {{ 'role' | translate }}: {{ userImport.role | translate }}
+</h2>
+<mat-dialog-content>
+  <dl class="crx-import-meta">
+    <dt>{{ 'identifier' | translate }}</dt>
+    <dd>{{ userImport.identifier | translate }}</dd>
+    <dt>{{ 'password' | translate }}</dt>
+    <dd>{{ userImport.password }}</dd>
+    <dt>{{ 'resetPassword' | translate }}</dt>
+    <dd>{{ userImport.resetPassword }}</dd>
+    <dt>{{ 'mustChange' | translate }}</dt>
+    <dd>{{ userImport.mustChange }}</dd>
+    <dt>{{ 'full' | translate }}</dt>
+    <dd>{{ userImport.full }}</dd>
+    <dt>{{ 'allClasses' | translate }}</dt>
+    <dd>{{ userImport.allClasses }}</dd>
+    <dt>{{ 'cleanClassDirs' | translate }}</dt>
+    <dd>{{ userImport.cleanClassDirs }}</dd>
+    <dt>{{ 'appendBirthdayToPassword' | translate }}</dt>
+    <dd>{{ userImport.appendBirthdayToPassword }}</dd>
+    <dt>{{ 'appendClassToPassword' | translate }}</dt>
+    <dd>{{ userImport.appendClassToPassword }}</dd>
+  </dl>
+
+  <h3>{{ 'Content of the log' | translate }}</h3>
+  <div class="crx-import-log" [innerHTML]="userImport.result"></div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="refresh()">{{ 'Refresh' | translate }}</button>
+  <button mat-flat-button color="primary" type="button" (click)="close()">{{ 'Close' | translate }}</button>
+</mat-dialog-actions>

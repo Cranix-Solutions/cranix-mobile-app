@@ -1,0 +1,45 @@
+.crx-import-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 0 16px;
+  min-width: 520px;
+}
+
+.crx-import-file {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.crx-file-label {
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.crx-file-name {
+  font-size: 13px;
+  color: var(--crx-primary);
+}
+
+.crx-import-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 8px 16px;
+}
+
+.crx-span-2 {
+  grid-column: span 2;
+}
+
+@media (max-width: 600px) {
+  .crx-import-grid,
+  .crx-import-toggles {
+    grid-template-columns: 1fr;
+    min-width: 0;
+  }
+
+  .crx-span-2 {
+    grid-column: auto;
+  }
+}

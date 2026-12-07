@@ -1,0 +1,123 @@
+<div class="crx-import-toolbar">
+  <span class="crx-import-title">{{ 'Manage user imports' | translate }}</span>
+  <span class="crx-toolbar-spacer"></span>
+  <button mat-flat-button color="primary" type="button" (click)="host.startImport()"
+    [disabled]="!!host.runningImport">
+    <crx-icon name="add-circle" size="small"></crx-icon>
+    {{ 'Start a new user import' | translate }}
+  </button>
+  <button mat-icon-button type="button" (click)="host.refreshImports()"
+    [matTooltip]="'Refresh the import list' | translate">
+    <crx-icon name="refresh"></crx-icon>
+  </button>
+</div>
+
+@if (host.runningImport) {
+  <div class="crx-running-import">
+    <crx-icon name="cog" color="warning"></crx-icon>
+    <strong>{{ host.runningImport.startTime }}</strong>
+    <span>{{ host.runningImport.role | translate }}</span>
+    <span>{{ host.runningImport.identifier | translate }}</span>
+    <span class="crx-toolbar-spacer"></span>
+    <button mat-stroked-button type="button" (click)="host.showImport(host.runningImport)">
+      {{ 'Show the import result.' | translate }}
+    </button>
+    <button mat-stroked-button color="warn" type="button" (click)="host.stopImport()">
+      {{ 'Stop the running user import' | translate }}
+    </button>
+  </div>
+}
+
+<table mat-table [dataSource]="host.imports" class="crx-import-table">
+  <ng-container matColumnDef="startTime">
+    <th mat-header-cell *matHeaderCellDef>{{ 'Start time' | translate }}</th>
+    <td mat-cell *matCellDef="let row">
+      {{ row.startTime }}
+      @if (row.test) {
+        <span class="crx-badge crx-badge-test">{{ 'Test' | translate }}</span>
+      }
+    </td>
+  </ng-container>
+
+  <ng-container matColumnDef="role">
+    <th mat-header-cell *matHeaderCellDef>{{ 'role' | translate }}</th>
+    <td mat-cell *matCellDef="let row">{{ row.role | translate }}</td>
+  </ng-container>
+
+  <ng-container matColumnDef="identifier">
+    <th mat-header-cell *matHeaderCellDef>{{ 'identifier' | translate }}</th>
+    <td mat-cell *matCellDef="let row">{{ row.identifier | translate }}</td>
+  </ng-container>
+
+  <ng-container matColumnDef="password">
+    <th mat-header-cell *matHeaderCellDef>{{ 'password' | translate }}</th>
+    <td mat-cell *matCellDef="let row">{{ row.password }}</td>
+  </ng-container>
+
+  <ng-container matColumnDef="mustChange">
+    <th mat-header-cell *matHeaderCellDef>{{ 'mustChange' | translate }}</th>
+    <td mat-cell *matCellDef="let row"><crx-icon [name]="row.mustChange ? 'checkmark' : 'close'"
+      [color]="row.mustChange ? 'success' : 'danger'" size="small"></crx-icon></td>
+  </ng-container>
+
+  <ng-container matColumnDef="resetPassword">
+    <th mat-header-cell *matHeaderCellDef>{{ 'resetPassword' | translate }}</th>
+    <td mat-cell *matCellDef="let row"><crx-icon [name]="row.resetPassword ? 'checkmark' : 'close'"
+      [color]="row.resetPassword ? 'success' : 'danger'" size="small"></crx-icon></td>
+  </ng-container>
+
+  <ng-container matColumnDef="full">
+    <th mat-header-cell *matHeaderCellDef>{{ 'full' | translate }}</th>
+    <td mat-cell *matCellDef="let row"><crx-icon [name]="row.full ? 'checkmark' : 'close'"
+      [color]="row.full ? 'success' : 'danger'" size="small"></crx-icon></td>
+  </ng-container>
+
+  <ng-container matColumnDef="allClasses">
+    <th mat-header-cell *matHeaderCellDef>{{ 'allClasses' | translate }}</th>
+    <td mat-cell *matCellDef="let row"><crx-icon [name]="row.allClasses ? 'checkmark' : 'close'"
+      [color]="row.allClasses ? 'success' : 'danger'" size="small"></crx-icon></td>
+  </ng-container>
+
+  <ng-container matColumnDef="cleanClassDirs">
+    <th mat-header-cell *matHeaderCellDef>{{ 'cleanClassDirs' | translate }}</th>
+    <td mat-cell *matCellDef="let row"><crx-icon [name]="row.cleanClassDirs ? 'checkmark' : 'close'"
+      [color]="row.cleanClassDirs ? 'success' : 'danger'" size="small"></crx-icon></td>
+  </ng-container>
+
+  <ng-container matColumnDef="actions">
+    <th mat-header-cell *matHeaderCellDef>{{ 'Actions' | translate }}</th>
+    <td mat-cell *matCellDef="let row" class="crx-import-actions">
+      <button mat-icon-button type="button" (click)="host.showImport(row)"
+        [matTooltip]="'Show the import result.' | translate">
+        <crx-icon name="eye-outline" [color]="row.test ? 'warning' : 'success'"></crx-icon>
+      </button>
+      @if (row.test) {
+        <button mat-icon-button type="button" (click)="host.restartImport(row.startTime)"
+          [disabled]="!!host.runningImport"
+          [matTooltip]="'Start the import as real import not test.' | translate">
+          <crx-icon name="reload" color="warning"></crx-icon>
+        </button>
+      } @else {
+        <button mat-icon-button type="button" (click)="host.downloadImport(row.startTime, 'pdf')"
+          [matTooltip]="'Download the password files as pdf files.' | translate">
+          <crx-icon name="document" color="success"></crx-icon>
+        </button>
+        <button mat-icon-button type="button" (click)="host.downloadImport(row.startTime, 'txt')"
+          [matTooltip]="'Download the password files as txt files.' | translate">
+          <crx-icon name="download" color="warning"></crx-icon>
+        </button>
+      }
+      <button mat-icon-button type="button" (click)="host.deleteImport(row.startTime)"
+        [matTooltip]="'Delete the import.' | translate">
+        <crx-icon name="trash" color="danger"></crx-icon>
+      </button>
+    </td>
+  </ng-container>
+
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+</table>
+
+@if (host.imports.length === 0) {
+  <p class="crx-import-empty">{{ 'No imports found' | translate }}</p>
+}

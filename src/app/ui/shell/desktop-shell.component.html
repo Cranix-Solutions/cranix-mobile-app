@@ -1,0 +1,57 @@
+<div class="crx-desktop-shell">
+  <mat-sidenav-container autosize>
+    <mat-sidenav #sidenav mode="side" opened class="crx-desktop-sidenav">
+      <div class="crx-brand">
+        <img src="assets/images/logo/cranix_school.svg" alt="" />
+        <span>
+          @if (authService.isAllowed('cephalix.manage')) {
+            CEPHALIX
+          } @else {
+            CRANIX
+          }
+        </span>
+      </div>
+      <mat-nav-list>
+        @for (p of authService.appPages; track p.url) {
+          <a
+            mat-list-item
+            [routerLink]="[p.url]"
+            routerLinkActive
+            #rla="routerLinkActive"
+            [activated]="rla.isActive">
+            <span matListItemIcon>
+              <crx-icon [name]="p.icon"></crx-icon>
+            </span>
+            <span matListItemTitle>{{ p.title | translate }}</span>
+          </a>
+          @if (p.url === submenuEntryUrl && tabGroup) {
+            <div class="crx-submenu">
+              @for (tab of tabGroup.tabs; track tab.route) {
+                <a
+                  mat-list-item
+                  class="crx-submenu-item"
+                  [routerLink]="[tabGroup.baseUrl, tab.route]"
+                  routerLinkActive
+                  #trla="routerLinkActive"
+                  [activated]="trla.isActive">
+                  <span matListItemIcon>
+                    <crx-icon [name]="tab.icon" size="small"></crx-icon>
+                  </span>
+                  <span matListItemTitle>{{ tab.label | translate }}</span>
+                </a>
+              }
+            </div>
+          }
+        }
+      </mat-nav-list>
+      <div class="crx-shell-footer">
+        <button mat-icon-button type="button" (click)="authService.showInfo()" aria-label="Info">
+          <crx-icon name="information-circle-outline"></crx-icon>
+        </button>
+      </div>
+    </mat-sidenav>
+    <mat-sidenav-content>
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

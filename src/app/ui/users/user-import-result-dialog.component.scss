@@ -1,0 +1,36 @@
+.crx-import-meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0 0 16px;
+  min-width: 520px;
+}
+
+.crx-import-meta dt {
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.crx-import-meta dd {
+  margin: 0;
+  font-family: monospace;
+}
+
+.crx-import-log {
+  max-height: 45vh;
+  min-height: 120px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  background: #fafafa;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+  .crx-import-meta {
+    min-width: 0;
+  }
+}

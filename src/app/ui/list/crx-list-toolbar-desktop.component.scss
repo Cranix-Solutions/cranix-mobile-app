@@ -1,0 +1,24 @@
+.crx-list-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  min-height: 52px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+
+.crx-list-count {
+  min-width: 42px;
+  color: rgba(0, 0, 0, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.crx-list-search {
+  width: min(360px, 45vw);
+  margin: 8px 0;
+}
+
+.crx-list-search .mat-icon {
+  color: rgba(0, 0, 0, 0.54);
+}

@@ -1,0 +1,73 @@
+<div class="crx-list-toolbar">
+  <span class="crx-list-count">
+    @if (host.gridApi) {
+      #{{ host.gridApi.getDisplayedRowCount() }}
+    }
+  </span>
+
+  <mat-form-field appearance="outline" class="crx-list-search" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      [id]="host.listFilterName"
+      [placeholder]="'search' | translate"
+      (input)="host.onQuickFilterChanged()">
+  </mat-form-field>
+
+  <span class="crx-toolbar-spacer"></span>
+
+  @if (host.context && host.context.componentParent.redirectToEdit) {
+    <button mat-icon-button type="button" (click)="host.context.componentParent.redirectToEdit(null)"
+      [matTooltip]="host.addToolTip">
+      <crx-icon name="add-circle"></crx-icon>
+    </button>
+  }
+  @if (host.objectType == 'printer' && host.authService.isAllowed('printer.add')) {
+    <button mat-icon-button type="button" (click)="host.addPrinter()"
+      [matTooltip]="'Create a new printer queue' | translate">
+      <crx-icon name="print"></crx-icon>
+    </button>
+  }
+  @if (host.objectType == 'customer') {
+    <button mat-icon-button type="button" (click)="host.redirectToAddInstitute()"
+      [matTooltip]="'Create a new institute for the selected customer' | translate">
+      <crx-icon name="business"></crx-icon>
+    </button>
+  }
+  @if (host.objectType == 'software') {
+    <button mat-icon-button type="button" (click)="host.context.componentParent.writeConfig()"
+      [matTooltip]="'Write state files for the devices' | translate">
+      <crx-icon name="pencil-outline"></crx-icon>
+    </button>
+    <button mat-icon-button type="button" (click)="host.context.componentParent.applyState()"
+      [matTooltip]="'Apply state on all running devices' | translate">
+      <crx-icon name="refresh-outline"></crx-icon>
+    </button>
+  }
+  @if (host.objectType == 'ticket' || host.objectType == 'crxticket') {
+    <button mat-icon-button type="button" (click)="host.context.componentParent.isTicketStateOpen = true"
+      [matTooltip]="'Select status of tickets to shown' | translate">
+      <crx-icon name="stats-chart"></crx-icon>
+    </button>
+    <button mat-icon-button type="button"
+      (click)="host.context.componentParent.objectService.getAllObject(host.objectType)"
+      [matTooltip]="'Reload tickets' | translate">
+      <crx-icon name="refresh"></crx-icon>
+    </button>
+  }
+  @if (host.objectType == 'package' && host.authService.isAllowed('software.download')) {
+    <button mat-icon-button type="button" (click)="host.context.componentParent.downloadSoftwares()"
+      [matTooltip]="'Download software' | translate">
+      <crx-icon name="cloud-download"></crx-icon>
+    </button>
+  }
+
+  <button mat-icon-button type="button" (click)="host.openActions($event, null)"
+    [matTooltip]="'Apply actions on the selected objects' | translate">
+    <crx-icon name="ellipsis-vertical-sharp"></crx-icon>
+  </button>
+  <button mat-icon-button type="button" (click)="host.openCollums($event)"
+    [matTooltip]="'Select the columns to show' | translate">
+    <crx-icon name="apps"></crx-icon>
+  </button>
+</div>

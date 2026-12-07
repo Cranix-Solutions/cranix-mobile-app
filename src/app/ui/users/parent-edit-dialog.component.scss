@@ -1,0 +1,17 @@
+.crx-parent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 0 16px;
+  min-width: 520px;
+}
+
+.crx-children-select {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .crx-parent-grid {
+    grid-template-columns: 1fr;
+    min-width: 0;
+  }
+}

@@ -1,0 +1,32 @@
+<h2 mat-dialog-title>
+  {{ request.creator.surName }}, {{ request.creator.givenName }}
+  <em class="crx-id-role">{{ request.creator.role | translate }}</em>
+</h2>
+<mat-dialog-content>
+  <img class="crx-id-picture" [src]="request.picture" alt="{{ request.creator.surName }}">
+
+  <mat-form-field appearance="outline" class="crx-id-field">
+    <mat-label>{{ 'Comment' | translate }}</mat-label>
+    <textarea matInput rows="3" [(ngModel)]="request.comment" name="comment"></textarea>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="crx-id-field">
+    <mat-label>{{ 'validUntil' | translate }}</mat-label>
+    <input matInput type="date" [(ngModel)]="request.validUntil" name="validUntil">
+  </mat-form-field>
+
+  <mat-slide-toggle [(ngModel)]="request.allowed" name="allowed">
+    {{ 'Released' | translate }}
+  </mat-slide-toggle>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-icon-button color="warn" type="button" (click)="remove()"
+    [matTooltip]="'delete' | translate">
+    <mat-icon>delete</mat-icon>
+  </button>
+  <span class="crx-toolbar-spacer"></span>
+  <button mat-button type="button" (click)="close()">{{ 'Cancel' | translate }}</button>
+  <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="saveDisabled">
+    {{ 'Save' | translate }}
+  </button>
+</mat-dialog-actions>

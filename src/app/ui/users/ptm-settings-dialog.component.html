@@ -1,0 +1,55 @@
+<h2 mat-dialog-title>{{ 'Settings' | translate }}</h2>
+<mat-dialog-content>
+  <div class="crx-ptm-settings">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Allow multi use of rooms' | translate }}</mat-label>
+      <mat-select [(ngModel)]="settings.ALLOW_MULTI_USE_OF_ROOMS" name="ALLOW_MULTI_USE_OF_ROOMS">
+        @for (option of yesNo; track option) {
+          <mat-option [value]="option">{{ option | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Send notifications to the email addresses of the students' | translate }}</mat-label>
+      <mat-select [(ngModel)]="settings.SEND_NOTIFICATION_TO_STUDENTS" name="SEND_NOTIFICATION_TO_STUDENTS">
+        @for (option of yesNo; track option) {
+          <mat-option [value]="option">{{ option | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Delay between sending two emails' | translate }}</mat-label>
+      <mat-select [(ngModel)]="settings.DELAY_BETWEEN_EMAILS" name="DELAY_BETWEEN_EMAILS">
+        @for (option of delays; track option) {
+          <mat-option [value]="option">{{ option }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Sender address' | translate }}</mat-label>
+      <input matInput type="email" [(ngModel)]="settings.SENDER_ADDRESS" name="SENDER_ADDRESS">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="crx-ptm-span">
+      <mat-label>{{ 'Mail subject template' | translate }}</mat-label>
+      <input matInput [(ngModel)]="settings.LetterSubjectTemplate" name="LetterSubjectTemplate">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="crx-ptm-span">
+      <mat-label>{{ 'Mail template for students' | translate }}</mat-label>
+      <textarea matInput rows="4" [(ngModel)]="settings.LetterStudentTemplate" name="LetterStudentTemplate"></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="crx-ptm-span">
+      <mat-label>{{ 'Mail template for parents' | translate }}</mat-label>
+      <textarea matInput rows="4" [(ngModel)]="settings.LetterParentTemplate" name="LetterParentTemplate"></textarea>
+    </mat-form-field>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancel()">{{ 'Cancel' | translate }}</button>
+  <button mat-flat-button color="primary" type="button" (click)="save()">{{ 'Save' | translate }}</button>
+</mat-dialog-actions>

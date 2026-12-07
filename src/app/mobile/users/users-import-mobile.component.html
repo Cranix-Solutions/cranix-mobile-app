@@ -1,0 +1,183 @@
+<ion-toolbar *ngIf="!host.authService.isMD()" class="page-toolbar">
+  <ion-buttons slot="end">
+    <ion-button *ngIf="!host.runningImport" size="small" fill="solid" (click)="host.startImport()"
+      matTooltip="{{ 'Start a new user import' | translate }}">
+      <ion-icon slot="icon-only" name="add-circle"></ion-icon>
+    </ion-button>
+    <ion-button size="small" fill="solid" (click)="host.refreshImports()"
+      matTooltip="{{ 'Refresh the import list' | translate }}">
+      <ion-icon slot="icon-only" name="refresh"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</ion-toolbar>
+<ion-content *ngIf="!host.authService.isMD()">
+  <ion-grid>
+    <ion-row style="background-color : {{host.authService.rowColors[2]}}">
+      <ion-col size=2>{{ 'Start time' | translate }}</ion-col>
+      <ion-col size=2></ion-col>
+      <ion-col size=1>{{ 'role' | translate }}</ion-col>
+      <ion-col size=1>{{ 'identifier' | translate }}</ion-col>
+      <ion-col size=1>{{ 'password' | translate }}</ion-col>
+      <ion-col size=1>{{ 'mustChange' | translate }}</ion-col>
+      <ion-col size=1>{{ 'resetPassword' | translate }}</ion-col>
+      <ion-col size=1>{{ 'full' | translate }}</ion-col>
+      <ion-col size=1>{{ 'allClasses' | translate }}</ion-col>
+      <ion-col size=1>{{ 'cleanClassDirs' | translate }}</ion-col>
+    </ion-row>
+    <ion-row *ngIf="host.runningImport" [ngStyle]="{'color':'#eb445a'}">
+      <ion-col size=2>{{ host.runningImport.startTime }} </ion-col>
+      <ion-col size=2>
+        <ion-button color="light" size="small" (click)="host.showImport(host.runningImport)"
+          matTooltip="{{ 'Import ist just running.' | translate }} {{ 'Show the import result.' | translate }}">
+          <ion-icon slot="icon-only" color="warning" name="cog"></ion-icon>
+        </ion-button>
+        <ion-button color="light" size="small" (click)="host.stopImport()"
+          matTooltip="{{ 'Stop the running user import' | translate }}">
+          <ion-icon slot="icon-only" name="stop-circle-outline" color="danger"></ion-icon>
+        </ion-button>
+      </ion-col>
+      <ion-col size=1>{{ host.runningImport.role | translate }}</ion-col>
+      <ion-col>{{ host.runningImport.identifier | translate }} </ion-col>
+      <ion-col> {{ host.runningImport.password }}</ion-col>
+      <ion-col>
+        <ion-icon *ngIf="host.runningImport.mustChange" color="success" name="checkmark-sharp" size="small"></ion-icon>
+      </ion-col>
+      <ion-col>
+        <ion-icon *ngIf="host.runningImport.resetPassword" color="success" name="checkmark-sharp" size="small">
+        </ion-icon>
+      </ion-col>
+      <ion-col>
+        <ion-icon *ngIf="host.runningImport.full" color="success" name="checkmark-sharp" size="small"></ion-icon>
+      </ion-col>
+      <ion-col>
+        <ion-icon *ngIf="host.runningImport.allClasses" color="success" name="checkmark-sharp" size="small"></ion-icon>
+      </ion-col>
+      <ion-col>
+        <ion-icon *ngIf="host.runningImport.cleanClassDirs" color="success" name="checkmark-sharp" size="small">
+        </ion-icon>
+      </ion-col>
+    </ion-row>
+    <div *ngFor="let import of host.imports; index as i">
+      <ion-row *ngIf="!host.runningImport || host.runningImport.startTime != import.startTime"
+        style="background-color : {{host.authService.rowColors[i%2]}}">
+        <ion-col size=2>{{ import.startTime }} </ion-col>
+        <ion-col size=2>
+          <ion-button color="light" size="small" (click)="host.showImport(import)"
+            matTooltip="{{ 'Show the import result.' | translate }}">
+            <ion-icon *ngIf="import.test" slot="icon-only" color="warning" name="eye-outline"></ion-icon>
+            <ion-icon *ngIf="!import.test" slot="icon-only" color="success" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button color="light" *ngIf="import.test && !host.runningImport" size="small"
+            (click)="host.restartImport(import.startTime)"
+            matTooltip="{{ 'Start the import as real import not test.' | translate }}">
+            <ion-icon slot="icon-only" color="warning" name="reload"></ion-icon>
+          </ion-button>
+          <ion-button color="light" *ngIf="!import.test" size="small" (click)="host.downloadImport(import.startTime,'pdf')"
+            matTooltip="{{ 'Download the password files as pdf files.' | translate }}">
+            <ion-icon slot="icon-only" color="success" name="download"></ion-icon>
+          </ion-button>
+          <ion-button color="light" *ngIf="!import.test" size="small" (click)="host.downloadImport(import.startTime,'txt')"
+            matTooltip="{{ 'Download the password files as txt files.' | translate }}">
+            <ion-icon slot="icon-only" color="warning" name="download"></ion-icon>
+          </ion-button>
+          <ion-button color="light" size="small" (click)="host.deleteImport(import.startTime)"
+            matTooltip="{{ 'Delete the import.' | translate }}">
+            <ion-icon slot="icon-only" color="danger" name="trash"></ion-icon>
+          </ion-button>
+        </ion-col>
+        <ion-col size=1>{{ import.role | translate }}
+        </ion-col>
+        <ion-col>{{ import.identifier | translate }} </ion-col>
+        <ion-col> {{ import.password }}</ion-col>
+        <ion-col>
+          <ion-icon *ngIf="import.mustChange" color="success" name="checkmark-sharp" size="small"></ion-icon>
+          <ion-icon *ngIf="!import.mustChange" color="danger" name="close" size="small"></ion-icon>
+        </ion-col>
+        <ion-col>
+          <ion-icon *ngIf="import.resetPassword" color="success" name="checkmark-sharp" size="small"></ion-icon>
+          <ion-icon *ngIf="!import.resetPassword" color="danger" name="close" size="small"></ion-icon>
+        </ion-col>
+        <ion-col>
+          <ion-icon *ngIf="import.full" color="success" name="checkmark-sharp" size="small"></ion-icon>
+          <ion-icon *ngIf="!import.full" color="danger" name="close" size="small"></ion-icon>
+        </ion-col>
+        <ion-col>
+          <ion-icon *ngIf="import.allClasses" color="success" name="checkmark-sharp" size="small"></ion-icon>
+          <ion-icon *ngIf="!import.allClasses" color="danger" name="close" size="small"></ion-icon>
+        </ion-col>
+        <ion-col>
+          <ion-icon *ngIf="import.cleanClassDirs" color="success" name="checkmark-sharp" size="small"></ion-icon>
+          <ion-icon *ngIf="!import.cleanClassDirs" color="danger" name="close" size="small"></ion-icon>
+        </ion-col>
+      </ion-row>
+    </div>
+  </ion-grid>
+</ion-content>
+<ion-content *ngIf="host.authService.isMD()">
+  <ion-fab vertical="top" horizontal="end" slot="fixed">
+    <ion-fab-button size="small">
+      <ion-icon size="small" name="arrow-back-circle"></ion-icon>
+    </ion-fab-button>
+    <ion-fab-list side="start">
+      <ion-fab-button *ngIf="!host.runningImport" (click)="host.startImport()"
+        matTooltip="{{ 'Start a new user import' | translate }}">
+        <ion-icon name="add-circle"></ion-icon>
+      </ion-fab-button>
+      <ion-fab-button (click)="host.refreshImports()" matTooltip="{{ 'Refresh the import list' | translate }}">
+        <ion-icon name="refresh"></ion-icon>
+      </ion-fab-button>
+    </ion-fab-list>
+  </ion-fab>
+  <ion-grid>
+    <ion-row style="background-color : {{host.authService.rowColors[2]}}">
+      <ion-col size=4>{{ 'Start time' | translate }}</ion-col>
+      <ion-col size=5></ion-col>
+      <ion-col size=3>{{ 'role' | translate }}</ion-col>
+    </ion-row>
+    <ion-row *ngIf="host.runningImport" [ngStyle]="{'color':'#eb445a'}">
+      <ion-col size=4>{{ host.runningImport.startTime }}</ion-col>
+      <ion-col size=6>
+        <ion-button color="light" size="small" (click)="host.showImport(host.runningImport)"
+          matTooltip="{{ 'Import ist just running.' | translate }} {{ 'Show the import result.' | translate }}">
+          <ion-icon slot="icon-only" color="warning" name="cog"></ion-icon>
+        </ion-button>
+        <ion-button color="light" size="small" (click)="host.stopImport()"
+          matTooltip="{{ 'Stop the running user import' | translate }}">
+          <ion-icon slot="icon-only" name="stop-circle-outline" color="danger"></ion-icon>
+        </ion-button>
+      </ion-col>
+      <ion-col size=2>{{ host.runningImport.role | translate }}</ion-col>
+    </ion-row>
+    <div *ngFor="let import of host.imports; index as i">
+      <ion-row *ngIf="!host.runningImport || host.runningImport.startTime != import.startTime"
+        style="background-color : {{host.authService.rowColors[i%2]}}">
+        <ion-col size=4>{{ import.startTime }} </ion-col>
+        <ion-col size=5>
+          <ion-button color="light" size="small" (click)="host.showImport(import)"
+            matTooltip="{{ 'Show the import result.' | translate }}">
+            <ion-icon *ngIf="import.test" slot="icon-only" color="warning" name="eye-outline"></ion-icon>
+            <ion-icon *ngIf="!import.test" slot="icon-only" color="success" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button color="light" *ngIf="import.test && !host.runningImport" size="small"
+            (click)="host.restartImport(import.startTime)"
+            matTooltip="{{ 'Start the import as real import not test.' | translate }}">
+            <ion-icon slot="icon-only" color="warning" name="reload"></ion-icon>
+          </ion-button>
+          <ion-button color="light" *ngIf="!import.test" size="small" (click)="host.downloadImport(import.startTime,'pdf')"
+            matTooltip="{{ 'Download the password files as pdf files.' | translate }}">
+            <ion-icon slot="icon-only" color="success" name="download"></ion-icon>
+          </ion-button>
+          <ion-button color="light" *ngIf="!import.test" size="small" (click)="host.downloadImport(import.startTime,'txt')"
+            matTooltip="{{ 'Download the password files as txt files.' | translate }}">
+            <ion-icon slot="icon-only" color="warning" name="download"></ion-icon>
+          </ion-button>
+          <ion-button color="light" size="small" (click)="host.deleteImport(import.startTime)"
+            matTooltip="{{ 'Delete the import.' | translate }}">
+            <ion-icon slot="icon-only" color="danger" name="trash"></ion-icon>
+          </ion-button>
+        </ion-col>
+        <ion-col size=3>{{ import.role | translate }}</ion-col>
+      </ion-row>
+    </div>
+  </ion-grid>
+</ion-content>

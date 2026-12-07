@@ -1,0 +1,66 @@
+<ion-toolbar class="page-toolbar">
+  <ion-item lines="none">
+    @if (host.gridApi) {
+      <ion-label style="margin-right: 10px;">#{{ host.gridApi.getDisplayedRowCount() }}</ion-label>
+    }
+    <ion-searchbar
+      placeholder="{{ 'search' | translate }}"
+      (input)="host.onQuickFilterChanged()"
+      [id]="host.listFilterName">
+    </ion-searchbar>
+  </ion-item>
+  <ion-buttons slot="end">
+    @if (host.context && host.context.componentParent.redirectToEdit) {
+      <ion-button size="small" fill="solid" (click)="host.context.componentParent.redirectToEdit(null)"
+        [matTooltip]="host.addToolTip">
+        <ion-icon slot="icon-only" name="add-circle"></ion-icon>
+      </ion-button>
+    }
+    @if (host.objectType == 'printer' && host.authService.isAllowed('printer.add')) {
+      <ion-button size="small" fill="solid" (click)="host.addPrinter()"
+        matTooltip="{{ 'Create a new printer queue' | translate }}">
+        <ion-icon slot="icon-only" name="print"></ion-icon>
+      </ion-button>
+    }
+    @if (host.objectType == 'customer') {
+      <ion-button size="small" fill="solid" (click)="host.redirectToAddInstitute()"
+        matTooltip="{{ 'Create a new institute for the selected customer' | translate }}">
+        <ion-icon slot="icon-only" name="add-circle"></ion-icon>
+        <ion-icon slot="icon-only" name="business"></ion-icon>
+      </ion-button>
+    }
+    @if (host.objectType == 'software') {
+      <ion-button size="small" fill="solid" (click)="host.context.componentParent.writeConfig()"
+        matTooltip="{{ 'Write state files for the devices' | translate }}">
+        <ion-icon slot="icon-only" name="pencil-outline"></ion-icon>
+      </ion-button>
+      <ion-button size="small" fill="solid" (click)="host.context.componentParent.applyState()"
+        matTooltip="{{ 'Apply state on all running devices' | translate }}">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    }
+    @if (host.objectType == 'ticket' || host.objectType == 'crxticket') {
+      <ion-button fill="solid" (click)="host.context.componentParent.isTicketStateOpen = true"
+        matTooltip="{{ 'Select status of tickets to shown' | translate }}">
+        <ion-icon color="secondary" slot="icon-only" name="stats-chart"></ion-icon>
+      </ion-button>
+      <ion-button fill="solid" (click)="host.context.componentParent.objectService.getAllObject(host.objectType)"
+        matTooltip="{{ 'Reload tickets' | translate }}">
+        <ion-icon color="secondary" slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    }
+    @if (host.objectType == 'package' && host.authService.isAllowed('software.download')) {
+      <ion-button fill="solid" (click)="host.context.componentParent.downloadSoftwares()">
+        <ion-icon name="cloud-download"></ion-icon>
+      </ion-button>
+    }
+    <ion-button size="small" fill="solid" (click)="host.openActions($event, null)"
+      matTooltip="{{ 'Apply actions on the selected objects' | translate }}">
+      <ion-icon slot="icon-only" name="ellipsis-vertical-sharp"></ion-icon>
+    </ion-button>
+    <ion-button size="small" fill="solid" (click)="host.openCollums($event)"
+      matTooltip="{{ 'Select the columns to show' | translate }}">
+      <ion-icon slot="icon-only" name="apps"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</ion-toolbar>

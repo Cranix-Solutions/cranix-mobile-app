@@ -1,0 +1,21 @@
+.crx-user-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 0 16px;
+  min-width: 520px;
+}
+
+.crx-span-2 {
+  grid-column: span 2;
+}
+
+@media (max-width: 600px) {
+  .crx-user-grid {
+    grid-template-columns: 1fr;
+    min-width: 0;
+  }
+
+  .crx-span-2 {
+    grid-column: auto;
+  }
+}

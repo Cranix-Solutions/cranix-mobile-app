@@ -1,0 +1,138 @@
+@if (host.isRegisterEventOpen) {
+  <div class="crx-page-toolbar">
+    <span class="crx-page-title">
+      {{ 'Event Registrations' | translate }}
+      {{ host.selectedPTM.start | date:'yyyy-MM-dd' }}
+      {{ host.selectedPTM.start | date:'HH:mm' }} - {{ host.selectedPTM.end | date:'HH:mm' }}
+    </span>
+    <span class="crx-toolbar-spacer"></span>
+    <button mat-icon-button type="button" (click)="host.isRegisterEventOpen = false">
+      <crx-icon name="close" color="danger"></crx-icon>
+    </button>
+  </div>
+  <cranix-ptm-view [id]="host.selectedPTM.id"></cranix-ptm-view>
+} @else {
+  <div class="crx-page-toolbar">
+    <mat-button-toggle-group [value]="host.segment" (change)="host.setSegment($event.value)">
+      <mat-button-toggle value="parents">{{ 'Parents' | translate }}</mat-button-toggle>
+      <mat-button-toggle value="ptm">{{ 'PTM' | translate }}</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  @if (host.segment == 'ptm') {
+    <div class="crx-page-toolbar">
+      <span class="crx-page-title">
+        @if (host.selectedPTM) {
+          @if (host.selectedPTM.id > 0) {
+            {{ 'Edit parent teacher meeting' | translate }}
+          } @else {
+            {{ 'Create parent teacher meeting' | translate }}
+          }
+        } @else {
+          @if (host.loadingData) {
+            {{ 'Loading data' | translate }} ...
+          } @else {
+            {{ 'Select or create parent teacher meeting' | translate }}
+          }
+        }
+      </span>
+      <span class="crx-toolbar-spacer"></span>
+      <button mat-icon-button type="button" (click)="host.openPtmSettings()"
+        [matTooltip]="'Settings' | translate">
+        <crx-icon name="settings-outline"></crx-icon>
+      </button>
+      <button mat-icon-button type="button" (click)="host.openSelectPtm()" [matTooltip]="'Select PTM' | translate">
+        <crx-icon name="list-outline" color="success"></crx-icon>
+      </button>
+      <button mat-icon-button type="button" (click)="host.addEditPTM()"
+        [disabled]="!host.isUpcomming" [matTooltip]="'Apply' | translate">
+        <crx-icon name="checkmark-sharp" color="success"></crx-icon>
+      </button>
+      <button mat-icon-button type="button" (click)="host.selectPtm(null)"
+        [matTooltip]="'Create parent teacher meeting' | translate">
+        <crx-icon name="add-circle" color="success"></crx-icon>
+      </button>
+      <button mat-icon-button type="button" (click)="host.sendMails()"
+        [disabled]="!host.isUpcomming" [matTooltip]="'Send mail to the parents' | translate">
+        <crx-icon name="mail-outline"></crx-icon>
+      </button>
+      <button mat-icon-button type="button" (click)="host.isRegisterEventOpen = true"
+        [disabled]="!host.isUpcomming"
+        [matTooltip]="'Register students rooms and teachers for the PTM' | translate">
+        <crx-icon name="people" color="tertiary"></crx-icon>
+      </button>
+      <button mat-icon-button type="button" (click)="host.presentDeleteAlert()"
+        [disabled]="!host.selectedPTM || host.selectedPTM.id == 0" [matTooltip]="'Remove PTM' | translate">
+        <crx-icon name="trash" color="danger"></crx-icon>
+      </button>
+    </div>
+
+    @if (host.selectedPTM) {
+      <div class="crx-ptm-form">
+        <mat-form-field appearance="outline" class="crx-ptm-span">
+          <mat-label>{{ 'Title' | translate }} *</mat-label>
+          <input matInput [(ngModel)]="host.selectedPTM.title" name="title" required>
+        </mat-form-field>
+
+        <mat-slide-toggle [(ngModel)]="host.selectedPTM.released" name="released">
+          {{ 'Released' | translate }}
+        </mat-slide-toggle>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'From' | translate }} *</mat-label>
+          <input matInput type="datetime-local" [(ngModel)]="host.selectedPTM.start" name="startTime"
+            required (change)="host.startTimeSet()"
+            [disabled]="host.selectedPTM.ptmTeacherInRoomList.length > 0">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'Until' | translate }} *</mat-label>
+          <input matInput type="datetime-local" [(ngModel)]="host.selectedPTM.end" name="endTime" required
+            [disabled]="host.selectedPTM.ptmTeacherInRoomList.length > 0">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'Duration of a Session' | translate }} *</mat-label>
+          <input matInput type="number" [(ngModel)]="host.selectedPTM.duration" name="duration" required
+            [disabled]="host.selectedPTM.ptmTeacherInRoomList.length > 0">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'Start Registration' | translate }} *</mat-label>
+          <input matInput type="datetime-local" [(ngModel)]="host.selectedPTM.startRegistration"
+            name="startRegistration" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'End Registration' | translate }} *</mat-label>
+          <input matInput type="datetime-local" [(ngModel)]="host.selectedPTM.endRegistration"
+            name="endRegistration" required>
+        </mat-form-field>
+
+        @if (host.isUpcomming || host.selectedPTM.id == 0) {
+          <mat-form-field appearance="outline" class="crx-ptm-span">
+            <mat-label>{{ 'Classes for the PTM' | translate }}</mat-label>
+            <mat-select multiple [(ngModel)]="host.selectedPTM.classes" name="classes">
+              @for (cl of host.classes; track cl.id) {
+                <mat-option [value]="cl">{{ cl.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+
+        @if (host.selectedPTM.id == 0 && host.formerPtms.length > 0) {
+          <mat-form-field appearance="outline" class="crx-ptm-span">
+            <mat-label>{{ 'Select template for room reservation' | translate }}</mat-label>
+            <mat-select [(ngModel)]="host.selectedPTM.templateId" name="templateId">
+              @for (ptm of host.formerPtms; track ptm.id) {
+                <mat-option [value]="ptm.id">{{ ptm.title }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+      </div>
+    }
+  } @else {
+    <cranix-list [context]="host.context" objectType="parent" [rowData]="host.rowData"></cranix-list>
+  }
+}

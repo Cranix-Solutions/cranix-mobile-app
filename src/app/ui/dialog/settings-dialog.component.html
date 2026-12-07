@@ -1,0 +1,56 @@
+<h2 mat-dialog-title>{{ 'Edit user preferences' | translate }}</h2>
+<mat-dialog-content>
+  <div class="crx-settings-grid">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Language' | translate }}</mat-label>
+      <mat-select [(ngModel)]="settings.lang" name="lang">
+        @for (language of languages; track language.value) {
+          <mat-option [value]="language.value.toUpperCase()">{{ language.text }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Grid theme' | translate }}</mat-label>
+      <mat-select [(ngModel)]="settings.agGridThema" name="agGridThema">
+        @for (theme of gridThemes; track theme) {
+          <mat-option [value]="theme">{{ theme }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Error message duration (seconds)' | translate }}</mat-label>
+      <input matInput type="number" min="1" [(ngModel)]="settings.errorMessageDuration" name="errorMessageDuration">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'OK message duration (seconds)' | translate }}</mat-label>
+      <input matInput type="number" min="1" [(ngModel)]="settings.okMessageDuration" name="okMessageDuration">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Warning message duration (seconds)' | translate }}</mat-label>
+      <input matInput type="number" min="1" [(ngModel)]="settings.warningMessageDuration" name="warningMessageDuration">
+    </mat-form-field>
+  </div>
+
+  <div class="crx-settings-toggles">
+    <mat-checkbox [(ngModel)]="settings.rowMultiSelectWithClick" name="rowMultiSelectWithClick">
+      {{ 'Select rows with a click' | translate }}
+    </mat-checkbox>
+    <mat-checkbox [(ngModel)]="settings.checkboxSelection" name="checkboxSelection">
+      {{ 'Show row checkboxes' | translate }}
+    </mat-checkbox>
+    <mat-checkbox [(ngModel)]="settings.headerCheckboxSelection" name="headerCheckboxSelection">
+      {{ 'Show header checkbox' | translate }}
+    </mat-checkbox>
+    <mat-slide-toggle [(ngModel)]="settings.debug" name="debug">
+      {{ 'Debug mode' | translate }}
+    </mat-slide-toggle>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancel()">{{ 'Cancel' | translate }}</button>
+  <button mat-flat-button color="primary" type="button" (click)="save()">{{ 'Save' | translate }}</button>
+</mat-dialog-actions>
