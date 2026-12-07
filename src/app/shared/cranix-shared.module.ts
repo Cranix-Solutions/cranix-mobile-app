@@ -26,7 +26,6 @@ import { DeviceIdCellRenderer } from 'src/app/pipes/ag-deviceid-renderer';
 import { DownloadSoftwaresComponent } from 'src/app/shared/actions/download-softwares/download-softwares.component'
 import { EditBTNRenderer } from 'src/app/pipes/ag-edit-renderer';
 import { EventRenderer } from 'src/app/pipes/ag-ptm-event-renderer';
-import { FileSystemUsageRenderer } from 'src/app/pipes/ag-filesystem-usage-renderer';
 import { FilesCollectComponent } from 'src/app/shared/actions/files-collect/files-collect.component'
 import { FilesUploadComponent } from 'src/app/shared/actions/files-upload/files-upload.component'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -90,7 +89,6 @@ import { QuillModule } from 'ngx-quill'
     DownloadSoftwaresComponent,
     EditBTNRenderer,
     EventRenderer,
-    FileSystemUsageRenderer,
     FilesCollectComponent,
     FilesUploadComponent,
     GroupActionBTNRenderer,
