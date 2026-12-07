@@ -1,8 +1,8 @@
-<cranix-toolbar title="{{'Manage users' | translate}}"></cranix-toolbar>
-<ion-content>
-@if(authService.isMD()){
-<cranix-md-list objectType="user" [context]="context"></cranix-md-list>
-}@else{
-<cranix-list objectType="user"  [context]="context"></cranix-list>
-}
-</ion-content>
+<cranix-toolbar title="{{ 'Manage users' | translate }}"></cranix-toolbar>
+<crx-page [padding]="false">
+  @if (platform.isMobile()) {
+    <cranix-md-list objectType="user" [context]="context"></cranix-md-list>
+  } @else {
+    <cranix-list objectType="user" [context]="context"></cranix-list>
+  }
+</crx-page>

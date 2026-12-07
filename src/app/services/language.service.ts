@@ -41,7 +41,7 @@ export class LanguageService {
   }
 
   setCustomLanguage(){
-    this.setLanguage(this.storage.get(LNG_KEY, this.language));
+    this.setLanguage(this.storage.getSync(LNG_KEY, this.language));
   }
 
   trans(val: string = ""): string {

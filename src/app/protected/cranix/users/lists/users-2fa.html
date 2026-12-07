@@ -1,8 +1,8 @@
-<cranix-toolbar title="{{'Manage CRANIX 2FA' | translate}}"></cranix-toolbar>
-<ion-content>
-    @if(authService.isMD()){
-    <cranix-md-list objectType="2fa" [context]="context"></cranix-md-list>
-    }@else{
-    <cranix-list objectType="2fa" [context]="context"></cranix-list>
+<cranix-toolbar title="{{ 'Manage CRANIX 2FA' | translate }}"></cranix-toolbar>
+<crx-page [padding]="false">
+    @if (platform.isMobile()) {
+        <cranix-md-list objectType="2fa" [context]="context"></cranix-md-list>
+    } @else {
+        <cranix-list objectType="2fa" [context]="context"></cranix-list>
     }
-</ion-content>
+</crx-page>

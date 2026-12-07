@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AuthenticationService } from 'src/app/services/auth.service';
+import { CrxTab } from 'src/app/ui/tabs/crx-tab.model';
 
 @Component({
   standalone: false,
@@ -9,6 +10,11 @@ import { AuthenticationService } from 'src/app/services/auth.service';
   styleUrls: ['./webmail.component.scss'],
 })
 export class WebmailComponent {
+  tabs: CrxTab[] = [
+    { label: 'Inbox', icon: 'mail', route: 'inbox' },
+    { label: 'Compose', icon: 'create', route: 'compose' },
+  ];
+
   constructor(
     public authService: AuthenticationService
   ) {}

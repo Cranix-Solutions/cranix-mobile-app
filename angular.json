@@ -37,7 +37,7 @@
               },
               "src/manifest.json"
             ],
-            "styles": ["src/global.scss", "src/theme/ion-custom.scss", "src/theme/cranix-custom.scss", "src/theme/fonts.css", "src/theme/variables.scss"],
+            "styles": ["src/global.scss", "src/theme/ion-custom.scss", "src/theme/cranix-custom.scss", "src/theme/material.scss", "src/theme/fonts.css", "src/theme/variables.scss"],
             "scripts": [],
             "serviceWorker": true,
             "ngswConfigPath": "ngsw-config.json"
@@ -147,7 +147,7 @@
                 "output": "./svg"
               }
             ],
-            "styles": ["src/global.scss", "src/theme/ion-custom.scss", "src/theme/cranix-custom.scss", "src/theme/fonts.css", "src/theme/variables.scss"],
+            "styles": ["src/global.scss", "src/theme/ion-custom.scss", "src/theme/cranix-custom.scss", "src/theme/material.scss", "src/theme/fonts.css", "src/theme/variables.scss"],
             "scripts": []
           },
           "configurations": {

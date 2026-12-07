@@ -1,19 +1,19 @@
 import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { AlertController, ModalController } from '@ionic/angular/lazy';
 import { HttpClient } from '@angular/common/http';
-import { Storage } from '@ionic/storage-angular';
+import { StorageService } from 'src/app/services/storage.service';
 import { interval } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 //Own module
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { LanguageService } from 'src/app/services/language.service';
-import { ObjectsEditComponent } from 'src/app/shared/objects-edit/objects-edit.component';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { CrxTicketService } from 'src/app/services/crxticket.service';
 import { UtilsService } from 'src/app/services/utils.service';
 import { Settings } from 'src/app/shared/models/server-models';
 import { Ticket } from 'src/app/shared/models/cephalix-data-model';
 import { Router } from '@angular/router';
+import { UiService } from 'src/app/ui/ui.service';
+import { PlatformService } from 'src/app/ui/platform.service';
 
 @Component({
   standalone: false,
@@ -38,15 +38,15 @@ export class CranixToolbarComponent  implements OnDestroy {
   @Input() title: string;
   constructor(
     public authService: AuthenticationService,
-    public alertController: AlertController,
     private http: HttpClient,
-    public storage: Storage,
+    public storage: StorageService,
     public translateService: LanguageService,
     public objectService: GenericObjectService,
     public crxTicketService: CrxTicketService,
-    public modalConroller: ModalController,
     public route: Router,
-    public utilsService: UtilsService
+    public utilsService: UtilsService,
+    public uiService: UiService,
+    public platform: PlatformService,
   ) {
     this.fullName = authService.session.fullName;
     this.roomName = authService.session.roomName;
@@ -117,63 +117,46 @@ export class CranixToolbarComponent  implements OnDestroy {
 	 }
       }})
   }
-  async logOut() {
-    this.isPopoverOpen = false;
-    const alert = await this.alertController.create({
-      header: this.translateService.trans('Confirm!'),
-      message: this.translateService.trans('Do you realy want to logout?'),
-      buttons: [
-        {
-          text: this.translateService.trans('Cancel'),
-          role: 'cancel',
-        }, {
-          text: 'OK',
-          handler: () => {
-            this.authService.logout();
-          }
-        }
-      ]
-    });
-    await alert.present();
+  get self(): CranixToolbarComponent {
+    return this;
   }
 
-  async retirectToSettings(ev: Event) {
-    let settings: Settings = this.authService.settings;
-    if (this.authService.isMD()) {
-      delete settings.agGridThema
-      delete settings.rowMultiSelectWithClick
-      delete settings.checkboxSelection
-      delete settings.headerCheckboxSelection
+  async logOut() {
+    this.isPopoverOpen = false;
+    const confirmed = await this.uiService.confirm(
+      this.translateService.trans('Confirm!'),
+      this.translateService.trans('Do you realy want to logout?')
+    );
+    if (confirmed) {
+      this.authService.logout();
+    }
+  }
+
+  async retirectToSettings(ev?: Event) {
+    this.isPopoverOpen = false;
+    const settings: Settings = { ...this.authService.settings };
+    if (!this.platform.isMobile()) {
+      delete (settings as any).lineProPageMD;
+      delete (settings as any).labelPlacement;
     } else {
-      delete settings.lineProPageMD
+      delete (settings as any).agGridThema;
+      delete (settings as any).rowMultiSelectWithClick;
+      delete (settings as any).checkboxSelection;
+      delete (settings as any).headerCheckboxSelection;
     }
     settings.lang = this.translateService.language.toUpperCase();
-    const modal = await this.modalConroller.create({
-      component: ObjectsEditComponent,
-      cssClass: 'medium-modal',
-      componentProps: {
-        objectType: "settings",
-        objectAction: "modify",
-        object: settings
-      },
-      animated: true,
-      showBackdrop: true
-    });
-    modal.onDidDismiss().then((dataReturned) => {
-      if (dataReturned.data) {
-        for (let key of Object.getOwnPropertyNames(dataReturned.data)) {
-          this.authService.settings[key] = dataReturned.data[key]
-        }
-        this.storage.set("myCranixSettings", JSON.stringify(this.authService.settings));
-        this.translateService.saveLanguage(this.authService.settings.lang);
-        if (this.utilsService.actMdList) {
-          this.utilsService.actMdList.ngOnInit();
-        }
-        this.authService.log("ToolbarComponent", "Settings was modified", this.authService.settings)
+    const result = await this.uiService.openSettings(settings);
+    if (result) {
+      for (let key of Object.getOwnPropertyNames(result)) {
+        this.authService.settings[key] = result[key];
       }
-    });
-    (await modal).present();
-    this.isPopoverOpen = false
+      this.storage.set("myCranixSettings", this.authService.settings);
+      this.translateService.saveLanguage(this.authService.settings.lang);
+      if (this.utilsService.actMdList) {
+        this.utilsService.actMdList.ngOnInit();
+      }
+      this.authService.log("ToolbarComponent", "Settings was modified", this.authService.settings);
+    }
   }
 
   reloadAllObjects() {

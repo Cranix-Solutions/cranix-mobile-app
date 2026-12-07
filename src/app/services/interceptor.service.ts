@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
 import { Observable, from } from 'rxjs';
-import { AlertController } from '@ionic/angular/lazy';
-import { Storage } from '@ionic/storage-angular';
+import { StorageService } from './storage.service';
 
 
 
@@ -11,7 +10,7 @@ import { Storage } from '@ionic/storage-angular';
 })
 export class InterceptorService implements HttpInterceptor {
 
-    constructor(private storage: Storage, private alertCtrl: AlertController) { }
+    constructor(private storage: StorageService) { }
 
     // Intercepts all HTTP requests!
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {

@@ -1,8 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { Platform } from '@ionic/angular'
-import { Location } from '@angular/common'
 import { Router } from '@angular/router';
-import { Storage } from '@ionic/storage-angular';
 //own services
 import { AuthenticationService } from './services/auth.service';
 import { GenericObjectService } from './services/generic-object.service';
@@ -11,6 +8,7 @@ import { CustomTranslationService } from './services/custom-translation.service'
 import { CrxObjectService } from './services/crx-object-service';
 import { PwaInstallService } from './services/pwa-install.service';
 import { PwaUpdateService } from './services/pwa-update.service';
+import { PlatformService } from './ui/platform.service';
 
 @Component({
   standalone: false,
@@ -22,17 +20,14 @@ import { PwaUpdateService } from './services/pwa-update.service';
 export class AppComponent {
   token: string
   error: string
-  disabled: boolean = false
   constructor(
     public authService: AuthenticationService,
-    public location: Location,
     private crxObjectService: CrxObjectService,
     private genericObjectS: GenericObjectService,
     private languageService: LanguageService,
     private customTranslationService: CustomTranslationService,
-    private platform: Platform,
+    public platform: PlatformService,
     private router: Router,
-    private storage: Storage,
     // Instantiated here so the 'beforeinstallprompt' listener is registered
     // early, before the login page (which shows the install button) is created.
     public pwaInstallService: PwaInstallService,
@@ -41,7 +36,6 @@ export class AppComponent {
     public pwaUpdateService: PwaUpdateService
   ) {
     console.log("AppComponenet ngOnInit");
-    this.storage.create();
     this.initializeApp();
   }
 
@@ -50,7 +44,7 @@ export class AppComponent {
     console.log(this.router.config)
     const params = new URL(window.location.href).searchParams
 
-    this.platform.ready().then(() => {
+    Promise.resolve().then(() => {
       if (params.has("token") || this.error) {
         //Sending the token as url parameter grands only access to the page defined in the session of the token.
         this.token = params.get('token')

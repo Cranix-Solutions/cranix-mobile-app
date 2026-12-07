@@ -1,15 +1,21 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { AlertController } from '@ionic/angular/lazy'
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { ParentsService } from 'src/app/services/parents.service';
 import { CrxCalendarService } from 'src/app/services/crx-calendar.service';
 import { Group, PTMTeacherInRoom, ParentTeacherMeeting, User } from 'src/app/shared/models/data-model';
+import { PlatformService } from 'src/app/ui/platform.service';
+import { UiService } from 'src/app/ui/ui.service';
+import { ParentEditDialogComponent } from 'src/app/ui/users/parent-edit-dialog.component';
+import { PtmSelectDialogComponent } from 'src/app/ui/users/ptm-select-dialog.component';
+import { PtmSettingsDialogComponent } from 'src/app/ui/users/ptm-settings-dialog.component';
 
 @Component({
   standalone: false,
-    selector: 'app-manage-parents',
+  selector: 'app-manage-parents',
   templateUrl: './manage-parents.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './manage-parents.component.css'
@@ -48,12 +54,14 @@ export class ManageParentsComponent {
   context
   ptmTeacherInRoom: PTMTeacherInRoom
   constructor(
-    private alertController: AlertController,
     public authService: AuthenticationService,
     public objectService: GenericObjectService,
     private languageS: LanguageService,
     private calendarService: CrxCalendarService,
-    private parentsService: ParentsService
+    private parentsService: ParentsService,
+    public platform: PlatformService,
+    private uiService: UiService,
+    private dialog: MatDialog,
   ) {
     this.context = { componentParent: this };
     this.loadData()
@@ -69,9 +77,17 @@ export class ManageParentsComponent {
     }
   }
 
+  get self(): ManageParentsComponent {
+    return this;
+  }
+
   segmentChanged(event) {
     console.log(event)
-    this.segment = event.detail.value
+    this.setSegment(event.detail.value)
+  }
+
+  setSegment(value: string) {
+    this.segment = value
     this.loadData()
   }
 
@@ -194,24 +210,13 @@ export class ManageParentsComponent {
   }
 
   async presentDeleteAlert() {
-    const alert = await this.alertController.create({
-      header: this.languageS.trans('Confirm!'),
-      subHeader: this.languageS.trans('Do you realy want to delete?'),
-      message: this.selectedPTM.title,
-      buttons: [
-        {
-          text: this.languageS.trans('Cancel'),
-          role: 'cancel',
-        }, {
-          text: 'OK',
-          handler: () => {
-            this.deletePtm(this.selectedPTM.id)
-          }
-        }
-      ]
-    });
-
-    await alert.present();
+    const confirmed = await this.uiService.confirm(
+      this.languageS.trans('Confirm!'),
+      this.languageS.trans('Do you realy want to delete?') + '\n' + this.selectedPTM.title
+    );
+    if (confirmed) {
+      this.deletePtm(this.selectedPTM.id)
+    }
   }
   deletePtm(ptmId: number) {
     this.objectService.requestSent();
@@ -239,7 +244,8 @@ export class ManageParentsComponent {
       }
     )
   }
-  redirectToEdit(parent: User) {
+
+  async redirectToEdit(parent: User) {
     if (parent) {
       this.selectedParent = parent
       this.selectedChildren = []
@@ -251,7 +257,25 @@ export class ManageParentsComponent {
     } else {
       this.selectedParent = new User()
     }
-    this.isAddEditParentOpen = true;
+    if (this.platform.isMobile()) {
+      this.isAddEditParentOpen = true;
+      return;
+    }
+    const ref = this.dialog.open(ParentEditDialogComponent, {
+      data: {
+        parent: this.selectedParent,
+        children: this.children,
+        selectedChildren: this.selectedChildren || [],
+      },
+      autoFocus: false,
+      maxWidth: '95vw',
+    });
+    const result = await firstValueFrom(ref.afterClosed());
+    if (result) {
+      this.selectedParent = result.parent;
+      this.selectedChildren = result.children;
+      this.addEditParent();
+    }
   }
 
   addEditParent() {
@@ -285,27 +309,61 @@ export class ManageParentsComponent {
   }
 
   getPTMSettings() {
-    this.parentsService.getPTMSettings().subscribe(
-      (val) => {
-        this.ptmSettings = val
-        this.isPtmSettingsOpen = true
-      }
-    )
+    this.openPtmSettings();
   }
-  setPTMSettings(save, modal) {
-    console.log(save)
+
+  async openPtmSettings() {
+    this.parentsService.getPTMSettings().subscribe(async (val) => {
+      this.ptmSettings = val
+      if (this.platform.isMobile()) {
+        this.isPtmSettingsOpen = true;
+        return;
+      }
+      const ref = this.dialog.open(PtmSettingsDialogComponent, {
+        data: { settings: val },
+        autoFocus: false,
+        maxWidth: '95vw',
+      });
+      const settings = await firstValueFrom(ref.afterClosed());
+      if (settings) {
+        this.ptmSettings = settings;
+        this.applyPtmSettings(true);
+      }
+    });
+  }
+
+  async openSelectPtm() {
+    if (this.platform.isMobile()) {
+      this.isSelectPtmOpen = true;
+      return;
+    }
+    const ref = this.dialog.open(PtmSelectDialogComponent, {
+      data: { nextPtms: this.nextPtms, formerPtms: this.formerPtms },
+      autoFocus: false,
+      maxWidth: '95vw',
+    });
+    const ptm = await firstValueFrom(ref.afterClosed());
+    if (ptm) {
+      this.selectPtm(ptm);
+    }
+  }
+
+  applyPtmSettings(save: boolean) {
     if (save) {
       console.log(this.ptmSettings)
       this.parentsService.setPTMSettings(this.ptmSettings).subscribe(
         (val) => {
           this.objectService.responseMessage(val)
-          modal.dismiss();
           this.isPtmSettingsOpen = false;
         }
       )
     } else {
-      modal.dismiss();
       this.isPtmSettingsOpen = false;
     }
+  }
+
+  setPTMSettings(save, modal) {
+    modal.dismiss();
+    this.applyPtmSettings(save);
   }
 }

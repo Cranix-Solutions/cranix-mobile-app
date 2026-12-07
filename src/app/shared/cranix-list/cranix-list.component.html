@@ -1,94 +1,37 @@
-<ion-toolbar class="page-toolbar">
-  <ion-item lines="none">
-    @if(gridApi){
-    <ion-label style="margin-right: 10px;">
-      #{{gridApi.getDisplayedRowCount()}}
-    </ion-label>
-    }
-    <!-- input placeholder="{{'search' | translate }}" (input)="onQuickFilterChanged()" id="listFilterInput" -->
-    <ion-searchbar placeholder="{{'search' | translate }}" (input)="onQuickFilterChanged()" [id]="listFilterName">
-    </ion-searchbar>
-  </ion-item>
-  <ion-buttons slot="end">
-    @if(context && context.componentParent.redirectToEdit){
-    <ion-button size="small" fill="solid" (click)="context.componentParent.redirectToEdit(null)" [matTooltip]="addToolTip">
-      <ion-icon slot="icon-only" name="add-circle"></ion-icon>
-    </ion-button>
+<div class="crx-list-container">
+  @if (platform.isMobile()) {
+    <crx-list-toolbar-mobile [host]="self"></crx-list-toolbar-mobile>
+  } @else {
+    <crx-list-toolbar-desktop [host]="self"></crx-list-toolbar-desktop>
   }
-    @if(objectType == 'printer' && authService.isAllowed('printer.add')) {
-    <ion-button size="small" fill="solid" (click)="addPrinter()"
-      matTooltip="{{'Create a new printer queue' | translate }}">
-      <ion-icon slot="icon-only" name="print"></ion-icon>
-    </ion-button>
+
+  <div class="crx-list-grid">
+    @if (rowData) {
+      <ag-grid-angular
+        id="agGridTable"
+        [class]="authService.settings.agGridThema"
+        [columnDefs]="columnDefs"
+        [context]="listContext"
+        [gridOptions]="gridOptions"
+        [rowMultiSelectWithClick]="authService.settings.rowMultiSelectWithClick"
+        [rowData]="rowData"
+        [selectionColumnDef]="selectionColumnDef"
+        (selectionChanged)="selectionChanged()"
+        (gridReady)="onGridReady($event)">
+      </ag-grid-angular>
+    } @else {
+      <ag-grid-angular
+        id="agGridTable"
+        [class]="authService.settings.agGridThema"
+        [columnDefs]="columnDefs"
+        [context]="listContext"
+        [gridOptions]="gridOptions"
+        [rowMultiSelectWithClick]="authService.settings.rowMultiSelectWithClick"
+        [rowData]="objectService.allObjects[objectType]"
+        [selectionColumnDef]="selectionColumnDef"
+        (selectionChanged)="selectionChanged()"
+        (gridReady)="onGridReady($event)">
+      </ag-grid-angular>
     }
-    @if(objectType == 'customer'){
-    <ion-button size="small" fill="solid" (click)="redirectToAddInstitute()"
-      matTooltip="{{'Create a new institute for the selected customer' | translate }}">
-      <ion-icon slot="icon-only" name="add-circle"></ion-icon>
-      <ion-icon slot="icon-only" name="business"></ion-icon>
-    </ion-button>
-    }
-    @if(objectType == 'software'){
-    <ion-button size="small" fill="solid" (click)="context.componentParent.writeConfig()"
-      matTooltip="{{'Write state files for the devices' | translate }}">
-      <ion-icon slot="icon-only" name="pencil-outline"></ion-icon>
-    </ion-button>
-    <ion-button size="small" fill="solid" (click)="context.componentParent.applyState()"
-      matTooltip="{{'Apply state on all running devices' | translate }}">
-      <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
-    </ion-button>
-    }
-    @if(objectType == 'ticket' || objectType == 'crxticket') {
-    <ion-button fill="solid" (click)="context.componentParent.isTicketStateOpen = true"
-      matTooltip="{{'Select status of tickets to shown' | translate }}">
-      <ion-icon color="secondary" slot="icon-only" name="stats-chart"></ion-icon>
-    </ion-button>
-    <ion-button fill="solid" (click)="context.componentParent.objectService.getAllObject(objectType)"
-      matTooltip="{{'Reload tickets' | translate }}">
-      <ion-icon color="secondary" slot="icon-only" name="refresh"></ion-icon>
-    </ion-button>
-    }
-    @if(objectType == 'package' && authService.isAllowed('software.download')){
-    <ion-button fill="solid" (click)="context.componentParent.downloadSoftwares()">
-      <ion-icon name="cloud-download"></ion-icon>
-    </ion-button>
-    }
-    <ion-button size="small" fill="solid" (click)="openActions($event,null)"
-      matTooltip="{{'Apply actions on the selected objects' | translate }}">
-      <ion-icon slot="icon-only" name="ellipsis-vertical-sharp"></ion-icon>
-    </ion-button>
-    <ion-button size="small" fill="solid" (click)="openCollums($event)"
-      matTooltip="{{'Select the columns to show' | translate }}">
-      <ion-icon slot="icon-only" name="apps"></ion-icon>
-    </ion-button>
-  </ion-buttons>
-</ion-toolbar>
-@if(rowData){
-<ag-grid-angular
-  id="agGridTable"
-  style="width: 100%; height: 93%;"
-  [class]="authService.settings.agGridThema"
-  [columnDefs]="columnDefs"
-  [context]="listContext"
-  [gridOptions]="gridOptions"
-  [rowMultiSelectWithClick]="authService.settings.rowMultiSelectWithClick"
-  [rowData]="rowData"
-  [selectionColumnDef]="selectionColumnDef"
-  (selectionChanged)="selectionChanged()"
-  (gridReady)="onGridReady($event)">
-</ag-grid-angular>
-}@else{
-<ag-grid-angular
-  id="agGridTable"
-  style="width: 100%; height: 93%;"
-  [class]="authService.settings.agGridThema"
-  [columnDefs]="columnDefs"
-  [context]="listContext"
-  [gridOptions]="gridOptions"
-  [rowMultiSelectWithClick]="authService.settings.rowMultiSelectWithClick"
-  [rowData]="objectService.allObjects[objectType]"
-  [selectionColumnDef]="selectionColumnDef"
-  (selectionChanged)="selectionChanged()"
-  (gridReady)="onGridReady($event)">
-</ag-grid-angular>
-}
+  </div>
+</div>

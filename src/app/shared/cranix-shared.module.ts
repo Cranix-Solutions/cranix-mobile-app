@@ -10,7 +10,6 @@ import { CanActivateViaAcls } from '../services/auth-guard.service';
 import { CheckBoxBTNRenderer } from 'src/app/pipes/ag-checkbox-renderer';
 import { CommonModule } from '@angular/common';
 import { CranixListComponent } from 'src/app/shared/cranix-list/cranix-list.component'
-import { CranixMdListComponent } from 'src/app/shared/cranix-md-list/cranix-md-list.component'
 import { CranixNotesComponent } from './cranix-notes/cranix-notes.component';
 import { CranixPtmViewComponent } from 'src/app/shared/cranix-ptm-view/cranix-ptm-view.component'
 import { CranixSearchComponent } from './cranix-search/cranix-search.component';
@@ -35,8 +34,16 @@ import { GroupIdCellRenderer } from 'src/app/pipes/ag-groupid-renderer';
 import { GroupMembersPage } from 'src/app/shared/actions/group-members/group-members.page';
 import { HwconfIdCellRenderer } from 'src/app/pipes/ag-hwconfid-renderer';
 import { InstituteActionCellRenderer } from 'src/app/pipes/ag-institute-action-renderer';
-import { IonicModule } from '@ionic/angular/lazy';
+import { MobileModule } from 'src/app/mobile/mobile.module';
+import { CrxIconComponent } from 'src/app/ui/icon/crx-icon.component';
+import { CrxPageComponent } from 'src/app/ui/page/crx-page.component';
+import { CrxTabsDesktopComponent } from 'src/app/ui/tabs/crx-tabs-desktop.component';
+import { CrxToolbarDesktopComponent } from 'src/app/ui/toolbar/crx-toolbar-desktop.component';
+import { CrxListToolbarDesktopComponent } from 'src/app/ui/list/crx-list-toolbar-desktop.component';
+import { CrxTabsComponent } from 'src/app/ui/tabs/crx-tabs.component';
+import { DesktopShellComponent } from 'src/app/ui/shell/desktop-shell.component';
 import { ManageDhcpComponent } from 'src/app/shared/actions/manage-dhcp/manage-dhcp.component'
+import { MaterialUiModule } from 'src/app/ui/material-ui.module';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -48,6 +55,7 @@ import { PrinterActionBTNRenderer } from 'src/app/pipes/ag-printer-renderer';
 import { RoomActionBTNRenderer } from 'src/app/pipes/ag-room-renderer';
 import { RoomIdCellRenderer } from 'src/app/pipes/ag-roomid-render';
 import { RoomRenderer } from 'src/app/pipes/ag-ptm-room-renderer';
+import { RouterModule } from '@angular/router';
 import { SelectColumnsComponent } from 'src/app/shared/select-columns/select-columns.component';
 import { SetContractComponent } from 'src/app/shared/actions/set-contract/set-contract.component'
 import { SetValidityComponent } from 'src/app/shared/actions/set-validity/set-validity.component'
@@ -74,12 +82,18 @@ import { QuillModule } from 'ngx-quill'
     ApplyCheckBoxBTNRenderer,
     CheckBoxBTNRenderer,
     CranixListComponent,
-    CranixMdListComponent,
     CranixNotesComponent,
     CranixPtmViewComponent,
     CranixSearchComponent,
     CranixSearchListComponent,
     CranixToolbarComponent,
+    CrxIconComponent,
+    CrxPageComponent,
+    CrxTabsComponent,
+    CrxTabsDesktopComponent,
+    CrxToolbarDesktopComponent,
+    CrxListToolbarDesktopComponent,
+    DesktopShellComponent,
     CreateSupport,
     CreateCrxTicket,
     CustomerActionRenderer,
@@ -122,14 +136,12 @@ import { QuillModule } from 'ngx-quill'
     AgGridModule,
     CommonModule,
     FormsModule,
-    IonicModule,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatTooltipModule,
+    MobileModule,
+    MaterialUiModule,
     PipesModule,
     QuillModule.forRoot(),
     ReactiveFormsModule,
+    RouterModule,
     TranslatePipe,
     TranslateDirective,
   ], exports: [
@@ -137,18 +149,21 @@ import { QuillModule } from 'ngx-quill'
     AgGridModule,
     CommonModule,
     CranixListComponent,
-    CranixMdListComponent,
     CranixNotesComponent,
     CranixPtmViewComponent,
     CranixSearchComponent,
     CranixSearchListComponent,
     CranixToolbarComponent,
+    CrxIconComponent,
+    CrxPageComponent,
+    CrxTabsComponent,
+    CrxTabsDesktopComponent,
+    CrxToolbarDesktopComponent,
+    CrxListToolbarDesktopComponent,
+    DesktopShellComponent,
     FormsModule,
-    IonicModule,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatTooltipModule,
+    MobileModule,
+    MaterialUiModule,
     PipesModule,
     ReactiveFormsModule,
     TranslatePipe,

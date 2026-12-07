@@ -1,9 +1,7 @@
 import { NgModule,CUSTOM_ELEMENTS_SCHEMA, isDevMode, provideZoneChangeDetection } from '@angular/core';
-import { RouteReuseStrategy } from '@angular/router';
 import { ServiceWorkerModule } from '@angular/service-worker';
 
-import { IonicModule, IonicRouteStrategy } from '@ionic/angular/lazy';
-import { IonicStorageModule } from '@ionic/storage-angular';
+import { MobileModule } from './mobile/mobile.module';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -59,8 +57,7 @@ export function createTranslateLoader(http: HttpClient) {
     CranixSharedModule,
     DragDropModule,
     HttpClientModule,
-    IonicModule.forRoot(),
-    IonicStorageModule.forRoot(),
+    MobileModule.forRoot(),
     QuillConfigModule.forRoot({
       modules: {
         syntax: false,
@@ -77,7 +74,6 @@ export function createTranslateLoader(http: HttpClient) {
     })
   ],
   providers: [
-    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideZoneChangeDetection(),
     CephalixService,
     CourseService,

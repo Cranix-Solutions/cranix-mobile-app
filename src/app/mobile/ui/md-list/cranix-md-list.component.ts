@@ -6,7 +6,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { UtilsService } from 'src/app/services/utils.service';
 import { CranixNotesComponent } from 'src/app/shared/cranix-notes/cranix-notes.component'
-import { ActionsComponent } from '../actions/actions.component';
+import { ActionsComponent } from 'src/app/shared/actions/actions.component';
 
 @Component({
   standalone: false,

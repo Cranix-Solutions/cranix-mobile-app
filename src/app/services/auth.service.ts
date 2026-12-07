@@ -1,8 +1,8 @@
 import { BehaviorSubject } from 'rxjs';
 import { HttpClient, HttpHeaders, } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Platform, ToastController } from '@ionic/angular/lazy';
-import { Storage } from '@ionic/storage-angular';
+import { StorageService } from './storage.service';
+import { UiService } from 'src/app/ui/ui.service';
 import { Router } from '@angular/router';
 import { isDevMode } from '@angular/core';
 
@@ -150,9 +150,8 @@ export class AuthenticationService {
     
     constructor(
         private http: HttpClient,
-        private storage: Storage,
-        private plt: Platform,
-        private toastController: ToastController,
+        private storage: StorageService,
+        private uiService: UiService,
         private utilsService: UtilsService,
         private languageService: LanguageService,
         private router: Router
@@ -160,7 +159,7 @@ export class AuthenticationService {
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
         const isIOSStandalone = (window.navigator as any).standalone === true;
         this.isPWA = isStandalone || isIOSStandalone;
-        this.plt.ready().then(() => {
+        Promise.resolve().then(() => {
             this.checkSession();
         });
     }
@@ -176,7 +175,9 @@ export class AuthenticationService {
         this.storage.get('myCranixSettings').then((myCranixSettings) => {
             if (myCranixSettings && myCranixSettings != "") {
                 console.log("myCranixSettings");
-                let myCranixSettingsHash = JSON.parse(myCranixSettings);
+                let myCranixSettingsHash = typeof myCranixSettings === 'string'
+                    ? JSON.parse(myCranixSettings)
+                    : myCranixSettings;
                 console.log(myCranixSettingsHash);
                 for (let key of Object.getOwnPropertyNames(this.settings)) {
                     if (myCranixSettingsHash.hasOwnProperty(key)) {
@@ -275,13 +276,7 @@ export class AuthenticationService {
                 console.log('error is', err);
                 // From ionic 7
                 this.passwrodFalse = true;
-                const toast = this.toastController.create({
-                    position: "middle",
-                    message: 'Passwort falsch!',
-                    color: "danger",
-                    duration: 3000
-                });
-                (await toast).present();
+                this.uiService.toast('Passwort falsch!', 'danger', 3000);
 
             },
             complete: () => {
@@ -319,13 +314,7 @@ export class AuthenticationService {
             error: async (err) => {
                 // ionic 7
                 this.pinFalse = true;
-                const toast = this.toastController.create({
-                    position: "middle",
-                    message: 'Pin falsch!',
-                    color: "danger",
-                    duration: 3000
-                });
-                (await toast).present();
+                this.uiService.toast('Pin falsch!', 'danger', 3000);
             }
         })
     }
@@ -522,14 +511,12 @@ export class AuthenticationService {
     }
 
     async showInfo() {
-        const toast = this.toastController.create({
-            position: "middle",
-            message: 'Copyright 2026 Helmuth and Peter Varkoly, Nuremberg Germany. Built: ' +
-                'VERSION-PLACE-HOLDER',
-            color: "success",
-            duration: 5000
-        });
-        (await toast).present();
+        this.uiService.toast(
+            'Copyright 2026 Helmuth and Peter Varkoly, Nuremberg Germany. Built: ' +
+            'VERSION-PLACE-HOLDER',
+            'success',
+            5000
+        );
     }
 
     createMenu() {

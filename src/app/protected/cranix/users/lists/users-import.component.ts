@@ -1,37 +1,40 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { PopoverController, ModalController } from '@ionic/angular/lazy';
 import { Router } from '@angular/router';
 import { takeWhile } from 'rxjs/internal/operators/takeWhile';
 
 //own modules
-import { ShowImportComponent } from 'src/app/shared/actions/show-import/show-import.component';
 import { UsersService } from 'src/app/services/users.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { UsersImport } from 'src/app/shared/models/data-model';
-import { ObjectsEditComponent } from 'src/app/shared/objects-edit/objects-edit.component';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
+import { PlatformService } from 'src/app/ui/platform.service';
+import { UserUiService } from 'src/app/ui/users/user-ui.service';
 
 @Component({
   standalone: false,
-    selector: 'cranix-users-import',
+  selector: 'cranix-users-import',
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './users-import.component.html',
-  // styleUrls: ['./user-import.component.scss'],
 })
 export class UsersImportComponent implements OnInit {
   alive: boolean = true;
   imports: UsersImport[] = [];
   runningImport: UsersImport = null;
+
   constructor(
     public authService: AuthenticationService,
     public objectService: GenericObjectService,
     private usersService: UsersService,
-    public modalCtrl: ModalController,
-    public popoverCtrl: PopoverController,
     public languageS: LanguageService,
-    public route: Router
+    public route: Router,
+    public platform: PlatformService,
+    private userUiService: UserUiService,
   ) { }
+
+  get self(): UsersImportComponent {
+    return this;
+  }
 
   ngOnInit() {
     this.refreshImports();
@@ -50,40 +53,15 @@ export class UsersImportComponent implements OnInit {
   }
 
   async startImport() {
-    let userImport = new UsersImport();
+    const userImport = new UsersImport();
     userImport.importFile = "";
     delete userImport.result;
-    const modal = await this.modalCtrl.create({
-      component: ObjectsEditComponent,
-      cssClass: "medium-modal",
-      componentProps: {
-        objectType: "userImport",
-        objectAction: "add",
-        object: userImport
-      },
-      animated: true,
-      showBackdrop: true
-    });
-    modal.onDidDismiss().then((dataReturned) => {
-      this.refreshImports()
-      if (dataReturned.data) {
-        this.authService.log("Object was created or modified", dataReturned.data)
-      }
-    });
-    (await modal).present();
+    await this.userUiService.openImportStart(userImport);
+    this.refreshImports();
   }
 
-  async showImport(ev: Event, userImport: UsersImport) {
-    const popover = await this.modalCtrl.create({
-      component: ShowImportComponent,
-      cssClass: 'big-modal',
-      componentProps: {
-        import: userImport
-      },
-      animated: true,
-      showBackdrop: true
-    });
-    (await popover).present();
+  async showImport(userImport: UsersImport) {
+    await this.userUiService.openImportResult(userImport);
   }
 
   onResize(ev: Event) {
@@ -109,13 +87,6 @@ export class UsersImportComponent implements OnInit {
           this.authService.log('answer is', x.headers.get('content-disposition'));
 
           var newBlob = new Blob([x.body], { type: x.body.type });
-
-          // IE doesn't allow using a blob object directly as link href
-          /* instead it is necessary to use msSaveOrOpenBlob
-          if (window.navigator && window.navigator.msSaveOrOpenBlob) {
-              window.navigator.msSaveOrOpenBlob(newBlob);
-              return;
-          }*/
 
           // For other browsers:
           // Create a link pointing to the ObjectURL containing the blob.

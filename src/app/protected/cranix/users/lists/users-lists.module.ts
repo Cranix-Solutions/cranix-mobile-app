@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular/lazy';
 import { RouterModule, Routes } from '@angular/router';
 
 //own modules
@@ -10,10 +9,15 @@ import { UsersListsPage } from './users-lists.page';
 import { UsersComponent } from './users.component';
 import { UsersImportComponent } from './users-import.component';
 import { Users2faComponent } from './users-2fa';
-import { UserGroupsPage } from '../details/groups/user-groups.page';
 import { ManageParentsComponent } from './manage-parents/manage-parents.component'
 import { IdCardsComponent } from './id-cards/id-cards.component'
 import { CanActivateViaAcls } from 'src/app/services/auth-guard.service';
+import { UsersImportDesktopComponent } from 'src/app/ui/users/users-import-desktop.component';
+import { UsersImportMobileComponent } from 'src/app/mobile/users/users-import-mobile.component';
+import { ManageParentsDesktopComponent } from 'src/app/ui/users/manage-parents-desktop.component';
+import { ManageParentsMobileComponent } from 'src/app/mobile/users/manage-parents-mobile.component';
+import { IdCardsDesktopComponent } from 'src/app/ui/users/id-cards-desktop.component';
+import { IdCardsMobileComponent } from 'src/app/mobile/users/id-cards-mobile.component';
 
 const routes: Routes = [
   {
@@ -50,7 +54,6 @@ const routes: Routes = [
   imports: [
     CommonModule,
     FormsModule,
-    IonicModule,
     CranixSharedModule,
     RouterModule.forChild(routes)
   ],
@@ -59,9 +62,14 @@ const routes: Routes = [
     UsersComponent,
     UsersImportComponent,
     Users2faComponent,
-    UserGroupsPage,
     ManageParentsComponent,
-    IdCardsComponent
+    IdCardsComponent,
+    UsersImportDesktopComponent,
+    UsersImportMobileComponent,
+    ManageParentsDesktopComponent,
+    ManageParentsMobileComponent,
+    IdCardsDesktopComponent,
+    IdCardsMobileComponent
   ]
 })
 export class UsersListsPageModule { }

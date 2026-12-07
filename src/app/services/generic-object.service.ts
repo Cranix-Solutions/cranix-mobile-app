@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { AlertController, ToastController, PopoverController } from '@ionic/angular/lazy';
+import { PopoverController } from '@ionic/angular/lazy';
 // own modules
 
 import { ActionsComponent } from 'src/app/shared/actions/actions.component';
@@ -9,6 +9,7 @@ import { Group, Package, User } from 'src/app/shared/models/data-model';
 import { UtilsService } from './utils.service';
 import { AuthenticationService } from './auth.service';
 import { LanguageService } from './language.service';
+import { UiService } from 'src/app/ui/ui.service';
 import { Router } from '@angular/router';
 import {
 	objectsTemlate,
@@ -40,13 +41,12 @@ export class GenericObjectService {
   required = required;
 
   constructor(
-    public alertCtrl: AlertController,
     public authService: AuthenticationService,
     private http: HttpClient,
     private languageS: LanguageService,
     private utilsService: UtilsService,
     private popoverCtrl: PopoverController,
-    public toastController: ToastController,
+    private uiService: UiService,
     private router: Router) {
   }
 
@@ -324,38 +324,31 @@ export class GenericObjectService {
         name = object.name;
       }
     }
-    const alert = await this.alertCtrl.create({
-      header: this.languageS.trans('Confirm!'),
-      subHeader: (objectType == 'ticket' || objectType == 'crxticket') ? this.languageS.trans('Do you realy want to close?'): this.languageS.trans('Do you realy want to delete?'),
-      message: name,
-      buttons: [
-        {
-          text: this.languageS.trans('Cancel'),
-          role: 'cancel',
-        }, {
-          text: 'OK',
-          handler: () => {
-            this.requestSent();
-            var a = this.deleteObject(object, objectType).subscribe({
-              next: (val) => {
-                this.responseMessage(val);
-                if (val.code == "OK") {
-                  this.getAllObject(objectType);
-                  if (route != '') {
-                    this.router.navigate([route]);
-                  }
-                }
-              },
-              error: (err) => {
-                this.errorMessage(this.languageS.trans("An error was accoured"));
-              },
-              complete: () => { a.unsubscribe() }
-            })
+    const confirmed = await this.uiService.confirm(
+      this.languageS.trans('Confirm!'),
+      ((objectType == 'ticket' || objectType == 'crxticket')
+        ? this.languageS.trans('Do you realy want to close?')
+        : this.languageS.trans('Do you realy want to delete?')) + '\n' + name
+    );
+    if (!confirmed) {
+      return;
+    }
+    this.requestSent();
+    var a = this.deleteObject(object, objectType).subscribe({
+      next: (val) => {
+        this.responseMessage(val);
+        if (val.code == "OK") {
+          this.getAllObject(objectType);
+          if (route != '') {
+            this.router.navigate([route]);
           }
         }
-      ]
-    });
-    await alert.present();
+      },
+      error: (err) => {
+        this.errorMessage(this.languageS.trans("An error was accoured"));
+      },
+      complete: () => { a.unsubscribe() }
+    })
   }
 
   async modifyObjectDialog(object, objectType) {
@@ -383,66 +376,15 @@ export class GenericObjectService {
   }
 
   async errorMessage(message: string) {
-    const toast = await this.toastController.create({
-      position: "middle",
-      message: message,
-      cssClass: "bar-assertive",
-      color: "danger",
-      duration: this.authService.settings.errorMessageDuration * 1000,
-      buttons: [
-        {
-          text: "",
-          role: "cancel",
-          icon: "close",
-          handler: () => {
-            toast.dismiss();
-          }
-        }
-      ]
-    });
-    (await toast).present();
+    this.uiService.toast(message, 'danger', this.authService.settings.errorMessageDuration * 1000);
   }
 
   async okMessage(message: string) {
-    const toast = await this.toastController.create({
-      position: "middle",
-      message: message,
-      cssClass: "bar-assertive",
-      color: "success",
-      duration: this.authService.settings.okMessageDuration * 1000,
-      buttons: [
-        {
-          text: "",
-          role: "cancel",
-          icon: "close",
-          handler: () => {
-            toast.dismiss();
-          }
-        }
-      ]
-    });
-    (await toast).present();
+    this.uiService.toast(message, 'success', this.authService.settings.okMessageDuration * 1000);
   }
 
   async warningMessage(message) {
-    const toast = await this.toastController.create({
-      position: "middle",
-      message: message,
-      cssClass: "bar-assertive",
-      color: "warning",
-      duration: this.authService.settings.warningMessageDuration * 1000,
-      buttons: [
-        {
-          text: "",
-          role: "cancel",
-          icon: "close",
-          handler: () => {
-            toast.dismiss();
-          }
-        }
-      ]
-    });
-    (await toast).present();
+    this.uiService.toast(message, 'warning', this.authService.settings.warningMessageDuration * 1000);
   }
 
   responseMessage(resp: ServerResponse) {

@@ -1,9 +1,14 @@
 import { Component, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { UsersService } from 'src/app/services/users.service';
+import { LanguageService } from 'src/app/services/language.service';
 import { IdRequest } from 'src/app/shared/models/data-model';
+import { PlatformService } from 'src/app/ui/platform.service';
+import { UiService } from 'src/app/ui/ui.service';
+import { IdRequestDialogComponent } from 'src/app/ui/users/id-request-dialog.component';
 
 @Component({
   standalone: false,
@@ -16,7 +21,6 @@ export class IdCardsComponent implements AfterViewInit {
 
   allRequests: IdRequest[] = []
   isEditIdModalOpen: boolean = false
-  isDeleteAlertOpen: boolean = false
   openedOnly: boolean = true
   workMode: string = "all"
   workModes: string[] = ['all', 'opened', 'expired', 'valid', 'release']
@@ -26,15 +30,22 @@ export class IdCardsComponent implements AfterViewInit {
   start: number = -1
   nextValidity: string;
   now: number = new Date().getTime()
-  isDeleteAllShownOpen: boolean = false;
   picturesProSite: number = 30
   pictures: number[] = [8, 15, 30, 40, 50, 60, 70]
 
   constructor(
     public authService: AuthenticationService,
     private objectService: GenericObjectService,
-    public userService: UsersService
+    public userService: UsersService,
+    private languageService: LanguageService,
+    public platform: PlatformService,
+    private uiService: UiService,
+    private dialog: MatDialog,
   ) { }
+
+  get self(): IdCardsComponent {
+    return this;
+  }
 
   ngAfterViewInit() {
     this.readData()
@@ -85,7 +96,7 @@ export class IdCardsComponent implements AfterViewInit {
     }
   }
 
-  setIdRequest(popOver) {
+  setIdRequest(popOver?: any) {
     this.userService.setIdRequest(this.selectedRequest).subscribe(
       (val) => {
         this.objectService.responseMessage(val)
@@ -95,67 +106,66 @@ export class IdCardsComponent implements AfterViewInit {
     )
   }
 
-  public alertDeleteButtons = [
-    {
-      text: 'Cancel',
-      role: 'cancel',
-      handler: () => {
-        this.isDeleteAlertOpen = false
-      },
-    },
-    {
-      text: 'OK',
-      role: 'confirm',
-      handler: () => {
-        this.userService.deleteIdRequest(this.selectedRequest.id).subscribe(
-          (val) => {
-            this.selectedRequest = new IdRequest()
-            this.objectService.responseMessage(val)
-            this.isDeleteAlertOpen = false
-            this.readData()
-          });
-      },
-    },
-  ];
-
-  public alertAllDeleteButtons = [
-    {
-      text: 'Cancel',
-      role: 'cancel',
-      handler: () => {
-        this.isDeleteAlertOpen = false
-      },
-    },
-    {
-      text: 'OK',
-      role: 'confirm',
-      handler: async () => {
-        for (let request of this.requests) {
-          let val = await firstValueFrom(this.userService.deleteIdRequest(request.id))
-          this.objectService.responseMessage(val)
-        }
-        this.readData()
-        this.isDeleteAllShownOpen = false;
-      },
-    },
-  ];
-
   deleteIdRequest(request: IdRequest) {
     this.selectedRequest = request;
-    this.isDeleteAlertOpen = true
+    this.confirmDelete('Do you realy want to delete?', request.creator.fullName, () => {
+      this.userService.deleteIdRequest(request.id).subscribe(
+        (val) => {
+          this.selectedRequest = new IdRequest()
+          this.objectService.responseMessage(val)
+          this.readData()
+        });
+    });
   }
 
-  getIdRequest(id: number) {
+  deleteAllShown() {
+    this.confirmDelete('Do you realy want to delete all shown IDs?', '', async () => {
+      for (let request of this.requests) {
+        let val = await firstValueFrom(this.userService.deleteIdRequest(request.id))
+        this.objectService.responseMessage(val)
+      }
+      this.readData()
+    });
+  }
+
+  private async confirmDelete(messageKey: string, detail: string, onConfirm: () => void) {
+    const confirmed = await this.uiService.confirm(
+      '',
+      this.languageService.trans(messageKey) + (detail ? '\n' + detail : '')
+    );
+    if (confirmed) {
+      onConfirm();
+    }
+  }
+
+  async getIdRequest(id: number) {
     this.userService.getIdRequest(id).subscribe(
-      (val) => {
+      async (val) => {
         this.selectedRequest = val
         this.selectedRequest.picture = "data:image/jpg;base64," + val.picture
-        this.isEditIdModalOpen = true
+        if (this.platform.isMobile()) {
+          this.isEditIdModalOpen = true
+          return
+        }
+        const ref = this.dialog.open(IdRequestDialogComponent, {
+          data: { request: this.selectedRequest },
+          autoFocus: false,
+          width: '520px',
+          maxWidth: '95vw',
+        });
+        const action = await firstValueFrom(ref.afterClosed());
+        if (action === 'save') {
+          this.setIdRequest();
+        } else if (action === 'delete') {
+          this.deleteIdRequest(this.selectedRequest);
+        }
       }
     )
   }
-  closePopOver(popOver: any) {
-    popOver.dismiss();
+  closePopOver(popOver?: any) {
+    if (popOver) {
+      popOver.dismiss();
+    }
     this.isEditIdModalOpen = false;
   }
 
@@ -167,6 +177,16 @@ export class IdCardsComponent implements AfterViewInit {
       this.searchRequests();
     }
   }
+
+  setWorkMode(value: string) {
+    this.workMode = value;
+    if (this.workMode == 'release') {
+      this.doRelease(true);
+    } else {
+      this.searchRequests();
+    }
+  }
+
   doRelease(reset: boolean) {
     if (reset) {
       this.start = -1

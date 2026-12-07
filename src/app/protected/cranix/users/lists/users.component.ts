@@ -1,18 +1,17 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { PopoverController, ModalController } from '@ionic/angular/lazy';
 
 //own modules
-import { ObjectsEditComponent } from 'src/app/shared/objects-edit/objects-edit.component';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { User } from 'src/app/shared/models/data-model'
 import { AuthenticationService } from 'src/app/services/auth.service';
-import { UserGroupsPage } from '../details/groups/user-groups.page';
 import { SystemService } from 'src/app/services/system.service';
+import { PlatformService } from 'src/app/ui/platform.service';
+import { UserUiService } from 'src/app/ui/users/user-ui.service';
 
 @Component({
   standalone: false,
-    selector: 'cranix-users',
+  selector: 'cranix-users',
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './users.component.html'
 })
@@ -56,13 +55,14 @@ export class UsersComponent {
   context;
   defaultMustChange: boolean = true;
   noteUse: boolean = false;
+
   constructor(
     public authService: AuthenticationService,
     public objectService: GenericObjectService,
-    public modalCtrl: ModalController,
-    public popoverCtrl: PopoverController,
     public languageS: LanguageService,
-    private systemService: SystemService
+    private systemService: SystemService,
+    public platform: PlatformService,
+    private userUiService: UserUiService,
   ) {
     this.context = { componentParent: this };
     this.noteUse = this.authService.isAllowed('note.use')
@@ -77,22 +77,11 @@ export class UsersComponent {
 
   async redirectToGroups(user: User) {
     this.objectService.selectedObject = user;
-    const modal = await this.modalCtrl.create({
-      component: UserGroupsPage,
-      cssClass: 'big-modal',
-      animated: true,
-      showBackdrop: true
-    });
-    modal.onDidDismiss().then((dataReturned) => {
-      if (dataReturned.data) {
-        this.authService.log("Object was created or modified", dataReturned.data)
-      }
-    });
-    (await modal).present();
+    await this.userUiService.openGroups(user);
   }
 
   async redirectToEdit(user: User) {
-    let action = "modify";
+    let action: 'add' | 'modify' = "modify";
     let keys = this.objectKeys
     if (!user) {
       user = new User();
@@ -104,23 +93,6 @@ export class UsersComponent {
       keys = this.newObjectKeys
       action = 'add';
     }
-    const modal = await this.modalCtrl.create({
-      component: ObjectsEditComponent,
-      cssClass: 'medium-modal',
-      componentProps: {
-        objectType: "user",
-        objectAction: action,
-        object: user,
-        objectKeys: keys
-      },
-      animated: true,
-      showBackdrop: true
-    });
-    modal.onDidDismiss().then((dataReturned) => {
-      if (dataReturned.data) {
-        this.authService.log("Object was created or modified", dataReturned.data)
-      }
-    });
-    (await modal).present();
+    await this.userUiService.openEdit(user, action, keys);
   }
 }

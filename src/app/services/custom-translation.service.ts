@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Storage } from '@ionic/storage-angular';
+import { StorageService } from './storage.service';
 import { TranslateService, TranslationObject } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { I18N_PREFIX, I18N_SUFFIX } from './custom-translate-loader';
@@ -30,7 +30,7 @@ export class CustomTranslationService {
 
   constructor(
     private http: HttpClient,
-    private storage: Storage,
+    private storage: StorageService,
     private translate: TranslateService
   ) {
     // Apply the stored overrides after the base translation of a language was
@@ -42,7 +42,6 @@ export class CustomTranslationService {
   }
 
   private async init(): Promise<void> {
-    await this.storage.create();
     const stored = await this.storage.get(CUSTOM_TRANSLATIONS_KEY);
     if (stored) {
       try {

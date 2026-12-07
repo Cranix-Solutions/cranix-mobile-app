@@ -1,7 +1,6 @@
 import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { GridApi, ColDef } from 'ag-grid-community';
 import { PopoverController, ModalController } from '@ionic/angular/lazy';
-import { Storage } from '@ionic/storage-angular';
 
 //own modules
 import { ObjectsEditComponent } from 'src/app/shared/objects-edit/objects-edit.component';
@@ -30,8 +29,7 @@ export class CustomersPage{
     public objectService: GenericObjectService,
     public modalCtrl: ModalController,
     public popoverCtrl: PopoverController,
-    public languageS: LanguageService,
-    private storage: Storage
+    public languageS: LanguageService
   ) {
     this.context = { componentParent: this };
     this.objectKeys = Object.getOwnPropertyNames(new Customer());

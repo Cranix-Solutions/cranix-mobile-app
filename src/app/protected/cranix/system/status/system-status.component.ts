@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ModalController } from '@ionic/angular/lazy';
-import { Storage } from '@ionic/storage-angular';
+import { StorageService } from 'src/app/services/storage.service';
 //Own stuff
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { SystemService } from 'src/app/services/system.service';
@@ -37,7 +37,7 @@ export class SystemStatusComponent implements OnInit {
     public objectService: GenericObjectService,
     public languageService: LanguageService,
     public modalController: ModalController,
-    public storage: Storage,
+    public storage: StorageService,
     public systemService: SystemService,
     public authService: AuthenticationService
   ) {
