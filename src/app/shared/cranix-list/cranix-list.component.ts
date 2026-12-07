@@ -177,8 +177,9 @@ export class CranixListComponent implements OnInit, OnChanges {
       col['headerName'] = this.languageService.trans(key);
       col['hide'] = (this.hiddenColumns.indexOf(key) != -1);
       switch (key) {
-        case 'title':
         case 'name':
+        case 'roomName':
+        case 'title':
         case 'uid': {
           col['width'] = 200;
           col['suppressSizeToFit'] = true;
@@ -205,7 +206,11 @@ export class CranixListComponent implements OnInit, OnChanges {
         case 'direct': case 'login': case 'portal': case 'printing': case 'proxy':
         case 'ignoreNetbios': case 'released':
         case 'createAdHocRoom': case 'privateGroup': case 'studentsOnly': {
-          col['cellRenderer'] = YesNoBTNRenderer; break
+          col['cellRenderer'] = YesNoBTNRenderer;
+          col['resizable'] = false
+          col['maxWidth'] = 100
+          col['minWidth'] = 100
+	  break
         }
         case 'created': {
           col['valueFormatter'] = params => {
