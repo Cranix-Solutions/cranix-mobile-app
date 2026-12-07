@@ -40,9 +40,8 @@ export class ProxyComponent {
     if (this.authService.session.name == 'cephalix' || this.authService.isAllowed('cephalix.manage')) {
       this.readLists('cephalix').then(val => { this.lists['cephalix'] = val.sort() });
     }
-    console.log(this.lists);
     this.readDatas().then(val => {
-      this.groups = Object.getOwnPropertyNames(val[0]).filter(value => value != 'name')
+      this.groups = Object.getOwnPropertyNames(val[0]).filter(value => value != 'name').sort();
       this.rowData = val;
     });
     this.securityService.proxyChanged['basic'] = false;
@@ -82,14 +81,11 @@ export class ProxyComponent {
   }
 
   toggleAcl(acl, i) {
-    console.log(acl)
-    console.log(this.rowData[i])
     this.setChanged(true)
     let tmp = acl[this.groups[0]]
     for (let group of this.groups) {
       acl[group] = !tmp
     }
-    console.log(this.rowData[i])
   }
   toggle(acl, group) {
     this.setChanged(true)

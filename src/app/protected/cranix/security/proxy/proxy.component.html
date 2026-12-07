@@ -68,8 +68,7 @@
       </td>
       @for(group of groups; track group){
       <td style="text-align: center;">
-        <ion-checkbox [checked]="acl[group]" color="success" (ionChange)="toggle(acl,group)"></ion-checkbox>
-        <!-- input type="checkbox" [checked]="acl[group]" (onClick)="toggle(acl,group)" -->
+	<input type="checkbox" [checked]="acl[group]" (change)="toggle(acl,group)">
       </td>
       }
     </tr>
