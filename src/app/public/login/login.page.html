@@ -46,29 +46,31 @@
     </ion-card-content>
     }
 
-    @if(pwaInstall.showInstallUi){
-    <ion-card-content class="ion-text-center">
-      @if(pwaInstall.isIOS){
-      <ion-button fill="clear" size="small" (click)="showIosInstallHelp()">
-        <ion-icon slot="start" name="share-outline"></ion-icon>
-        {{'Add to Home Screen'|translate}}
-      </ion-button>
-      } @else if(pwaInstall.canInstall){
-      <ion-button fill="clear" size="small" (click)="installApp()">
-        <ion-icon slot="start" name="download-outline"></ion-icon>
-        {{'Install app'|translate}}
-      </ion-button>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-button fill="clear" (click)="authService.showInfo()">
+          <ion-icon slot="icon-only" name="information-circle-outline"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+      @if(pwaInstall.showInstallUi){
+      <ion-buttons slot="end">
+        @if(pwaInstall.isIOS){
+        <ion-button fill="clear" size="small" (click)="showIosInstallHelp()">
+          <ion-icon slot="start" name="share-outline"></ion-icon>
+          {{'Add to Home Screen'|translate}}
+        </ion-button>
+        } @else if(pwaInstall.canInstall){
+        <ion-button fill="clear" size="small" (click)="installApp()">
+          <ion-icon slot="start" name="download-outline"></ion-icon>
+          {{'Install app'|translate}}
+        </ion-button>
+        }
+      </ion-buttons>
       }
-    </ion-card-content>
-    }
+    </ion-toolbar>
 
   </ion-card>
 </form>
-<ion-footer collapse="fade">
-  <ion-button fill="clear" (click)="authService.showInfo()">
-    <ion-icon slot="icon-only" name="information-circle-outline"></ion-icon>
-  </ion-button>
-</ion-footer>
 
 <ion-modal [isOpen]="isIosHelpOpen" (didDismiss)="isIosHelpOpen = false">
   <ng-template>
