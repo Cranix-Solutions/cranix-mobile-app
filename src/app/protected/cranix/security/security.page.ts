@@ -12,7 +12,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
 })
 export class SecurityPage {
   constructor(
-    public authS: AuthenticationService,
+    public authService: AuthenticationService,
     public translateService: TranslateService
   ) {}
 }
