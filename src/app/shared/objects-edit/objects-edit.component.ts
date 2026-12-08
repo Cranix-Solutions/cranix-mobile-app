@@ -121,8 +121,11 @@ export class ObjectsEditComponent implements OnInit {
     }
     for (let key of this.objectKeys) {
       if (this.objectService.typeOf(key, this.object, 'edit') == 'multivalued') {
-        let s: string = this.object[key];
-	      if(s) { this.object[key] = s.split(",") }
+        let s: any = this.object[key];
+        if (Array.isArray(s)) {
+          continue;
+        }
+        if(s) { this.object[key] = s.split(",") }
        	else { this.object[key] = [] }
       }
     }
@@ -161,7 +164,13 @@ export class ObjectsEditComponent implements OnInit {
     }
     for (let key of this.objectKeys) {
       if (this.objectService.typeOf(key, this.object, 'edit') == 'multivalued') {
-        this.object[key]  = this.object[key].join(',')
+        let val = this.object[key];
+        // Arrays of objects (softwareVersions / softwareFullNames) must not be
+        // joined into a "[object Object]" string.
+        if (!Array.isArray(val) || val.some((entry: any) => entry !== null && typeof entry === 'object')) {
+          continue;
+        }
+        this.object[key] = val.join(',')
       }
     }
   }
@@ -172,8 +181,12 @@ export class ObjectsEditComponent implements OnInit {
   }
 
   async defaultAction(object) {
+    // Snapshot before awaiting: onSubmit() converts the multivalued fields of
+    // this.object back to comma-separated strings right after dispatching, so
+    // this copy keeps the array values in the request body.
+    const payload = { ...object };
     if (!await this.loadingService.show()) { return; }
-    let subs = this.objectService.applyAction(object, this.objectType, this.objectAction).subscribe(
+    let subs = this.objectService.applyAction(payload, this.objectType, this.objectAction).subscribe(
       async (val) => {
         await this.loadingService.hide();
         this.objectService.responseMessage(val);
@@ -199,8 +212,9 @@ export class ObjectsEditComponent implements OnInit {
     //this.modalController.dismiss("succes");
   }
   async supportRequest(object: SupportRequest) {
+    const payload = { ...object };
     if (!await this.loadingService.show()) { return; }
-    let subs = this.systemService.createSupportRequest(object).subscribe(
+    let subs = this.systemService.createSupportRequest(payload).subscribe(
       async (val) => {
         await this.loadingService.hide();
         this.objectService.responseMessage(val);

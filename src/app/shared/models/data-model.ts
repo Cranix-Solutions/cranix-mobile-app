@@ -38,7 +38,7 @@ export class User {
 	msQuotaUsed?: number = 0;
 	fsQuotaUsed?: number = 0;
 	fullName: string = "";
-	mailAliases: string[] = [];
+	mailAliases: string| string[] = [];
 	virtualMailAliases?: string[] = [];
 	emailAddress?: string = ""
 	telephoneNumber?: string = ""
