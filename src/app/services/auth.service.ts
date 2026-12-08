@@ -1,7 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { HttpClient, HttpHeaders, } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Platform, ToastController } from '@ionic/angular/lazy';
+import { Platform, ToastController, NavController } from '@ionic/angular/lazy';
 import { Storage } from '@ionic/storage-angular';
 import { Router } from '@angular/router';
 import { isDevMode } from '@angular/core';
@@ -155,7 +155,8 @@ export class AuthenticationService {
         private toastController: ToastController,
         private utilsService: UtilsService,
         private languageService: LanguageService,
-        private router: Router
+        private router: Router,
+        private navController: NavController
     ) {
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
         const isIOSStandalone = (window.navigator as any).standalone === true;
@@ -392,16 +393,21 @@ export class AuthenticationService {
         if (!sessionStorage.getItem('shortName')) {
             console.log('logout', this.session.token)
             this.http.delete(this.utilsService.hostName() + `/sessions/${this.session.token}`, { headers: this.headers }).subscribe({
-                next: (val) => {
-                    this.session = null;
-                    this.router.navigate(['/'])
-                },
-                error: (err) => { this.router.navigate(['/']) },
-                complete: () => { this.router.navigate(['/']) }
+                next: () => { this.session = null; },
+                error: () => { }
             });
         }
         this.session = null;
-        this.router.navigate(['/']);
+        // Reset the Ionic navigation stack so the protected pages (and their
+        // components, e.g. the toolbar pollers) are actually destroyed.
+        this.navigateToLogin();
+    }
+
+    /**
+     * Go back to the login page and clear the navigation stack.
+     */
+    private navigateToLogin() {
+        this.navController.navigateRoot(this.isPWA ? '/mobillogin' : '/login');
     }
 
     public isAuthenticated() {

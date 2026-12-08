@@ -1,9 +1,9 @@
-import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController, ModalController } from '@ionic/angular/lazy';
 import { HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
-import { interval } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { interval, Subject, Subscription } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 //Own module
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { LanguageService } from 'src/app/services/language.service';
@@ -34,6 +34,9 @@ export class CranixToolbarComponent  implements OnDestroy {
   alive: boolean = true;
   ticketUrl: string = "";
   responseUrl: string = "";
+  private destroy$ = new Subject<void>();
+  private authSubscription: Subscription;
+  private wasAuthenticated: boolean = false;
 
   @Input() title: string;
   constructor(
@@ -56,27 +59,54 @@ export class CranixToolbarComponent  implements OnDestroy {
   }
 
   ngOnDestroy() {
+    this.stopPolling();
+  }
+
+  /**
+   * Stops the periodic status polls. Ionic keeps the page (and this toolbar)
+   * in the DOM after logout, so ngOnDestroy is not called and the intervals
+   * would otherwise keep firing with an invalid token. This is also invoked
+   * when the authentication state becomes false.
+   */
+  private stopPolling() {
+    if (!this.alive) {
+      return;
+    }
     console.log("Toolbar closed")
     this.isPopoverOpen = false
     this.alive = false;
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.authSubscription?.unsubscribe();
   }
+
   ngAfterViewInit() {
     console.log("Toolbar initialized")
+    // Stop the polls when the session ends. Only react to a logout, i.e. a
+    // false state after having been authenticated: token based sessions keep
+    // authenticationState at false, but are still valid.
+    this.authSubscription = this.authService.authenticationState.subscribe(state => {
+      if (state) {
+        this.wasAuthenticated = true;
+      } else if (this.wasAuthenticated) {
+        this.stopPolling();
+      }
+    })
     if(this.authService.isAllowed('ticket.manage')){
       this.countTickets();
-      interval(30000).pipe(takeWhile(() => this.alive)).subscribe((func => {
+      interval(30000).pipe(takeUntil(this.destroy$)).subscribe((func => {
         this.countTickets();
       }))
     }
     if(this.authService.isAllowed('cephalix.support')){
       this.countResponses();
-      interval(30000).pipe(takeWhile(() => this.alive)).subscribe((func => {
+      interval(30000).pipe(takeUntil(this.destroy$)).subscribe((func => {
         this.countResponses();
       }))
     }
     if(this.authService.isOneOfAllowed(['crxticket.use','crxticket.worker','crxticket.manager'])){
       this.countCrxTickets();
-      interval(30000).pipe(takeWhile(() => this.alive)).subscribe((func => {
+      interval(30000).pipe(takeUntil(this.destroy$)).subscribe((func => {
         this.countCrxTickets();
       }))
     }

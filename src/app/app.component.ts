@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { Platform } from '@ionic/angular'
+import { Platform, NavController } from '@ionic/angular'
 import { Location } from '@angular/common'
 import { Router } from '@angular/router';
 import { Storage } from '@ionic/storage-angular';
@@ -32,6 +32,7 @@ export class AppComponent {
     private customTranslationService: CustomTranslationService,
     private platform: Platform,
     private router: Router,
+    private navController: NavController,
     private storage: Storage,
     // Instantiated here so the 'beforeinstallprompt' listener is registered
     // early, before the login page (which shows the install button) is created.
@@ -112,9 +113,9 @@ export class AppComponent {
                 "redirectTo": "mobillogin",
                 "pathMatch": "full"
               }
-              this.router.navigate(['mobillogin']);
+              this.navController.navigateRoot('/mobillogin');
             } else {
-              this.router.navigate(['login']);
+              this.navController.navigateRoot('/login');
             }
           }
         });
