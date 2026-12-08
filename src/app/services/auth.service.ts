@@ -532,9 +532,9 @@ export class AuthenticationService {
     }
 
     public isMD() {
-        if(this.isPWA) {
+        /*if(this.isPWA) {
             return true;
-        }
+        }*/
         return window.innerWidth < this.minLgWidth || window.innerHeight < this.minLgHeight;
     }
 
