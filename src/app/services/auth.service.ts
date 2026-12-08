@@ -36,7 +36,7 @@ export class AuthenticationService {
     minLgWidth = 769;
     minLgHeight = 600;
     //rowColors: string[] = ["#135d54", "#E2F3E5", "#AFC2B2"]
-    rowColors: string[] = ["#D2E3D5", "#E2F3E5", "#AFC2B2"]
+    rowColors: string[] = this.readRowColors()
     need2fa: boolean = false
     pinFalse: boolean = false;
     passwrodFalse: boolean = false;
@@ -163,6 +163,27 @@ export class AuthenticationService {
         this.plt.ready().then(() => {
             this.checkSession();
         });
+    }
+
+    /*
+     * The row colors are defined once in src/theme/cranix-custom.scss as CSS
+     * custom properties (--crx-row-color-*). Read them here so the stylesheet
+     * stays the single source of truth. Falls back to the previous literals
+     * when the stylesheet is not available yet (e.g. unit tests / SSR).
+     */
+    private readRowColors(): string[] {
+        const fallback = ["#D2E3D5", "#E2F3E5", "#AFC2B2"];
+        if (typeof document === 'undefined' || typeof getComputedStyle === 'undefined') {
+            return fallback;
+        }
+        const style = getComputedStyle(document.documentElement);
+        const read = (name: string, def: string) =>
+            style.getPropertyValue(name).trim() || def;
+        return [
+            read('--crx-row-color-odd', fallback[0]),
+            read('--crx-row-color-even', fallback[1]),
+            read('--crx-row-color-header', fallback[2])
+        ];
     }
 
     login(user: LoginForm) {

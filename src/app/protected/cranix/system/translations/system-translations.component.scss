@@ -26,6 +26,6 @@ ion-item .translation-input[slot="end"] {
  * visible effect. The background must be applied to the native part instead.
  */
 ion-item.overwritten::part(native) {
-  background: var(--crx-translation-overwritten-bg, #D2E3D5);
+  background: var(--crx-translation-overwritten-bg, var(--crx-row-color-odd, #D2E3D5));
   box-shadow: inset 4px 0 0 0 var(--ion-color-secondary);
 }

@@ -7,9 +7,9 @@ table, th, td {
     padding-top: 3px;
     padding-bottom: 2;
 }
-tr:nth-child(even) {
-    background-color: #D2E3D5;
-}
 tr:nth-child(odd) {
-    background-color: #E2F3E5;
+    background-color: var(--crx-row-color-odd);
+}
+tr:nth-child(even) {
+    background-color: var(--crx-row-color-even);
 }

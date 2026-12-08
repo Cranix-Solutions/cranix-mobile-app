@@ -2,6 +2,20 @@
 @use 'sass:list';
 
 /*
+ * CRANIX row colors (single source of truth).
+ * These are CSS custom properties, so they are also available at runtime and
+ * are read back by AuthenticationService.rowColors via getComputedStyle():
+ *   --crx-row-color-odd    -> rowColors[0]  (odd rows)
+ *   --crx-row-color-even   -> rowColors[1]  (even rows)
+ *   --crx-row-color-header -> rowColors[2]  (table header)
+ */
+:root {
+  --crx-row-color-odd: #D2E3D5;
+  --crx-row-color-even: #E2F3E5;
+  --crx-row-color-header: #AFC2B2;
+}
+
+/*
 * Styling icon-buttons for tables.
 */
 .icon-button {
@@ -557,6 +571,28 @@ ion-card-title{
     font-weight: 600;
     background-color: #f8f8f8;
     border-color: #babfc7;
+  }
+
+  /*
+   * On narrow screens (width below the 769px large breakpoint) the table
+   * adopts the CRANIX row colors from AuthenticationService.rowColors:
+   *   rowColors[2] -> header, rowColors[0] -> odd rows, rowColors[1] -> even rows.
+   */
+  @media (max-width: 768px) {
+    background-color: var(--crx-row-color-odd);
+
+    th {
+      background-color: var(--crx-row-color-header);
+      border-color: var(--crx-row-color-header);
+    }
+
+    tbody tr:nth-child(odd) {
+      background-color: var(--crx-row-color-odd);
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: var(--crx-row-color-even);
+    }
   }
 
   /* Keep the header visible while the body rows scroll. */
