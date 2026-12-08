@@ -10,6 +10,7 @@ import { AuthenticationService } from './auth.service';
 import { InstituteStatus } from 'src/app/shared/models/cephalix-data-model';
 import { User } from '../shared/models/data-model';
 import { GenericObjectService } from './generic-object.service';
+import { LoadingService } from './loading.service';
 
 
 export interface InstallSetSync {
@@ -30,6 +31,7 @@ export class CephalixService {
 		private utilsService: UtilsService,
 		private http: HttpClient,
 		private authService: AuthenticationService,
+		private loadingService: LoadingService,
 		private objectService: GenericObjectService) {
 		this.hostname = this.utilsService.hostName();
 	}
@@ -73,24 +75,42 @@ export class CephalixService {
 		console.log(this.url);
 		return this.http.get<InstituteStatus[]>(this.url, { headers: this.authService.headers });
 	};
-	reloadStatusOfInstitutes() {
+	async reloadStatusOfInstitutes() {
 		this.url = this.hostname + `/institutes/refreshStatus`;
 		console.log(this.url);
-		this.objectService.requestSent()
+		if (!await this.loadingService.show()) {
+			return;
+		}
 		this.loadingStatus = true;
 		this.http.put<ServerResponse>(this.url, null, { headers: this.authService.longTimeHeader }).subscribe({
-			next: (val) => { this.objectService.responseMessage(val); this.loadingStatus = false; },
-			error: (err) => { this.objectService.errorMessage('Timeout Error'); this.loadingStatus = false; },
+			next: async (val) => {
+				await this.loadingService.hide();
+				this.objectService.responseMessage(val);
+				this.loadingStatus = false;
+			},
+			error: async (err) => {
+				await this.loadingService.hide();
+				this.objectService.errorMessage('Timeout Error');
+				this.loadingStatus = false;
+			},
 			complete: () => { this.loadingStatus = false; }
 		});
 	}
-	writeConfig(instituteId: number) {
+	async writeConfig(instituteId: number) {
 		const url = `${this.hostname}/institutes/${instituteId}/writeConfig`;
-		return this.http.put<ServerResponse>(url, null, { headers: this.authService.headers }).subscribe(
-			(serverResponse) => {
+		if (!await this.loadingService.show()) {
+			return;
+		}
+		this.http.put<ServerResponse>(url, null, { headers: this.authService.headers }).subscribe({
+			next: async (serverResponse) => {
+				await this.loadingService.hide();
 				this.objectService.responseMessage(serverResponse);
+			},
+			error: async (err) => {
+				await this.loadingService.hide();
+				this.objectService.errorMessage("An error was accoured");
 			}
-		);
+		});
 	}
 	getNextDefaults() {
 		this.url = this.hostname + `/institutes/nextDefaults`;
@@ -249,9 +269,7 @@ export class CephalixService {
 	addUserToInstitute(userId, instituteId: number) {
 		this.url = this.hostname + `/institutes/${instituteId}/users/${userId}`;
 		console.log(this.url)
-		this.http.put<ServerResponse>(this.url, null, { headers: this.authService.headers }).subscribe(
-			val => console.log(val)
-		);
+		return this.http.put<ServerResponse>(this.url, null, { headers: this.authService.headers });
 	}
 
 	setSeenOnArticle(articleId: number) {

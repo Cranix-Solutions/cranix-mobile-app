@@ -3,6 +3,7 @@ import { Observable } from 'rxjs/internal/Observable';
 import { SelfManagementService } from 'src/app/services/selfmanagement.service';
 import { takeWhile } from 'rxjs/internal/operators/takeWhile';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 
 @Component({
   standalone: false,
@@ -19,7 +20,8 @@ export class MyVPNComponent implements OnDestroy {
   selectedOS: string; 
   
   constructor(private selfS: SelfManagementService,
-    public objectService: GenericObjectService) {
+    public objectService: GenericObjectService,
+    private loadingService: LoadingService) {
     this.selfS.getSupportedOS().subscribe(
       (val) => { this.supportedOSlist = val }
     )
@@ -28,11 +30,12 @@ export class MyVPNComponent implements OnDestroy {
   log(){
     console.log('value is:', this.selectedOS);
   }
-  downloadExec(){
-    this.objectService.requestSent();
+  async downloadExec(){
+    if (!await this.loadingService.show()) { return; }
     this.selfS.getVPNInstaller(this.selectedOS)
         .pipe(takeWhile(() => this.alive ))
-        .subscribe((x) => { 
+        .subscribe(async (x) => { 
+           await this.loadingService.hide();
            // console.log('answer is', x.headers.get('content-disposition'));
            const keys = x.headers.keys();
           let headers = keys.map(key =>
@@ -63,16 +66,18 @@ export class MyVPNComponent implements OnDestroy {
               window.URL.revokeObjectURL(data);
               link.remove();
           }, 100);
-        }, (err) => {
+        }, async (err) => {
+          await this.loadingService.hide();
           this.objectService.errorMessage(err);
         })
   }
 
-  downloadConfig(){
-    this.objectService.requestSent();
+  async downloadConfig(){
+    if (!await this.loadingService.show()) { return; }
     this.selfS.getVPNConfig(this.selectedOS)
     .pipe(takeWhile(() => this.alive ))
-    .subscribe((x) => {
+    .subscribe(async (x) => {
+      await this.loadingService.hide();
       console.log('full answer', x);
       console.log('answer is', x.headers.get('content-disposition'));
 
@@ -100,12 +105,14 @@ export class MyVPNComponent implements OnDestroy {
           window.URL.revokeObjectURL(data);
           link.remove();
       }, 100);
-    }, (err) => {
+    }, async (err) => {
+      await this.loadingService.hide();
       this.objectService.errorMessage(err);
     })
   }
 
   ngOnDestroy(){
+    this.loadingService.hide();
     this.alive = false; 
   }
 }

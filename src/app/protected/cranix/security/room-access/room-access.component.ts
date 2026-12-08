@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewEncapsulation, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { SecurityService } from 'src/app/services/security-service';
@@ -8,6 +8,7 @@ import { ModalController } from '@ionic/angular/lazy';
 import { AddEditRoomAccessComponent } from './add-edit-room-access/add-edit-room-access.component';
 import { YesNoBTNRenderer } from 'src/app/pipes/ag-yesno-renderer';
 import { SystemService } from 'src/app/services/system.service';
+import { LoadingService } from 'src/app/services/loading.service';
 
 @Component({
   standalone: false,
@@ -17,7 +18,7 @@ import { SystemService } from 'src/app/services/system.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None
 })
-export class RoomAccessComponent {
+export class RoomAccessComponent implements OnDestroy {
   segment = 'list';
   rowData: AccessInRoom[];
   allAccess: AccessInRoom[] = []
@@ -32,24 +33,40 @@ export class RoomAccessComponent {
     public modalCtrl: ModalController,
     public objectService: GenericObjectService,
     public systemService: SystemService,
-    public securityService: SecurityService
+    public securityService: SecurityService,
+    private loadingService: LoadingService
   ) {
     this.getAllAccess();
   }
 
-  getAllAccess() {
-    this.securityService.getAllAccess().subscribe(
-      (val) => {
+  ngOnDestroy() {
+    this.loadingService.hide();
+  }
+
+  async getAllAccess() {
+    if (!await this.loadingService.show()) {
+      return;
+    }
+    this.securityService.getAllAccess().subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         val.sort((a,b) => this.objectService.idToName('room', a.roomId).localeCompare(this.objectService.idToName('room', b.roomId)))
         this.allAccess = val
         this.rowData = val
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
       }
-    );
+    });
   }
-  getActualAccessStatus() {
-    this.objectService.okMessage(this.languageS.trans('Loading data ...'));
-    this.securityService.getActualAccessStatus().subscribe(
-      (val) => {
+  async getActualAccessStatus() {
+    if (!await this.loadingService.show()) {
+      return;
+    }
+    this.securityService.getActualAccessStatus().subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         let i = 0;
         for (let s of val) {
           s['id'] = i++
@@ -57,32 +74,52 @@ export class RoomAccessComponent {
         val.sort((a,b) => this.objectService.idToName('room', a.roomId).localeCompare(this.objectService.idToName('room', b.roomId)))
         this.actStatus = val
         this.rowData = val
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
       }
-    )
+    })
   }
-  toggleButton(data, field: string) {
+  async toggleButton(data, field: string) {
     console.log(data)
     data[field] = !data[field]
     console.log(data)
-    this.securityService.setAccessStatusInRoom(data).subscribe(
-      (val) => {
+    if (!await this.loadingService.show()) {
+      return;
+    }
+    this.securityService.setAccessStatusInRoom(data).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val)
         this.getActualAccessStatus()
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
       }
-    )
+    })
   }
 
-  apply(data: AccessInRoom, rowIndex: number) {
-    let sent = false
+  async apply(data: AccessInRoom, rowIndex: number) {
     for (let access of this.rowData) {
       if (access.roomId == data.roomId && access.accessType == "DEF") {
-        this.securityService.setAccessStatusInRoom(access)
-        sent = true
+        if (!await this.loadingService.show()) {
+          return;
+        }
+        this.securityService.setAccessStatusInRoom(access).subscribe({
+          next: async (val) => {
+            await this.loadingService.hide();
+            this.objectService.responseMessage(val)
+            this.getActualAccessStatus()
+          },
+          error: async (err) => {
+            await this.loadingService.hide();
+            this.objectService.errorMessage(err)
+          }
+        })
         break
       }
-    }
-    if (sent) {
-      this.getActualAccessStatus()
     }
   }
 

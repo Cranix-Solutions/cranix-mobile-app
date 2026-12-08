@@ -8,6 +8,7 @@ import { ModalController } from '@ionic/angular/lazy';
 import { LanguageService } from 'src/app/services/language.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { SelfManagementService } from 'src/app/services/selfmanagement.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { takeWhile } from 'rxjs/operators';
 import { FormGroup } from '@angular/forms';
 
@@ -40,7 +41,8 @@ export class AddDeviceComponent implements OnInit, OnDestroy {
     public modalCtrl: ModalController,
     public objectService: GenericObjectService,
     public roomService: RoomsService,
-    private selfS: SelfManagementService
+    private selfS: SelfManagementService,
+    private loadingService: LoadingService
   ) {
   }
 
@@ -77,21 +79,22 @@ export class AddDeviceComponent implements OnInit, OnDestroy {
     console.log('After view:', this.adHocRoom);
   }
 
-  onSubmit() {
+  async onSubmit() {
     console.log('this.device', this.device);
-    this.objectService.requestSent()
+    if (!await this.loadingService.show()) { return; }
     this.disabled = true;
     if (this.adHocRoom) {
       console.log('adding Addoc', this.device);
       this.selfS.addDevice(this.device)
         .pipe(takeWhile(() => this.alive))
-        .subscribe((res) => {
+        .subscribe(async (res) => {
+          await this.loadingService.hide();
           this.objectService.responseMessage(res);
           if (res.code == "OK") {
             this.modalCtrl.dismiss();
           }
         },
-          (err) => { },
+          async (err) => { await this.loadingService.hide(); },
           () => { this.disabled = false; })
     } else {
       let newDevice = [];
@@ -123,7 +126,8 @@ export class AddDeviceComponent implements OnInit, OnDestroy {
       console.log(newDevice, this.device.roomId)
       this.roomService.addDevice(newDevice, this.device.roomId)
         .pipe(takeWhile(() => this.alive))
-        .subscribe((responses) => {
+        .subscribe(async (responses) => {
+          await this.loadingService.hide();
           let response = this.languageService.trans("List of the results:");
           for (let resp of responses) {
             response = response + "<br>" + this.languageService.transResponse(resp);
@@ -131,7 +135,8 @@ export class AddDeviceComponent implements OnInit, OnDestroy {
           this.objectService.okMessage(response)
           this.objectService.getAllObject('device');
         },
-          (err) => {
+          async (err) => {
+            await this.loadingService.hide();
             this.objectService.errorMessage(err)
           },
           () => {

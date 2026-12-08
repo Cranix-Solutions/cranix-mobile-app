@@ -172,7 +172,6 @@ export class InstituteEditComponent implements OnInit {
   }
 
   writeConfig() {
-    this.objectService.requestSent();
     this.cephalixService.writeConfig(this.object.id)
   }
   delete(ev: Event) {
@@ -182,7 +181,7 @@ export class InstituteEditComponent implements OnInit {
     if (this.managers[id]) {
       this.cephalixService.deleteUserFromInstitute(id, this.object.id)
     } else {
-      this.cephalixService.addUserToInstitute(id, this.object.id)
+      this.cephalixService.addUserToInstitute(id, this.object.id).subscribe(val => console.log(val))
     }
     this.managers[id] = !this.managers[id];
   }

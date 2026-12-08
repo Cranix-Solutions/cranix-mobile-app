@@ -4,6 +4,8 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { CephalixService } from 'src/app/services/cephalix.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
+import { forkJoin } from 'rxjs';
 
 @Component({
   standalone: false,
@@ -30,7 +32,8 @@ export class InstitutesSyncObjectsComponent {
   constructor(
     public authService: AuthenticationService,
     public cephalixService: CephalixService,
-    public objectService: GenericObjectService
+    public objectService: GenericObjectService,
+    private loadingService: LoadingService
   ) {
     this.context = { componentParent: this };
     this.readMembers();
@@ -64,24 +67,46 @@ export class InstitutesSyncObjectsComponent {
       (err) => { this.authService.log(err) },
       () => { subM.unsubscribe() });
   }
-  startSync(en: Event) {
-    this.objectService.requestSent();
+  async startSync(en: Event) {
+    if (!await this.loadingService.show()) { return; }
+    let requests = []
     for (let institute of this.objectService.selectedObjects) {
       for (let sel of this.selectedObjects) {
-        this.cephalixService.putObjectToInstitute(institute.id, sel.objectType, sel.cephalixId)
-          .subscribe(
-            (val) => { this.objectService.responseMessage(val) })
+        requests.push(this.cephalixService.putObjectToInstitute(institute.id, sel.objectType, sel.cephalixId))
       }
     }
+    forkJoin(requests).subscribe({
+      next: async (results) => {
+        await this.loadingService.hide();
+        for (let val of results) {
+          this.objectService.responseMessage(val)
+        }
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
+      }
+    })
   }
-  stopSync(en: Event) {
-    this.objectService.requestSent();
+  async stopSync(en: Event) {
+    if (!await this.loadingService.show()) { return; }
+    let requests = []
     for (let institute of this.objectService.selectedObjects) {
       for (let sel of this.selectedObjects) {
-        this.cephalixService.deleteObjectFromInstitute(institute.id, sel.objectType, sel.cephalixId)
-          .subscribe(
-            (val) => { this.objectService.responseMessage(val) })
+        requests.push(this.cephalixService.deleteObjectFromInstitute(institute.id, sel.objectType, sel.cephalixId))
       }
     }
+    forkJoin(requests).subscribe({
+      next: async (results) => {
+        await this.loadingService.hide();
+        for (let val of results) {
+          this.objectService.responseMessage(val)
+        }
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
+      }
+    })
   }
 }

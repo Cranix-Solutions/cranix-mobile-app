@@ -5,6 +5,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
 import { SecurityService } from 'src/app/services/security-service';
 import { CheckBoxBTNRenderer } from 'src/app/pipes/ag-checkbox-renderer';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { ApplyCheckBoxBTNRenderer } from 'src/app/pipes/ag-apply-checkbox-renderer';
 
 @Component({
@@ -31,6 +32,7 @@ export class ProxyComponent {
   constructor(
     public authService: AuthenticationService,
     private languageS: LanguageService,
+    private loadingService: LoadingService,
     public objectService: GenericObjectService,
     public securityService: SecurityService
   ) {
@@ -91,18 +93,20 @@ export class ProxyComponent {
     this.setChanged(true)
     acl[group] = !acl[group]
   }
-  writeConfig() {
+  async writeConfig() {
     let list: string[] = [];
     switch (this.segment) {
       case 'basic': {
         this.authService.log(this.rowData);
-        this.objectService.requestSent();
+        if (!await this.loadingService.show()) { return; }
         let sub = this.securityService.setProxyBasic(this.rowData).subscribe(
-          (val) => {
+          async (val) => {
+            await this.loadingService.hide();
             this.objectService.responseMessage(val)
             this.securityService.proxyChanged[this.segment] = false;
           },
-          (err) => {
+          async (err) => {
+            await this.loadingService.hide();
             this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
           },
           () => { sub.unsubscribe() });
@@ -110,13 +114,17 @@ export class ProxyComponent {
       }
       case 'positive': { return; }
       default: {
-        this.objectService.requestSent();
+        if (!await this.loadingService.show()) { return; }
         let sub = this.securityService.setProxyCustom(this.segment, this.lists[this.segment]).subscribe(
-          (val) => {
+          async (val) => {
+            await this.loadingService.hide();
             this.objectService.responseMessage(val)
             this.securityService.proxyChanged[this.segment] = false;
           },
-          (err) => { this.objectService.errorMessage(this.languageS.trans("An error was accoured")); },
+          async (err) => {
+            await this.loadingService.hide();
+            this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
+          },
           () => { sub.unsubscribe() }
         )
       }

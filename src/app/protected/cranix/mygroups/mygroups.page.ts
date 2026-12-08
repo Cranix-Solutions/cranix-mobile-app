@@ -13,6 +13,7 @@ import { GroupMembersPage } from 'src/app/shared/actions/group-members/group-mem
 import { EductaionService } from 'src/app/services/education.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GroupsService } from 'src/app/services/groups.service';
+import { LoadingService } from 'src/app/services/loading.service';
 
 @Component({
   standalone: false,
@@ -170,28 +171,34 @@ export class AddEditGuestPage {
     public educationService: EductaionService,
     public modalCtrl: ModalController,
     public objectService: GenericObjectService,
+    private loadingService: LoadingService,
     @Inject(LOCALE_ID) private locale: string
   ) {
     this.now = formatDate(Date.now(), 'yyyy-MM-dd', this.locale);
   }
 
-  onSubmit() {
-    this.objectService.requestSent();
+  async onSubmit() {
+    if (!await this.loadingService.show()) { return; }
     this.disabled = true;
     console.log(this.guest)
     for (let r of this.selectedRooms) {
       this.guest.roomIds.push(r.id)
     }
-    this.educationService.addGuestUsers(this.guest).subscribe(
-      (val) => {
+    this.educationService.addGuestUsers(this.guest).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         console.log(val)
         this.objectService.responseMessage(val);
         if (val.code == "OK") {
           this.modalCtrl.dismiss("OK")
         }
         this.disabled = false;
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.disabled = false;
       }
-    );
+    });
   }
 
 }

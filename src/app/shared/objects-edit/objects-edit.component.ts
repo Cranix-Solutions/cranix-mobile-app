@@ -11,6 +11,7 @@ import { SupportRequest, SoftwareVersion, SoftwareFullName } from '../models/dat
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { HttpClient } from '@angular/common/http';
 import { UtilsService } from 'src/app/services/utils.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { selects } from '../models/constants';
 @Component({
   standalone: false,
@@ -53,7 +54,8 @@ export class ObjectsEditComponent implements OnInit {
     private usersService: UsersService,
     private systemService: SystemService,
     public translateService: TranslateService,
-    public toastController: ToastController
+    public toastController: ToastController,
+    private loadingService: LoadingService
   ) {
 
   }
@@ -125,7 +127,6 @@ export class ObjectsEditComponent implements OnInit {
       }
     }
     this.disabled = true;
-    this.objectService.requestSent();
     console.log("onSubmit", this.object);
     if (this.objectType == 'settings') {
       return this.modalController.dismiss(this.object);
@@ -170,9 +171,11 @@ export class ObjectsEditComponent implements OnInit {
     console.log(this.fileToUpload)
   }
 
-  defaultAction(object) {
+  async defaultAction(object) {
+    if (!await this.loadingService.show()) { return; }
     let subs = this.objectService.applyAction(object, this.objectType, this.objectAction).subscribe(
-      (val) => {
+      async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val);
         if (val.code == "OK") {
           this.objectService.getAllObject(this.objectType);
@@ -181,7 +184,8 @@ export class ObjectsEditComponent implements OnInit {
           this.disabled = false;
         }
       },
-      (error) => {
+      async (error) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage("A Server Error is accoured:" + error);
         this.disabled = false;
       },
@@ -194,9 +198,11 @@ export class ObjectsEditComponent implements OnInit {
     this.objectService.deleteObjectDialog(this.object, this.objectType, '');
     //this.modalController.dismiss("succes");
   }
-  supportRequest(object: SupportRequest) {
+  async supportRequest(object: SupportRequest) {
+    if (!await this.loadingService.show()) { return; }
     let subs = this.systemService.createSupportRequest(object).subscribe(
-      (val) => {
+      async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val);
         if (val.code == "OK") {
           this.modalController.dismiss("succes");
@@ -204,7 +210,8 @@ export class ObjectsEditComponent implements OnInit {
           this.disabled = false;
         }
       },
-      (error) => {
+      async (error) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage("A Server Error is accoured:" + error.toString());
       },
       () => {
@@ -212,7 +219,7 @@ export class ObjectsEditComponent implements OnInit {
       }
     )
   }
-  userImport(object) {
+  async userImport(object) {
     let formData: FormData = new FormData();
     formData.append('file', this.fileToUpload, this.fileToUpload.name);
     formData.append('role', object.role);
@@ -230,8 +237,10 @@ export class ObjectsEditComponent implements OnInit {
     console.log(object.test);
     console.log(object.password);
     console.log(this.formData.get("role"))
+    if (!await this.loadingService.show()) { return; }
     let subs = this.usersService.importUsers(formData).subscribe(
-      (val) => {
+      async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val);
         if (val.code == "OK") {
           this.modalController.dismiss("succes");
@@ -239,7 +248,8 @@ export class ObjectsEditComponent implements OnInit {
           this.disabled = false;
         }
       },
-      (error) => {
+      async (error) => {
+        await this.loadingService.hide();
         console.log(error)
         this.objectService.errorMessage("A Server Error is accoured:" + error);
         this.disabled = false;

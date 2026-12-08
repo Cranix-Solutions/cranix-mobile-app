@@ -9,6 +9,8 @@ import { LanguageService } from 'src/app/services/language.service';
 import { CephalixService } from 'src/app/services/cephalix.service';
 import { Institute } from 'src/app/shared/models/cephalix-data-model'
 import { User } from 'src/app/shared/models/data-model';
+import { LoadingService } from 'src/app/services/loading.service';
+import { forkJoin } from 'rxjs';
 
 @Component({
   standalone: false,
@@ -31,7 +33,8 @@ export class InstitutesManage {
     public modalCtrl: ModalController,
     public popoverCtrl: PopoverController,
     public languageS: LanguageService,
-    public route: Router
+    public route: Router,
+    private loadingService: LoadingService
   ) {
     this.context = { componentParent: this };
     let tmp = []
@@ -54,11 +57,19 @@ export class InstitutesManage {
     )
   }
 
-  applyChanges(modal) {
-    this.objectService.requestSent()
+  async applyChanges(modal) {
+    if (!await this.loadingService.show()) { return; }
+    let requests = []
     for (let institute of this.myInstitutes) {
-      this.cephalixService.addUserToInstitute(this.manager.id, institute.id)
+      requests.push(this.cephalixService.addUserToInstitute(this.manager.id, institute.id))
     }
+    forkJoin(requests).subscribe({
+      next: async () => { await this.loadingService.hide(); },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
+      }
+    })
     modal.dismiss()
     this.isManageInstituteOpen = false
   }

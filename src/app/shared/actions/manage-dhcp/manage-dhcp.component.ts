@@ -6,6 +6,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
 import { HttpClient } from '@angular/common/http';
 import { ServerResponse } from '../../models/server-models';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { ModalController } from '@ionic/angular/lazy';
 
 @Component({
@@ -29,6 +30,7 @@ export class ManageDhcpComponent implements OnInit {
     private utilsService: UtilsService,
     private http: HttpClient,
     private objectService: GenericObjectService,
+    private loadingService: LoadingService,
     public authService: AuthenticationService,
     public  modalController: ModalController
   ) {
@@ -59,7 +61,7 @@ export class ManageDhcpComponent implements OnInit {
     )
   }
 
-  addDHCP() {
+  async addDHCP() {
     let tmp = new CrxConfig();
     tmp.keyword    = this.selectedDHCP.type;
     tmp.value      = this.selectedDHCP.name +" " +this.newValue;
@@ -67,10 +69,16 @@ export class ManageDhcpComponent implements OnInit {
     tmp.objectId   = this.object.id;
     tmp.id = 0;
     console.log(tmp)
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) { return; }
     let subs = this.http.post<ServerResponse>(this.url, tmp, { headers: this.authService.headers }).subscribe(
-      (val) => { this.objectService.responseMessage(val) },
-      (err) => { console.log(err)},
+      async (val) => {
+        await this.loadingService.hide();
+        this.objectService.responseMessage(val)
+      },
+      async (err) => {
+        await this.loadingService.hide();
+        console.log(err)
+      },
       () => { 
         this.getDHCP()
         subs.unsubscribe()}
@@ -78,12 +86,18 @@ export class ManageDhcpComponent implements OnInit {
   }
 
 
-  deletDHCP(id: number) {
+  async deletDHCP(id: number) {
     let myUrl = `${this.url}/${id}`;
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) { return; }
     let subs = this.http.delete<ServerResponse>( myUrl, { headers: this.authService.headers }).subscribe(
-      (val) => { this.objectService.responseMessage(val)},
-      (err) => { console.error(err); },
+      async (val) => {
+        await this.loadingService.hide();
+        this.objectService.responseMessage(val)
+      },
+      async (err) => {
+        await this.loadingService.hide();
+        console.error(err);
+      },
       () => { 
         this.getDHCP()
         subs.unsubscribe(); }

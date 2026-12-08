@@ -3,6 +3,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { SecurityService } from 'src/app/services/security-service';
 import { LanguageService } from 'src/app/services/language.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { SafeSearch } from 'src/app/shared/models/secutiry-model';
 
 @Component({
@@ -29,7 +30,8 @@ export class UnboundComponent implements OnInit {
     public authService: AuthenticationService,
     private languageS: LanguageService,
     public objectService: GenericObjectService,
-    public securityService: SecurityService
+    public securityService: SecurityService,
+    private loadingService: LoadingService
   ) { }
 
   ngOnInit() {
@@ -90,9 +92,9 @@ export class UnboundComponent implements OnInit {
     this.securityService.unboundChanged = true;
     this.newDomain1 = "";
   }
-  writeConfig() {
+  async writeConfig() {
     console.log(this.safeSearchList)
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) { return; }
     this.saving = true;
     if (this.authService.session.name == 'cephalix') {
       this.securityService.setProxyCustom('cephalix', this.cephalixList).subscribe();
@@ -106,36 +108,42 @@ export class UnboundComponent implements OnInit {
                 this.securityService.setUnboundSafeSearch(this.safeSearchList).subscribe({
                   next: (val3) => {
                     this.securityService.resetUnbound().subscribe({
-                      next: (val4) => {
+                      next: async (val4) => {
+                        await this.loadingService.hide();
                         this.objectService.responseMessage(val4)
                         this.securityService.unboundChanged = false;
                         this.saving = false;
                       },
-                      error: (err4) => { 
+                      error: async (err4) => { 
+                        await this.loadingService.hide();
                         this.objectService.errorMessage(err4)
                         this.saving = false
                       }
                     })
                   },
-                  error: (err3) => { 
+                  error: async (err3) => { 
+                    await this.loadingService.hide();
                     this.objectService.errorMessage(err3)
                     this.saving = false
                    }
                 })
               },
-              error: (err2) => { 
+              error: async (err2) => { 
+                await this.loadingService.hide();
                 this.objectService.errorMessage(err2)
                 this.saving = false
               }
             })
           },
-          error: (err1) => {
+          error: async (err1) => {
+            await this.loadingService.hide();
             this.objectService.errorMessage(err1)
             this.saving = false
           }
         })
       },
-      error: (err) => {
+      error: async (err) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage(err)
         this.saving = false
       }

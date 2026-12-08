@@ -14,6 +14,7 @@ import { ServerResponse } from 'src/app/shared/models/server-models';
 import { AuthenticationService } from './auth.service';
 import { GenericObjectService } from './generic-object.service';
 import { LanguageService } from './language.service';
+import { LoadingService } from './loading.service';
 import { interval } from 'rxjs';
 import { takeWhile, tap } from 'rxjs/operators';
 
@@ -42,17 +43,27 @@ export class EductaionService {
 		private utilsService: UtilsService,
 		private http: HttpClient,
 		private languageService: LanguageService,
+		private loadingService: LoadingService,
 		private authService: AuthenticationService) {
 		this.hostname = this.utilsService.hostName();
 	}
 
 
 
-	allowDomains(allowedDomains: string[]) {
+	async allowDomains(allowedDomains: string[]) {
 		this.url = `${this.hostname}/education/rooms/${this.selectedRoom.id}/allowDomains`;
-		this.objectService.requestSent()
+		if (!await this.loadingService.show()) {
+			return;
+		}
 		this.http.post<ServerResponse>(this.url, allowedDomains, { headers: this.authService.headers }).subscribe(
-			(val) => { this.objectService.responseMessage(val)}
+			async (val) => {
+				await this.loadingService.hide();
+				this.objectService.responseMessage(val)
+			},
+			async (err) => {
+				await this.loadingService.hide();
+				this.objectService.errorMessage(this.languageService.trans("An error was accoured"))
+			}
 		)
 	}
 
@@ -176,16 +187,22 @@ export class EductaionService {
 	async collectDataFromObjects(fd: FormData, objectType: string) {
 		this.url = `${this.hostname}/education/${objectType}s/collect`;
 		console.log(this.url);
-		this.objectService.requestSent();
+		if (!await this.loadingService.show()) {
+			return;
+		}
 		let sub = await this.http.post<ServerResponse[]>(this.url, fd, { headers: this.authService.formHeaders }).subscribe({
-			next: (val) => {
+			next: async (val) => {
+				await this.loadingService.hide();
 				let response = this.languageService.trans("List of the results:");
 				for (let resp of val) {
 					response = response + "<br>" + this.languageService.transResponse(resp);
 				}
 				this.objectService.okMessage(response)
 			},
-			error: (err) => { this.objectService.errorMessage("ERROR") },
+			error: async (err) => {
+				await this.loadingService.hide();
+				this.objectService.errorMessage("ERROR")
+			},
 			complete: () => { sub.unsubscribe() }
 		})
 	}

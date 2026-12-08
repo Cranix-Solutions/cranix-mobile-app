@@ -11,6 +11,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { UtilsService } from 'src/app/services/utils.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { SetpasswordComponent } from './setpassword/setpassword.component';
 import { SetquotaComponent } from './setquota/setquota.component'
 import { FilesUploadComponent } from './files-upload/files-upload.component';
@@ -64,7 +65,8 @@ export class ActionsComponent implements OnInit {
     public objectService: GenericObjectService,
     private http: HttpClient,
     private utilsService: UtilsService,
-    private authS: AuthenticationService) {
+    private authS: AuthenticationService,
+    private loadingService: LoadingService) {
     this.hostname = this.utilsService.hostName();
     this.token = this.authS.getToken();
     this.headers = new HttpHeaders({
@@ -284,20 +286,24 @@ export class ActionsComponent implements OnInit {
   }
 
   async executeAction(actionMap: CrxActionMap) {
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) { return; }
     let url = this.hostname + "/" + this.objectType + "s/applyAction"
     console.log("Execute Action")
     console.log(url)
     console.log(actionMap)
-    const val: ServerResponse[] = await this.http.post<ServerResponse[]>(url, actionMap, { headers: this.headers }).toPromise();
-    let response = this.languageService.trans("List of the results:");
-    for (let resp of val) {
-      response = response + "<br>" + this.languageService.transResponse(resp);
+    try {
+      const val: ServerResponse[] = await this.http.post<ServerResponse[]>(url, actionMap, { headers: this.headers }).toPromise();
+      let response = this.languageService.trans("List of the results:");
+      for (let resp of val) {
+        response = response + "<br>" + this.languageService.transResponse(resp);
+      }
+      if (actionMap.name == 'delete' || actionMap.name == 'close' || actionMap.name == 'open') {
+        this.objectService.getAllObject(this.objectType);
+      }
+      this.objectService.okMessage(response)
+    } finally {
+      await this.loadingService.hide();
     }
-    if (actionMap.name == 'delete' || actionMap.name == 'close' || actionMap.name == 'open') {
-      this.objectService.getAllObject(this.objectType);
-    }
-    this.objectService.okMessage(response)
   }
 
 }

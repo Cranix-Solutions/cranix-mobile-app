@@ -6,6 +6,7 @@ import { LanguageService } from 'src/app/services/language.service';
 import { ParentsService } from 'src/app/services/parents.service';
 import { CrxCalendarService } from 'src/app/services/crx-calendar.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { EventRenderer } from 'src/app/pipes/ag-ptm-event-renderer'
 import { RoomRenderer } from 'src/app/pipes/ag-ptm-room-renderer'
 import { WindowRef } from 'src/app/shared/models/ohters'
@@ -61,7 +62,8 @@ export class CranixPtmViewComponent implements OnInit {
     private objectService: GenericObjectService,
     private parentsService: ParentsService,
     private calendarService: CrxCalendarService,
-    private systemService: SystemService
+    private systemService: SystemService,
+    private loadingService: LoadingService
   ) {
     this.nativeWindow = win.getNativeWindow();
     this.systemService.getInstituteName().subscribe((val) => { this.instituteName = val })
@@ -90,6 +92,7 @@ export class CranixPtmViewComponent implements OnInit {
     }))
   }
   ngOnDestroy(): void {
+    this.loadingService.hide();
     this.alive = false
   }
   refreshData(): void{
@@ -320,15 +323,17 @@ export class CranixPtmViewComponent implements OnInit {
           role: 'cancel',
         }, {
           text: 'OK',
-          handler: () => {
-            this.objectService.requestSent();
+          handler: async () => {
+            if (!await this.loadingService.show()) { return; }
             var a = this.parentsService.cancelRoomRegistration(this.ptmTeacherInRoom.id).subscribe({
-              next: (val) => {
+              next: async (val) => {
+                await this.loadingService.hide();
                 this.objectService.responseMessage(val);
                 this.readData(false)
                 this.isRegisterRoomOpen = false;
               },
-              error: (err) => {
+              error: async (err) => {
+                await this.loadingService.hide();
                 this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
               },
               complete: () => { a.unsubscribe() }

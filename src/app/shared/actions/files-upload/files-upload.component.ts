@@ -5,6 +5,7 @@ import { CrxActionMap } from '../../models/server-models';
 import { EductaionService } from 'src/app/services/education.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { takeWhile } from 'rxjs/internal/operators/takeWhile';
 
 @Component({
@@ -29,11 +30,13 @@ export class FilesUploadComponent implements OnInit {
     public educationController: EductaionService,
     public modalController: ModalController,
     private objectService: GenericObjectService,
-    private languageService: LanguageService
+    private languageService: LanguageService,
+    private loadingService: LoadingService
   ) {}
 
 
   ngOnDestroy() {
+    this.loadingService.hide();
     this.alive = false;
   }
 
@@ -58,15 +61,16 @@ export class FilesUploadComponent implements OnInit {
     }
   }
 
-  onSubmit() {
+  async onSubmit() {
     let i = 0;
     this.educationController.uploadState.next(false)
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) { return; }
     this.educationController.uploadState.pipe(takeWhile(() => this.alive)).subscribe(state => {
       console.log(this.actionMap)
       if (!state) {
         console.log(i)
         if (i == this.files.length) {
+          this.loadingService.hide();
           this.modalController.dismiss();
           return;
         }

@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { Hwconf } from 'src/app/shared/models/data-model';
 import { FormBuilder } from '@angular/forms';
 import { HwconfsService } from 'src/app/services/hwconfs.service';
@@ -26,7 +27,8 @@ export class HwconfEditPage implements OnInit {
     public translateService: TranslateService,
     public formBuilder: FormBuilder,
     public objectService: GenericObjectService,
-    public hwconfsService: HwconfsService
+    public hwconfsService: HwconfsService,
+    private loadingService: LoadingService
   ) {
     this.object = <Hwconf>this.objectService.selectedObject;
     this.objectKeys = Object.getOwnPropertyNames(new Hwconf());
@@ -95,10 +97,11 @@ export class HwconfEditPage implements OnInit {
   delete(ev: Event) {
     this.objectService.deleteObjectDialog(this.object, 'hwconf', '');
   }
-  deletePartition(name) {
-    this.objectService.requestSent();
+  async deletePartition(name) {
+    if (!await this.loadingService.show()) { return; }
     this.hwconfsService.deletePartition(this.object.id, name).subscribe(
-      val => {
+      async val => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val);
         if (val.code == "OK") {
           this.object.partitions = this.object.partitions.filter(part => part.name != name)
@@ -106,7 +109,10 @@ export class HwconfEditPage implements OnInit {
           this.ngOnInit()
         }
       },
-      err => { this.objectService.errorMessage(err) },
+      async err => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
+      },
       () => {
       }
     )

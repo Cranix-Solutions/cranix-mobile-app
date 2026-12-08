@@ -15,6 +15,7 @@ import { LanguageService } from 'src/app/services/language.service';
 import { CrxCalendar, Group, RecRule, Room } from 'src/app/shared/models/data-model';
 import { UsersService } from 'src/app/services/users.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 
 @Component({
   standalone: false,
@@ -114,6 +115,7 @@ export class CalendarComponent implements OnInit {
     private lanaguageS: LanguageService,
     private userS: UsersService,
     private calendarService: CrxCalendarService,
+    private loadingService: LoadingService,
   ) {
     console.log("CalendarComponent constructor called")
     this.resetFilter(true);
@@ -338,9 +340,8 @@ export class CalendarComponent implements OnInit {
     console.log(arg.event._instance?.range)
   }
 
-  addEditEvent(modal: any) {
+  async addEditEvent(modal: any) {
     modal.dismiss()
-    this.objectService.requestSent()
     console.log(this.selectedEvent)
     this.selectedEvent.start = new Date(this.selectedEvent.start)
     this.selectedEvent.end = new Date(this.selectedEvent.end)
@@ -370,32 +371,48 @@ export class CalendarComponent implements OnInit {
     }
     this.setOpen(false)
     console.log(this.selectedEvent)
+    if (!await this.loadingService.show()) { return; }
     if (this.selectedEvent.id) {
-      this.calendarS.modify(this.selectedEvent).subscribe(
-        (val) => {
+      this.calendarS.modify(this.selectedEvent).subscribe({
+        next: async (val) => {
+          await this.loadingService.hide();
           this.loadData()
           this.objectService.responseMessage(val)
+        },
+        error: async (err) => {
+          await this.loadingService.hide();
+          this.objectService.errorMessage(err)
         }
-      )
+      })
     } else {
-      this.calendarS.add(this.selectedEvent).subscribe(
-        (val) => {
+      this.calendarS.add(this.selectedEvent).subscribe({
+        next: async (val) => {
+          await this.loadingService.hide();
           this.loadData()
           this.objectService.responseMessage(val)
+        },
+        error: async (err) => {
+          await this.loadingService.hide();
+          this.objectService.errorMessage(err)
         }
-      )
+      })
     }
   }
 
-  deleteEvent() {
+  async deleteEvent() {
     this.setOpen(false)
-    this.objectService.requestSent()
-    this.calendarS.delete(this.selectedEvent).subscribe(
-      (val) => {
+    if (!await this.loadingService.show()) { return; }
+    this.calendarS.delete(this.selectedEvent).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.loadData()
         this.objectService.responseMessage(val)
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
       }
-    )
+    })
   }
 
   importTimetable() {
@@ -409,7 +426,7 @@ export class CalendarComponent implements OnInit {
     this.fileToUpload = event.target.files.item(0);
   }
 
-  doImportTimetable(importForm) {
+  async doImportTimetable(importForm) {
     importForm.form.disable()
     let formData: FormData = new FormData();
     formData.append('file', this.fileToUpload, this.fileToUpload.name);
@@ -419,13 +436,18 @@ export class CalendarComponent implements OnInit {
     formData.append('start', start);
     formData.append('end', end);
     this.fileToUpload = null
-    this.objectService.requestSent()
-    this.calendarS.importTimeTable(formData).subscribe(
-      (val) => {
+    if (!await this.loadingService.show()) { return; }
+    this.calendarS.importTimeTable(formData).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.loadData()
         this.objectService.responseMessage(val)
         this.isImportModalOpen = false
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
       }
-    )
+    })
   }
 }

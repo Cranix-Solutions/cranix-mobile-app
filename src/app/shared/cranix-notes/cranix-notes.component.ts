@@ -6,6 +6,7 @@ import { NotesService } from 'src/app/services/notes.service';
 import { CrxNote, NoteDescription, SubjectArea, User } from '../models/data-model';
 import { LanguageService } from 'src/app/services/language.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { CrxObjectService } from 'src/app/services/crx-object-service';
 import { CrxCalendarService } from 'src/app/services/crx-calendar.service';
 
@@ -74,7 +75,8 @@ export class CranixNotesComponent implements OnInit {
         public crxObjectService: CrxObjectService,
         private modalController: ModalController,
         private alerController: AlertController,
-        private calendarService: CrxCalendarService
+        private calendarService: CrxCalendarService,
+        private loadingService: LoadingService
     ) { }
 
     ngOnInit() {
@@ -249,15 +251,17 @@ export class CranixNotesComponent implements OnInit {
                     role: 'cancel',
                 }, {
                     text: 'OK',
-                    handler: () => {
-                        this.objectService.requestSent();
+                    handler: async () => {
+                        if (!await this.loadingService.show()) { return; }
                         var a = this.noteService.delete(note.id).subscribe({
-                            next: (val) => {
+                            next: async (val) => {
+                                await this.loadingService.hide();
                                 this.objectService.responseMessage(val);
                                 this.readData()
                                 this.closeNote()
                             },
-                            error: (err) => {
+                            error: async (err) => {
+                                await this.loadingService.hide();
                                 this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
                             },
                             complete: () => { a.unsubscribe() }

@@ -3,6 +3,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { SelfManagementService } from 'src/app/services/selfmanagement.service';
 import { UtilsService } from 'src/app/services/utils.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { DirEntry } from 'src/app/shared/models/data-model';
 import { firstValueFrom } from 'rxjs';
 
@@ -29,7 +30,8 @@ export class MyDataComponent  implements OnInit {
     private selfService: SelfManagementService,
     private objService: GenericObjectService,
     public authService: AuthenticationService,
-    public utilsService: UtilsService
+    public utilsService: UtilsService,
+    private loadingService: LoadingService
   ) {
     console.log('MyDataComponment called')
   }
@@ -165,17 +167,21 @@ export class MyDataComponent  implements OnInit {
 
   async uploadRealy(modal)
   {
-    this.disabled = true
     const count = this.files.length
     let i = 0
-    this.objService.requestSent()
-    for(let file of this.files){
-      let fd = new FormData();
-      console.log(file.name)
-      fd.append('dirPath',this.selectedEntry.path)
-      fd.append('file', file, file.name);
-      let val = await firstValueFrom(this.selfService.uploadFile(fd))
-      this.objService.responseMessage(val)
+    if (!await this.loadingService.show()) { return; }
+    this.disabled = true
+    try {
+      for(let file of this.files){
+        let fd = new FormData();
+        console.log(file.name)
+        fd.append('dirPath',this.selectedEntry.path)
+        fd.append('file', file, file.name);
+        let val = await firstValueFrom(this.selfService.uploadFile(fd))
+        this.objService.responseMessage(val)
+      }
+    } finally {
+      await this.loadingService.hide();
     }
     this.disabled = false
     modal.dismiss()

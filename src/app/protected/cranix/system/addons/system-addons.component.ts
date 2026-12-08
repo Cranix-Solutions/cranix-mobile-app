@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { SystemService } from 'src/app/services/system.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { AlertController } from '@ionic/angular/lazy';
 import { LangChangeEvent } from '@ngx-translate/core';
 import { LanguageService } from 'src/app/services/language.service';
@@ -25,7 +26,8 @@ export class SystemAddonsComponent implements OnInit {
     public alertController: AlertController,
     public languageService: LanguageService,
     public objectService: GenericObjectService,
-    public systemService: SystemService
+    public systemService: SystemService,
+    private loadingService: LoadingService
   ) { }
 
   ngOnInit() {
@@ -75,20 +77,25 @@ export class SystemAddonsComponent implements OnInit {
     await alert.present();
   }
 
-  getKey() {
+  async getKey() {
     if (!this.key) {
       return
     }
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) { return; }
     this.disabled = true;
-    this.systemService.getKey(this.key).subscribe(
-      (val) => {
+    this.systemService.getKey(this.key).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.modalContent = val;
         this.disabled = false;
         this.key = "";
         this.isModalOpen = true;
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
       }
-    )
+    })
   }
 
   closeModal() {

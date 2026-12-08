@@ -3,6 +3,7 @@ import { ModalController } from '@ionic/angular/lazy';
 
 //own stuff
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { GroupsService } from 'src/app/services/groups.service';
 import { Group, User } from 'src/app/shared/models/data-model'
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -24,6 +25,7 @@ export class GroupMembersPage implements OnInit {
     public authService: AuthenticationService,
     private objectService: GenericObjectService,
     private groupService: GroupsService,
+    private loadingService: LoadingService,
     public modalCtrl: ModalController
   ) { }
 
@@ -54,23 +56,33 @@ export class GroupMembersPage implements OnInit {
     this.noMemberRawData = tmp;
   }
 
-  addMember(id: number){
-    this.objectService.requestSent()
-    this.groupService.putUserToGroup(id, this.group.id).subscribe(
-      (val) => {
+  async addMember(id: number){
+    if (!await this.loadingService.show()) { return; }
+    this.groupService.putUserToGroup(id, this.group.id).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val)
         this.readMembers()
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
       }
-    )
+    })
   }
-  deleteMember(id: number){
-    this.objectService.requestSent()
-    this.groupService.deletUserFromGroup(id, this.group.id).subscribe(
-      (val) => {
+  async deleteMember(id: number){
+    if (!await this.loadingService.show()) { return; }
+    this.groupService.deletUserFromGroup(id, this.group.id).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val)
         this.readMembers()
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
       }
-    )
+    })
   }
 
   readMembers() {

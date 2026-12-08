@@ -9,6 +9,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { Camera, CameraResultType, CameraSource, Photo } from '@capacitor/camera';
 import { LanguageService } from 'src/app/services/language.service';
+import { LoadingService } from 'src/app/services/loading.service';
 @Component({
   standalone: false,
     selector: 'cranix-myself',
@@ -31,7 +32,8 @@ export class MyselfComponent implements OnInit, OnDestroy {
     private languageS: LanguageService,
     public objectService: GenericObjectService,
     public modalController: ModalController,
-    public authService: AuthenticationService
+    public authService: AuthenticationService,
+    private loadingService: LoadingService
   ) {
     if (this.authService.isAllowed('idrequest.use')) {
       this.mySelfs.getMyIdRequest().subscribe(
@@ -68,20 +70,22 @@ export class MyselfComponent implements OnInit, OnDestroy {
         'type': 'ownChange',
       }
     });
-    modal.onDidDismiss().then((dataReturned) => {
+    modal.onDidDismiss().then(async (dataReturned) => {
       if (dataReturned.data) {
-        this.objectService.requestSent();
+        if (!await this.loadingService.show()) { return; }
         this.mySelf.password = dataReturned.data.password;
         console.log('user after mod:', this.mySelf);
         this.mySelfs.modMySelf(this.mySelf)
           .pipe(takeWhile(() => this.alive))
-          .subscribe((res) => {
+          .subscribe(async (res) => {
+            await this.loadingService.hide();
             console.log('response is:', res);
             this.objectService.responseMessage(res)
             if (res.code == "OK") {
               this.authService.session.mustChange = false;
             }
-          }, (err) => {
+          }, async (err) => {
+            await this.loadingService.hide();
             this.objectService.errorMessage(err);
           })
       }
@@ -89,6 +93,7 @@ export class MyselfComponent implements OnInit, OnDestroy {
     return await modal.present();
   }
   ngOnDestroy() {
+    this.loadingService.hide();
     this.alive = false;
   }
 

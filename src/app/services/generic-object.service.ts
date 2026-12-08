@@ -9,6 +9,7 @@ import { Group, Package, User } from 'src/app/shared/models/data-model';
 import { UtilsService } from './utils.service';
 import { AuthenticationService } from './auth.service';
 import { LanguageService } from './language.service';
+import { LoadingService } from './loading.service';
 import { Router } from '@angular/router';
 import {
 	objectsTemlate,
@@ -47,6 +48,7 @@ export class GenericObjectService {
     private utilsService: UtilsService,
     private popoverCtrl: PopoverController,
     public toastController: ToastController,
+    private loadingService: LoadingService,
     private router: Router) {
   }
 
@@ -334,10 +336,13 @@ export class GenericObjectService {
           role: 'cancel',
         }, {
           text: 'OK',
-          handler: () => {
-            this.requestSent();
+          handler: async () => {
+            if (!await this.loadingService.show()) {
+              return;
+            }
             var a = this.deleteObject(object, objectType).subscribe({
-              next: (val) => {
+              next: async (val) => {
+                await this.loadingService.hide();
                 this.responseMessage(val);
                 if (val.code == "OK") {
                   this.getAllObject(objectType);
@@ -346,7 +351,8 @@ export class GenericObjectService {
                   }
                 }
               },
-              error: (err) => {
+              error: async (err) => {
+                await this.loadingService.hide();
                 this.errorMessage(this.languageS.trans("An error was accoured"));
               },
               complete: () => { a.unsubscribe() }
@@ -455,9 +461,6 @@ export class GenericObjectService {
 
   selectObject() {
     return this.warningMessage(this.languageS.trans('Please select at last one object!'));
-  }
-  requestSent() {
-    return this.warningMessage(this.languageS.trans('Request was sent. Please be patient!'));
   }
   compareFn(a: string, b: string): boolean {
     return a == b;

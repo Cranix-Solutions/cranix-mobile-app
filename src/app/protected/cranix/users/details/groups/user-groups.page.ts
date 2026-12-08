@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { ModalController } from '@ionic/angular/lazy';
 
 //own stuff
@@ -26,7 +27,8 @@ export class UserGroupsPage implements OnInit {
     public authService: AuthenticationService,
     private objectService: GenericObjectService,
     public modalCtrl: ModalController,
-    private userService: UsersService
+    private userService: UsersService,
+    private loadingService: LoadingService
   ) {
     this.user = <User>this.objectService.selectedObject;
   }
@@ -57,23 +59,33 @@ export class UserGroupsPage implements OnInit {
     this.noMemberRawData = tmp;
   }
 
-  addToGroup(id: number) {
-    this.objectService.requestSent()
-    this.userService.addUserToGroup(this.user.id, id).subscribe(
-      (val) => {
+  async addToGroup(id: number) {
+    if (!await this.loadingService.show()) { return; }
+    this.userService.addUserToGroup(this.user.id, id).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val)
         this.readGroups()
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
       }
-    )
+    })
   }
-  removeFromGroup(id: number) {
-    this.objectService.requestSent()
-    this.userService.removeUserFromGroup(this.user.id, id).subscribe(
-      (val) => {
+  async removeFromGroup(id: number) {
+    if (!await this.loadingService.show()) { return; }
+    this.userService.removeUserFromGroup(this.user.id, id).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val)
         this.readGroups()
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
       }
-    )
+    })
   }
   readGroups() {
     this.userService.getUsersGroups(this.user.id).subscribe(

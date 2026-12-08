@@ -8,6 +8,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { FilesCollectComponent } from 'src/app/shared/actions/files-collect/files-collect.component';
 import { FilesUploadComponent } from 'src/app/shared/actions/files-upload/files-upload.component';
 import { AuthenticationService } from 'src/app/services/auth.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { CranixSearchComponent } from 'src/app/shared/cranix-search/cranix-search.component';
 @Component({
   standalone: false,
@@ -33,7 +34,8 @@ export class RoomControlComponent implements OnInit, OnDestroy, AfterViewInit {
     public popoverCtrl: PopoverController,
     public modalController: ModalController,
     private objectS: GenericObjectService,
-    public authService: AuthenticationService
+    public authService: AuthenticationService,
+    private loadingService: LoadingService
   ) {
   }
   ngOnInit() {
@@ -100,8 +102,8 @@ export class RoomControlComponent implements OnInit, OnDestroy, AfterViewInit {
     this.setExceptionsModalIsOpen = false;
   }
   
-  setAccess(type: string) {
-    this.objectS.requestSent();
+  async setAccess(type: string) {
+    if (!await this.loadingService.show()) { return; }
     this.eduS.disableChange = true;
     switch (type) {
       case 'login':
@@ -120,11 +122,13 @@ export class RoomControlComponent implements OnInit, OnDestroy, AfterViewInit {
     this.eduS.setAccessStatus(this.eduS.room.accessInRooms)
       .pipe(takeWhile(() => this.eduS.alive))
       .subscribe({
-        next: (res) => {
+        next: async (res) => {
+          await this.loadingService.hide();
           this.eduS.disableChange = false;
           this.objectS.responseMessage(res);
         },
-        error: (err) => {
+        error: async (err) => {
+          await this.loadingService.hide();
           this.objectS.errorMessage(err);
         }
       })

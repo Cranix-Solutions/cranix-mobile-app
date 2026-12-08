@@ -6,6 +6,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { EductaionService } from 'src/app/services/education.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { CrxObjectService } from 'src/app/services/crx-object-service';
 
 @Component({
@@ -35,7 +36,8 @@ export class MypositiveComponent {
     public crxObjectService: CrxObjectService,
     public educationService: EductaionService,
     public languageS: LanguageService,
-    public objectService: GenericObjectService
+    public objectService: GenericObjectService,
+    private loadingService: LoadingService
   ) {
     this.readDatas();
   }
@@ -85,7 +87,7 @@ export class MypositiveComponent {
     }
   }
 
-  addEdit(){
+  async addEdit(){
     this.badLines = this.checkDomains();
     if(this.badLines.length>0){
       this.isBadlines = true
@@ -93,15 +95,20 @@ export class MypositiveComponent {
     }
 
     this.disabled = true
-    this.objectService.requestSent();
-    this.objectService.applyAction(this.selectedPositiveList,"education/proxy/positiveList", "add").subscribe(
-      (val) => {
+    if (!await this.loadingService.show()) { return; }
+    this.objectService.applyAction(this.selectedPositiveList,"education/proxy/positiveList", "add").subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.disabled = false
         this.isAddEditOpen = false
         this.readDatas()
         this.objectService.responseMessage(val)
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
       }
-    )
+    })
   }
 
   deleteList(){
@@ -118,11 +125,17 @@ export class MypositiveComponent {
    * Activate the selected positive lists in the selected room
    * @param ev 
    */
-  activate(ev: Event) {
-    this.objectService.requestSent();
+  async activate(ev: Event) {
+    if (!await this.loadingService.show()) { return; }
     let subs = this.educationService.activatePositivListInRoom(this.educationService.selectedRoom.id, this.selectedIds).subscribe({
-      next: (val) => { this.objectService.responseMessage(val) },
-      error: (err) => { this.objectService.errorMessage(err) },
+      next: async (val) => {
+        await this.loadingService.hide();
+        this.objectService.responseMessage(val)
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
+      },
       complete: () => { subs.unsubscribe() }
     })
   }
@@ -131,11 +144,17 @@ export class MypositiveComponent {
    * Deactivate the selected positive lists in the selected room
    * @param ev 
    */
-  deactivate(ev: Event) {
-    this.objectService.requestSent();
+  async deactivate(ev: Event) {
+    if (!await this.loadingService.show()) { return; }
     let subs = this.educationService.deactivatePositivListInRoom(this.educationService.selectedRoom.id).subscribe({
-      next: (val) => { this.objectService.responseMessage(val) },
-      error: (err) => { this.objectService.errorMessage(err) },
+      next: async (val) => {
+        await this.loadingService.hide();
+        this.objectService.responseMessage(val)
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
+      },
       complete: () => { subs.unsubscribe() }
     })
   }

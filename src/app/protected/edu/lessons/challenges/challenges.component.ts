@@ -8,6 +8,7 @@ import { LanguageService } from 'src/app/services/language.service';
 import { CrxObjectService } from 'src/app/services/crx-object-service';
 import { ActionsComponent } from 'src/app/shared/actions/actions.component';
 import { AuthenticationService } from 'src/app/services/auth.service';
+import { LoadingService } from 'src/app/services/loading.service';
 
 @Component({
   standalone: false,
@@ -56,7 +57,8 @@ export class ChallengesComponent {
     public crxObjectService: CrxObjectService,
     public popoverCtrl: PopoverController,
     private languageService: LanguageService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private loadingService: LoadingService
   ) {
     this.context = { componentParent: this };
     this.rowData = this.objectService.allObjects['challenge']
@@ -395,22 +397,27 @@ export class ChallengesComponent {
     }
   }
 
-  stopAndArchive(challenge: CrxChallenge) {
+  async stopAndArchive(challenge: CrxChallenge) {
     if (!this.popoverStopAndArchiveIsOpen) {
       this.popoverStopAndArchiveIsOpen = true
       this.selectedChallengeId = challenge.id
     } else {
-      this.objectService.requestSent()
-      this.challengesService.stopAndArchive(this.selectedChallengeId).subscribe(
-        (val) => {
+      if (!await this.loadingService.show()) { return; }
+      this.challengesService.stopAndArchive(this.selectedChallengeId).subscribe({
+        next: async (val) => {
+          await this.loadingService.hide();
           this.popoverStopAndArchiveIsOpen = false;
           this.htmlResult = this.sanitizer.bypassSecurityTrustHtml(val);
           this.objectService.getAllObject('challenge')
           this.selectedChallenge = this.objectService.getObjectById("challenge", this.selectedChallengeId);
           this.selectedChallenge.released = false;
           this.selectedChallengeId = null
+        },
+        error: async (err) => {
+          await this.loadingService.hide();
+          this.objectService.errorMessage(err);
         }
-      )
+      })
     }
   }
 
@@ -424,15 +431,16 @@ export class ChallengesComponent {
     )
   }
 
-  downloadArchive() {
+  async downloadArchive() {
     this.modalGetArchiveIsOpen = false;
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) { return; }
     if (!this.selectedArchive) {
       this.selectedArchive = (<HTMLInputElement>document.getElementById('dateOfArchive')).value.toLowerCase();
       this.selectedChallengeId = this.selectedChallenge.id;
     }
     this.challengesService.downloadArchive(this.selectedChallengeId, this.selectedArchive).subscribe({
-      next: (x) => {
+      next: async (x) => {
+        await this.loadingService.hide();
         var newBlob = new Blob([x.body], { type: x.body.type });
 
         const data = window.URL.createObjectURL(newBlob);
@@ -450,7 +458,9 @@ export class ChallengesComponent {
         downloader.setAttribute('download', this.selectedArchive + ".html");
         downloader.click(); */
       },
-      error: (err) => { },
+      error: async (err) => {
+        await this.loadingService.hide();
+      },
       complete: () => { this.selectedArchive = this.selectedChallengeId = null }
     })
   }

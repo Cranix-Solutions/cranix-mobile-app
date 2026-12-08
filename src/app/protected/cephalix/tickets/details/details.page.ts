@@ -297,25 +297,35 @@ export class DetailsPage implements OnInit, OnDestroy {
       () => { sub.unsubscribe() })
   }
 
-  public setInstitute() {
-    this.objectService.requestSent();
-    this.cephalixService.setInstituteForTicket(this.ticketId, this.institute.id).subscribe(
-      (val) => {
+  public async setInstitute() {
+    if (!await this.loadingService.show()) { return; }
+    this.cephalixService.setInstituteForTicket(this.ticketId, this.institute.id).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val)
         this.objectService.getAllObject('ticket');
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
       }
-    )
+    })
   }
 
-  public setCustomer() {
-    this.objectService.requestSent();
+  public async setCustomer() {
+    if (!await this.loadingService.show()) { return; }
     console.log(this.customer)
-    this.cephalixService.setCustomerForTicket(this.ticketId, this.customer.id).subscribe(
-      (val) => {
+    this.cephalixService.setCustomerForTicket(this.ticketId, this.customer.id).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val)
         this.objectService.getAllObject('ticket');
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
       }
-    )
+    })
   }
   toggleArticle(id) {
     if (this.articleOpen[id]) {

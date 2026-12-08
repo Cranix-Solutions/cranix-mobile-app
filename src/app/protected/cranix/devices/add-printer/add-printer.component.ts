@@ -7,6 +7,7 @@ import { Printer, Room, Device } from 'src/app/shared/models/data-model';
 import { ModalController } from '@ionic/angular/lazy';
 import { LanguageService } from 'src/app/services/language.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
+import { LoadingService } from 'src/app/services/loading.service';
 
 @Component({
   standalone: false,
@@ -41,7 +42,8 @@ export class AddPrinterComponent implements OnInit {
     public languageS: LanguageService,
     public modalCtrl: ModalController,
     public objectService: GenericObjectService,
-    public roomService: RoomsService
+    public roomService: RoomsService,
+    private loadingService: LoadingService
   ) { }
 
   ngOnInit() {
@@ -113,9 +115,8 @@ export class AddPrinterComponent implements OnInit {
     this.objectService.deleteObjectDialog(this.printer,'printer','')
     this.modalCtrl.dismiss()
   }
-  addModify() {
+  async addModify() {
     console.log(this.printer)
-    this.objectService.requestSent();
     this.submitted = true;
     let formData: FormData = new FormData();
     this.printer.model = this.model.name
@@ -136,15 +137,18 @@ export class AddPrinterComponent implements OnInit {
         formData.append('mac', this.printer.mac);
         formData.append('roomId', this.printer.roomId.toString());
         formData.append('windowsDriver', "true");
+        if (!await this.loadingService.show()) { return; }
         let subs = this.printersService.add(formData).subscribe({
-          next: (val) => {
+          next: async (val) => {
+            await this.loadingService.hide();
             this.objectService.responseMessage(val);
             if (val.code == "OK") {
               this.modalCtrl.dismiss();
             }
             this.submitted = false;
           },
-          error: (err) => {
+          error: async (err) => {
+            await this.loadingService.hide();
             this.objectService.errorMessage("ServerError" + err);
             this.authService.log(err);
             this.submitted = false;
@@ -160,15 +164,18 @@ export class AddPrinterComponent implements OnInit {
       case 'queue': {
         formData.append('deviceId', this.printer.deviceId.toString());
         formData.append('windowsDriver', "true");
+        if (!await this.loadingService.show()) { return; }
         let subs = this.printersService.addQueue(formData).subscribe({
-          next: (val) => {
+          next: async (val) => {
+            await this.loadingService.hide();
             this.objectService.responseMessage(val);
             if (val.code == "OK") {
               this.modalCtrl.dismiss();
             }
             this.submitted = false;
           },
-          error: (err) => {
+          error: async (err) => {
+            await this.loadingService.hide();
             this.objectService.errorMessage("ServerError" + err);
             this.authService.log(err);
             this.submitted = false;
@@ -183,8 +190,10 @@ export class AddPrinterComponent implements OnInit {
       case 'modify': {
         console.log(formData.has('file'), this.originalModel, this.printer.model,  this.printer.mac)
         if (formData.has('file') || this.originalModel != this.printer.model || this.originalMac != this.printer.mac) {
+          if (!await this.loadingService.show()) { return; }
           let subs3 = this.printersService.setDriver(this.printer.id, formData).subscribe({
-            next: (val) => {
+            next: async (val) => {
+              await this.loadingService.hide();
               this.objectService.responseMessage(val);
               if (val.code == "OK") {
                 this.objectService.getAllObject('printer');
@@ -192,7 +201,8 @@ export class AddPrinterComponent implements OnInit {
               }
               this.submitted = false;
             },
-            error: (err) => {
+            error: async (err) => {
+              await this.loadingService.hide();
               this.submitted = false;
               console.log(err)
             },

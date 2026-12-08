@@ -4,6 +4,7 @@ import { ModalController } from '@ionic/angular/lazy';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { Software, Hwconf, Room, Device, Category, Installation } from 'src/app/shared/models/data-model';
 import { SoftwareService } from 'src/app/services/softwares.service';
 @Component({
@@ -32,7 +33,8 @@ export class EditInstallationSetComponent {
     public objectService: GenericObjectService,
     public languageS: LanguageService,
     private modalCtrl: ModalController,
-    public softwareService: SoftwareService
+    public softwareService: SoftwareService,
+    private loadingService: LoadingService
   ) {
     this.context = { componentParent: this };
 
@@ -83,7 +85,7 @@ export class EditInstallationSetComponent {
     this.objectService.deleteObjectDialog(this.softwareService.selectedInstallationSet, "categorie", '');
   }
 
-  saveInstallation() {
+  async saveInstallation() {
     this.submitted = true;
     this.installationSet.deviceIds = [];
     for (let dev of this.devices) {
@@ -101,20 +103,22 @@ export class EditInstallationSetComponent {
     for (let software of this.softwares) {
       this.installationSet.softwareIds.push(software.id)
     }
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) { return; }
     if (this.softwareService.selectedInstallationSet) {
       this.installationSet.id = this.softwareService.selectedInstallationSet.id;
     }
     console.log(this.installationSet)
     this.softwareService.addModifyInstallationsSets(this.installationSet).subscribe({
-      next: (val) => {
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val);
         this.submitted = false;
         if(val.code == "OK") {
           this.modalCtrl.dismiss();
         }
       },
-      error: (err) => {
+      error: async (err) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage(err);
         this.submitted = false;
       }

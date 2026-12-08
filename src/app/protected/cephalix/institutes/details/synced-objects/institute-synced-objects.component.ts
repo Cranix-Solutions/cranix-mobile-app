@@ -4,6 +4,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { CephalixService } from 'src/app/services/cephalix.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { Institute, SynchronizedObject } from 'src/app/shared/models/cephalix-data-model';
 
 @Component({
@@ -32,7 +33,8 @@ export class InstituteSyncedObjectsComponent {
   constructor(
     public authService: AuthenticationService,
     public cephalixService: CephalixService,
-    public objectService: GenericObjectService
+    public objectService: GenericObjectService,
+    private loadingService: LoadingService
   ) {
     this.institute = <Institute>this.objectService.selectedObject;
     this.readMembers();
@@ -103,33 +105,46 @@ export class InstituteSyncedObjectsComponent {
       syncRunning: false
     }
   }
-  getHWconfFromInstitute(hwconfId: number) {
-    this.objectService.requestSent();
-    this.cephalixService.getHWconfFromInstitute(this.institute.id, hwconfId, this.hwconfs[hwconfId]).subscribe(
-      (val) => {
-        this.objectService.responseMessage(val)
-        this.readMembers()
-      }
-    )
-  }
-  syncHWconfFromInstitute(mapping: SynchronizedObject) {
-    this.objectService.requestSent();
-    this.cephalixService.syncHWconfFromInstitute(this.institute.id, mapping).subscribe({
-      next: (val) => {
+  async getHWconfFromInstitute(hwconfId: number) {
+    if (!await this.loadingService.show()) { return; }
+    this.cephalixService.getHWconfFromInstitute(this.institute.id, hwconfId, this.hwconfs[hwconfId]).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val)
         this.readMembers()
       },
-      error: (err) => { this.objectService.errorMessage(err) }
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err);
+      }
     })
   }
-  syncObjectToInstitute(mapping: SynchronizedObject) {
-    this.objectService.requestSent();
-    this.cephalixService.putObjectToInstitute(this.institute.id, mapping.objectType, mapping.cephalixId).subscribe({
-      next: (val) => {
+  async syncHWconfFromInstitute(mapping: SynchronizedObject) {
+    if (!await this.loadingService.show()) { return; }
+    this.cephalixService.syncHWconfFromInstitute(this.institute.id, mapping).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val)
         this.readMembers()
       },
-      error: (err) => { this.objectService.errorMessage(err) }
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
+      }
+    })
+  }
+  async syncObjectToInstitute(mapping: SynchronizedObject) {
+    if (!await this.loadingService.show()) { return; }
+    this.cephalixService.putObjectToInstitute(this.institute.id, mapping.objectType, mapping.cephalixId).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
+        this.objectService.responseMessage(val)
+        this.readMembers()
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
+      }
     })
   }
   stopSyncing(mappingId){

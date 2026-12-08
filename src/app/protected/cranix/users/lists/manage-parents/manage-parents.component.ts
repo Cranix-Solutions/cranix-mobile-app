@@ -5,6 +5,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { ParentsService } from 'src/app/services/parents.service';
 import { CrxCalendarService } from 'src/app/services/crx-calendar.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { Group, PTMTeacherInRoom, ParentTeacherMeeting, User } from 'src/app/shared/models/data-model';
 
 @Component({
@@ -53,7 +54,8 @@ export class ManageParentsComponent {
     public objectService: GenericObjectService,
     private languageS: LanguageService,
     private calendarService: CrxCalendarService,
-    private parentsService: ParentsService
+    private parentsService: ParentsService,
+    private loadingService: LoadingService
   ) {
     this.context = { componentParent: this };
     this.loadData()
@@ -164,30 +166,44 @@ export class ManageParentsComponent {
     }
     return true
   }
-  addEditPTM() {
+  async addEditPTM() {
     if (!this.checkPtmTimes(this.selectedPTM)) {
       return
     }
     this.calendarService.convertPtmTimes(this.selectedPTM)
     console.log(this.selectedPTM)
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) { return; }
     if (this.selectedPTM.id > 0) {
-      this.parentsService.modifyPtm(this.selectedPTM).subscribe((val) => {
-        this.objectService.responseMessage(val)
-        this.parentsService.getPTMById(this.selectedPTM.id).subscribe((val2) => {
-          this.selectPtm(val2)
-        })
+      this.parentsService.modifyPtm(this.selectedPTM).subscribe({
+        next: async (val) => {
+          await this.loadingService.hide();
+          this.objectService.responseMessage(val)
+          this.parentsService.getPTMById(this.selectedPTM.id).subscribe((val2) => {
+            this.selectPtm(val2)
+          })
+        },
+        error: async (err) => {
+          await this.loadingService.hide();
+          this.objectService.errorMessage(err)
+        }
       })
     } else {
       console.log(this.selectedPTM)
-      this.parentsService.addPtm(this.selectedPTM).subscribe((val) => {
-        this.objectService.responseMessage(val)
-        if (val.code == "OK") {
-          console.log(val)
-          this.parentsService.getPTMById(val.objectId).subscribe((val2) => {
-            this.nextPtms.push(val2)
-            this.selectPtm(val2)
-          })
+      this.parentsService.addPtm(this.selectedPTM).subscribe({
+        next: async (val) => {
+          await this.loadingService.hide();
+          this.objectService.responseMessage(val)
+          if (val.code == "OK") {
+            console.log(val)
+            this.parentsService.getPTMById(val.objectId).subscribe((val2) => {
+              this.nextPtms.push(val2)
+              this.selectPtm(val2)
+            })
+          }
+        },
+        error: async (err) => {
+          await this.loadingService.hide();
+          this.objectService.errorMessage(err)
         }
       })
     }
@@ -213,12 +229,19 @@ export class ManageParentsComponent {
 
     await alert.present();
   }
-  deletePtm(ptmId: number) {
-    this.objectService.requestSent();
-    this.parentsService.deletePtm(ptmId).subscribe((val) => {
-      this.objectService.responseMessage(val)
-      this.selectedPTM = null
-      this.loadData()
+  async deletePtm(ptmId: number) {
+    if (!await this.loadingService.show()) { return; }
+    this.parentsService.deletePtm(ptmId).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
+        this.objectService.responseMessage(val)
+        this.selectedPTM = null
+        this.loadData()
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
+      }
     })
   }
 
@@ -230,14 +253,19 @@ export class ManageParentsComponent {
       }
     )
   }
-  sendMails() {
-    this.objectService.requestSent();
-    this.parentsService.sendMails(this.selectedPTM.id).subscribe(
-      (val) => {
+  async sendMails() {
+    if (!await this.loadingService.show()) { return; }
+    this.parentsService.sendMails(this.selectedPTM.id).subscribe({
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val);
         this.isRegisterRoomOpen = false
+      },
+      error: async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
       }
-    )
+    })
   }
   redirectToEdit(parent: User) {
     if (parent) {

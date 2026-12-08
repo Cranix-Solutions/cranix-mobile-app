@@ -8,6 +8,7 @@ import { SystemConfig } from 'src/app/shared/models/data-model';
 import { ServerResponse, Acl, ServiceStatus, MailAccess } from 'src/app/shared/models/server-models';
 import { GenericObjectService } from './generic-object.service';
 import { LanguageService } from './language.service';
+import { LoadingService } from './loading.service';
 
 @Injectable()
 export class SystemService {
@@ -25,6 +26,7 @@ export class SystemService {
 		private utilsService: UtilsService,
 		public languageS: LanguageService,
 		private authService: AuthenticationService,
+		private loadingService: LoadingService,
 		private objectService: GenericObjectService) {
 		this.initModule();
 	}
@@ -62,45 +64,57 @@ export class SystemService {
 		return this.http.get(this.url, { headers: this.authService.textHeaders, responseType: 'text' });
 	}
 
-	update() {
+	async update() {
 		this.url = this.hostname + `/system/update`;
 		console.log(this.url);
-		this.objectService.requestSent();
+		if (!await this.loadingService.show()) {
+			return;
+		}
 		let sub = this.http.put<ServerResponse>(this.url, null, { headers: this.authService.headers }).subscribe({
-			next: (val) => {
+			next: async (val) => {
+				await this.loadingService.hide();
 				this.objectService.responseMessage(val);
 			},
-			error: (err) => {
+			error: async (err) => {
+				await this.loadingService.hide();
 				this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
 			},
 			complete: () => { sub.unsubscribe() }
 		});
 	}
 
-	restart() {
+	async restart() {
 		this.url = this.hostname + `/system/reboot`;
 		console.log(this.url);
-		this.objectService.requestSent();
+		if (!await this.loadingService.show()) {
+			return;
+		}
 		let sub = this.http.put<ServerResponse>(this.url, null, { headers: this.authService.headers }).subscribe({
-			next: (val) => {
+			next: async (val) => {
+				await this.loadingService.hide();
 				this.objectService.responseMessage(val);
 			},
-			error: (err) => {
+			error: async (err) => {
+				await this.loadingService.hide();
 				this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
 			},
 			complete: () => { sub.unsubscribe() }
 		});
 	}
 
-	shutDown() {
+	async shutDown() {
 		this.url = this.hostname + `/system/shutDown`;
 		console.log(this.url);
-		this.objectService.requestSent();
+		if (!await this.loadingService.show()) {
+			return;
+		}
 		let sub = this.http.put<ServerResponse>(this.url, null, { headers: this.authService.headers }).subscribe({
-			next: (val) => {
+			next: async (val) => {
+				await this.loadingService.hide();
 				this.objectService.responseMessage(val);
 			},
-			error: (err) => {
+			error: async (err) => {
+				await this.loadingService.hide();
 				this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
 			},
 			complete: () => { sub.unsubscribe() }
@@ -141,15 +155,19 @@ export class SystemService {
 		return this.http.get<ServiceStatus[]>(this.url, { headers: this.authService.headers });
 	}
 
-	applyServiceState(name, what, value) {
+	async applyServiceState(name, what, value) {
 		this.url = this.hostname + `/system/services/${name}/${what}/${value}`;
 		console.log(this.url);
-		this.objectService.requestSent();
+		if (!await this.loadingService.show()) {
+			return;
+		}
 		let sub = this.http.put<ServerResponse>(this.url, null, { headers: this.authService.headers }).subscribe({
-			next: (val) => {
+			next: async (val) => {
+				await this.loadingService.hide();
 				this.objectService.responseMessage(val);
 			},
-			error: (err) => {
+			error: async (err) => {
+				await this.loadingService.hide();
 				this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
 			},
 			complete: () => { sub.unsubscribe() }

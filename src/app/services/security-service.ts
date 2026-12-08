@@ -8,6 +8,7 @@ import { UtilsService } from './utils.service';
 import { AuthenticationService } from './auth.service';
 import { GenericObjectService } from './generic-object.service';
 import { LanguageService } from './language.service';
+import { LoadingService } from './loading.service';
 import { ServerResponse } from 'src/app/shared/models/server-models';
 import { AccessInRoom, IncomingRules, OutgoingRule, RemoteRule, SafeSearch } from '../shared/models/secutiry-model';
 import { Room } from '../shared/models/data-model';
@@ -39,6 +40,7 @@ export class SecurityService {
     public modalCtrl: ModalController,
     public objectService: GenericObjectService,
     public toastController: ToastController,
+    private loadingService: LoadingService,
     private utilsService: UtilsService
   ) {
     this.hostname = this.utilsService.hostName();
@@ -157,97 +159,121 @@ export class SecurityService {
     })
   }
 
-  setFirewallStatus(status) {
+  async setFirewallStatus(status) {
     this.url = this.hostname + `/system/firewall/${status}`;
     console.log(this.url);
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) {
+      return;
+    }
     let sub = this.http.put<ServerResponse>(this.url, null, { headers: this.authService.headers }).subscribe({
-      next: (val) => {
+      next: async (val) => {
+        await this.loadingService.hide();
         this.readDatas();
         this.objectService.responseMessage(val);
       },
-      error: (err) => {
+      error: async (err) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
       },
       complete: () => { sub.unsubscribe() }
     });
   }
-  setIncommingRules() {
+  async setIncommingRules() {
     this.url = this.hostname + '/system/firewall/incomingRules';
     console.log(this.url);
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) {
+      return;
+    }
     let sub = this.http.post<ServerResponse>(this.url, this.incomingRules, { headers: this.authService.headers }).subscribe({
-      next: (val) => {
+      next: async (val) => {
+        await this.loadingService.hide();
         if (val.code = "OK") {
           this.incomingChanged = false;
         }
         this.objectService.responseMessage(val);
       },
-      error: (err) => {
+      error: async (err) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
       },
       complete: () => { sub.unsubscribe() }
     });
   }
 
-  addOutgoingRule(rule) {
+  async addOutgoingRule(rule) {
     this.url = this.hostname + '/system/firewall/outgoingRules';
     console.log(this.url);
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) {
+      return;
+    }
     let sub = this.http.post<ServerResponse>(this.url, rule, { headers: this.authService.headers }).subscribe({
-      next: (val) => {
+      next: async (val) => {
+        await this.loadingService.hide();
         this.getOutgoingRules();
         this.objectService.responseMessage(val);
       },
-      error: (err) => {
+      error: async (err) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
       },
       complete: () => { sub.unsubscribe() }
     });
   }
 
-  deleteOutgoingRule(rule) {
+  async deleteOutgoingRule(rule) {
     this.url = this.hostname + '/system/firewall/outgoingRules/delete';
     console.log(this.url);
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) {
+      return;
+    }
     let sub = this.http.post<ServerResponse>(this.url, rule, { headers: this.authService.headers }).subscribe({
-      next: (val) => {
+      next: async (val) => {
+        await this.loadingService.hide();
         this.getOutgoingRules();
         this.objectService.responseMessage(val);
       },
-      error: (err) => {
+      error: async (err) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
       },
       complete: () => { sub.unsubscribe() }
     });
   }
 
-  addRemoteRule(rule) {
+  async addRemoteRule(rule) {
     this.url = this.hostname + '/system/firewall/remoteAccessRules';
     console.log(this.url);
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) {
+      return;
+    }
     let sub = this.http.post<ServerResponse>(this.url, rule, { headers: this.authService.headers }).subscribe({
-      next: (val) => {
+      next: async (val) => {
+        await this.loadingService.hide();
         this.getRemoteRules();
         this.objectService.responseMessage(val);
       },
-      error: (err) => {
+      error: async (err) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
       },
       complete: () => { sub.unsubscribe() }
     });
   }
 
-  deleteRemoteRule(rule) {
+  async deleteRemoteRule(rule) {
     this.url = this.hostname + '/system/firewall/remoteAccessRules/delete';
     console.log(this.url);
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) {
+      return;
+    }
     let sub = this.http.post<ServerResponse>(this.url, rule, { headers: this.authService.headers }).subscribe({
-      next: (val) => {
+      next: async (val) => {
+        await this.loadingService.hide();
         this.getRemoteRules();
         this.objectService.responseMessage(val);
       },
-      error: (err) => {
+      error: async (err) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
       },
       complete: () => { sub.unsubscribe() }
@@ -263,48 +289,59 @@ export class SecurityService {
   setAccessStatusInRoom(accessInRoom: AccessInRoom) {
     this.url = this.hostname + "/rooms/" + accessInRoom.roomId + "/accessStatus";
     console.log(this.url);
-    this.objectService.requestSent();
     return this.http.post<ServerResponse>(this.url, accessInRoom, { headers: this.authService.headers })
   }
-  addAccessInRoom(accessInRoom: AccessInRoom) {
+  async addAccessInRoom(accessInRoom: AccessInRoom) {
     this.url = this.hostname + "/rooms/" + accessInRoom.roomId + "/accessList";
     console.log(this.url);
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) {
+      return;
+    }
     let sub = this.http.post<ServerResponse>(this.url, accessInRoom, { headers: this.authService.headers }).subscribe({
-      next: (val) => {
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val);
       },
-      error: (err) => {
+      error: async (err) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
       },
       complete: () => { sub.unsubscribe() }
     });
   }
 
-  deleteAccessInRoom(id: number) {
+  async deleteAccessInRoom(id: number) {
     this.url = this.hostname + "/rooms/accessList/" + id;
     console.log(this.url);
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) {
+      return;
+    }
     let sub = this.http.delete<ServerResponse>(this.url, { headers: this.authService.headers }).subscribe({
-      next: (val) => {
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val);
       },
-      error: (err) => {
+      error: async (err) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
       },
       complete: () => { sub.unsubscribe() }
     });
   }
 
-  modifyAccessInRoom(accessInRoom: AccessInRoom) {
+  async modifyAccessInRoom(accessInRoom: AccessInRoom) {
     this.url = this.hostname + "/rooms/accessList/"
     console.log(this.url, accessInRoom);
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) {
+      return;
+    }
     let sub = this.http.post<ServerResponse>(this.url, accessInRoom, { headers: this.authService.headers }).subscribe({
-      next: (val) => {
+      next: async (val) => {
+        await this.loadingService.hide();
         this.objectService.responseMessage(val);
       },
-      error: (err) => {
+      error: async (err) => {
+        await this.loadingService.hide();
         this.objectService.errorMessage(this.languageS.trans("An error was accoured"));
       },
       complete: () => { sub.unsubscribe() }

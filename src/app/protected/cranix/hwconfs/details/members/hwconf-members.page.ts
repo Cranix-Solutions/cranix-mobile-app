@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 //own stuff
 import { GenericObjectService } from 'src/app/services/generic-object.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { HwconfsService } from 'src/app/services/hwconfs.service';
 import { Hwconf, Device, Room } from 'src/app/shared/models/data-model';
@@ -35,7 +36,8 @@ export class HwconfMembersPage {
     public objectService: GenericObjectService,
     private languageService: LanguageService,
     private hwconfService: HwconfsService,
-    private deviceService: DevicesService
+    private deviceService: DevicesService,
+    private loadingService: LoadingService
   ) {
     this.hwconf = <Hwconf>this.objectService.selectedObject;
     this.readMembers();
@@ -84,7 +86,7 @@ export class HwconfMembersPage {
     }
     console.log(this.memberData)
   }
-  triggerClone(event, what) {
+  async triggerClone(event, what) {
     if (this.selected.length == 0) {
       this.objectService.selectObject();
       return;
@@ -94,9 +96,10 @@ export class HwconfMembersPage {
     for (let dev of this.selected) {
       actionMap.objectIds.push(dev.id);
     }
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) { return; }
     let sub = this.deviceService.executeAction(actionMap).subscribe(
-      (val) => {
+      async (val) => {
+        await this.loadingService.hide();
         let response = this.languageService.trans("List of the results:");
         for (let resp of val) {
           response = response + "<br>" + this.languageService.transResponse(resp);
@@ -108,7 +111,10 @@ export class HwconfMembersPage {
           this.sendingImage = false;
         }
       },
-      (err) => { this.objectService.errorMessage(err) },
+      async (err) => {
+        await this.loadingService.hide();
+        this.objectService.errorMessage(err)
+      },
       () => { sub.unsubscribe(); }
     )
   }

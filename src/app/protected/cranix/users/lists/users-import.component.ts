@@ -11,6 +11,7 @@ import { UsersImport } from 'src/app/shared/models/data-model';
 import { ObjectsEditComponent } from 'src/app/shared/objects-edit/objects-edit.component';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
+import { LoadingService } from 'src/app/services/loading.service';
 
 @Component({
   standalone: false,
@@ -30,6 +31,7 @@ export class UsersImportComponent implements OnInit {
     public modalCtrl: ModalController,
     public popoverCtrl: PopoverController,
     public languageS: LanguageService,
+    private loadingService: LoadingService,
     public route: Router
   ) { }
 
@@ -38,10 +40,10 @@ export class UsersImportComponent implements OnInit {
   }
 
   async stopImport() {
-    this.objectService.requestSent();
+    if (!await this.loadingService.show()) { return; }
     let subs = this.usersService.stopRunningImport().subscribe(
-      (val) => { this.objectService.responseMessage(val) },
-      (err) => { this.objectService.errorMessage(err) },
+      async (val) => { await this.loadingService.hide(); this.objectService.responseMessage(val) },
+      async (err) => { await this.loadingService.hide(); this.objectService.errorMessage(err) },
       () => {
         this.refreshImports()
         subs.unsubscribe()
@@ -88,23 +90,24 @@ export class UsersImportComponent implements OnInit {
 
   onResize(ev: Event) {
   }
-  restartImport(startTime: string) {
-    this.objectService.requestSent();
+  async restartImport(startTime: string) {
+    if (!await this.loadingService.show()) { return; }
     let subs = this.usersService.restartUserImport(startTime).subscribe(
-      (val) => { this.objectService.responseMessage(val) },
-      (err) => { this.objectService.errorMessage(err) },
+      async (val) => { await this.loadingService.hide(); this.objectService.responseMessage(val) },
+      async (err) => { await this.loadingService.hide(); this.objectService.errorMessage(err) },
       () => {
         this.refreshImports()
         subs.unsubscribe()
       }
     )
   }
-  downloadImport(startTime: string, type: string) {
-    this.objectService.requestSent();
+  async downloadImport(startTime: string, type: string) {
+    if (!await this.loadingService.show()) { return; }
     this.usersService.getImportAs(startTime, type)
       .pipe(takeWhile(() => this.alive))
       .subscribe({
-        next: (x) => {
+        next: async (x) => {
+          await this.loadingService.hide();
           this.authService.log('full answer', x);
           this.authService.log('answer is', x.headers.get('content-disposition'));
 
@@ -133,17 +136,18 @@ export class UsersImportComponent implements OnInit {
             link.remove();
           }, 100);
         },
-        error: (err) => {
+        error: async (err) => {
+          await this.loadingService.hide();
           this.objectService.errorMessage(err);
         }
       })
     //TODO
   }
-  deleteImport(startTime: string) {
-    this.objectService.requestSent();
+  async deleteImport(startTime: string) {
+    if (!await this.loadingService.show()) { return; }
     let subs = this.usersService.deleteUserImport(startTime).subscribe(
-      (val) => { this.objectService.responseMessage(val) },
-      (err) => { this.objectService.errorMessage(err) },
+      async (val) => { await this.loadingService.hide(); this.objectService.responseMessage(val) },
+      async (err) => { await this.loadingService.hide(); this.objectService.errorMessage(err) },
       () => {
         this.refreshImports()
         subs.unsubscribe()
@@ -175,6 +179,7 @@ export class UsersImportComponent implements OnInit {
   }
 
   ngOnDestroy() {
+    this.loadingService.hide();
     this.alive = false;
   }
 }

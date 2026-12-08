@@ -5,6 +5,7 @@ import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { DocumentsService } from 'src/app/services/documents.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { Document, DocumentFolder, DocumentRight, DocumentVersion, Group, User } from 'src/app/shared/models/data-model';
 
 @Component({
@@ -79,6 +80,7 @@ export class DocumentsPage implements OnInit {
         public languageS: LanguageService,
         public alertCtrl: AlertController,
         private documentsService: DocumentsService,
+        private loadingService: LoadingService,
         private storage: Storage
     ) {
     }
@@ -240,7 +242,7 @@ export class DocumentsPage implements OnInit {
         this.docUploadFile = event.target.files[0];
     }
 
-    submitDocument() {
+    async submitDocument() {
         if (!this.docUploadFile) {
             this.objectService.warningMessage(this.languageS.trans('Please select a file to upload!'));
             return;
@@ -252,11 +254,18 @@ export class DocumentsPage implements OnInit {
         if (this.docTags && this.docTags.length > 0) { fd.append('tags', this.docTags); }
         if (this.docProtected) { fd.append('isVersionProtected', 'true'); }
         if (this.currentFolder && this.currentFolder.id > 0) { fd.append('folderId', "" + this.currentFolder.id); }
-        this.objectService.requestSent();
-        this.documentsService.add(fd).subscribe(val => {
-            this.objectService.responseMessage(val);
-            this.closeDocumentForm();
-            this.readData();
+        if (!await this.loadingService.show()) { return; }
+        this.documentsService.add(fd).subscribe({
+            next: async (val) => {
+                await this.loadingService.hide();
+                this.objectService.responseMessage(val);
+                this.closeDocumentForm();
+                this.readData();
+            },
+            error: async (err) => {
+                await this.loadingService.hide();
+                this.objectService.errorMessage(err);
+            }
         });
     }
 
@@ -322,7 +331,7 @@ export class DocumentsPage implements OnInit {
         this.isEditOpen = true;
     }
 
-    submitEdit() {
+    async submitEdit() {
         let document = new Document();
         document.id = this.selectedDocument.id;
         document.name = this.editName;
@@ -331,15 +340,22 @@ export class DocumentsPage implements OnInit {
         if (this.ownDocument(this.selectedDocument)) {
             document.isVersionProtected = this.editProtected;
         }
-        this.objectService.requestSent();
-        this.documentsService.patch(document).subscribe(val => {
-            this.objectService.responseMessage(val);
-            this.isEditOpen = false;
-            this.readData();
+        if (!await this.loadingService.show()) { return; }
+        this.documentsService.patch(document).subscribe({
+            next: async (val) => {
+                await this.loadingService.hide();
+                this.objectService.responseMessage(val);
+                this.isEditOpen = false;
+                this.readData();
+            },
+            error: async (err) => {
+                await this.loadingService.hide();
+                this.objectService.errorMessage(err);
+            }
         });
     }
 
-    submitFolder() {
+    async submitFolder() {
         if (!this.newFolderName || this.newFolderName.length == 0) {
             this.objectService.warningMessage(this.languageS.trans('A folder name must be set!'));
             return;
@@ -352,11 +368,18 @@ export class DocumentsPage implements OnInit {
         } else {
             folder.parentFolderId = null;
         }
-        this.objectService.requestSent();
-        this.documentsService.createFolder(folder).subscribe(val => {
-            this.objectService.responseMessage(val);
-            this.closeFolderForm();
-            this.readData();
+        if (!await this.loadingService.show()) { return; }
+        this.documentsService.createFolder(folder).subscribe({
+            next: async (val) => {
+                await this.loadingService.hide();
+                this.objectService.responseMessage(val);
+                this.closeFolderForm();
+                this.readData();
+            },
+            error: async (err) => {
+                await this.loadingService.hide();
+                this.objectService.errorMessage(err);
+            }
         });
     }
 
@@ -406,7 +429,7 @@ export class DocumentsPage implements OnInit {
         this.newVersionFile = event.target.files[0];
     }
 
-    addVersion() {
+    async addVersion() {
         if (!this.newVersionFile) {
             this.objectService.warningMessage(this.languageS.trans('Please select a file to upload!'));
             return;
@@ -416,13 +439,20 @@ export class DocumentsPage implements OnInit {
         if (this.newVersionComment && this.newVersionComment.length > 0) {
             fd.append('comment', this.newVersionComment);
         }
-        this.objectService.requestSent();
-        this.documentsService.addVersion(this.selectedDocument.id, fd).subscribe(val => {
-            this.objectService.responseMessage(val);
-            this.newVersionFile = null;
-            this.newVersionComment = "";
-            this.loadVersions();
-            this.readData();
+        if (!await this.loadingService.show()) { return; }
+        this.documentsService.addVersion(this.selectedDocument.id, fd).subscribe({
+            next: async (val) => {
+                await this.loadingService.hide();
+                this.objectService.responseMessage(val);
+                this.newVersionFile = null;
+                this.newVersionComment = "";
+                this.loadVersions();
+                this.readData();
+            },
+            error: async (err) => {
+                await this.loadingService.hide();
+                this.objectService.errorMessage(err);
+            }
         });
     }
 
@@ -482,7 +512,7 @@ export class DocumentsPage implements OnInit {
         });
     }
 
-    addRight() {
+    async addRight() {
         let right = {} as DocumentRight;
         if (this.rightUser.id > 0) {
             right.userId = this.rightUser.id;
@@ -493,11 +523,18 @@ export class DocumentsPage implements OnInit {
             return;
         }
         right.mayWrite = this.rightMayWrite;
-        this.objectService.requestSent();
-        this.documentsService.addRight(this.selectedDocument.id, right).subscribe(val => {
-            this.objectService.responseMessage(val);
-            this.resetRightForm();
-            this.loadRights();
+        if (!await this.loadingService.show()) { return; }
+        this.documentsService.addRight(this.selectedDocument.id, right).subscribe({
+            next: async (val) => {
+                await this.loadingService.hide();
+                this.objectService.responseMessage(val);
+                this.resetRightForm();
+                this.loadRights();
+            },
+            error: async (err) => {
+                await this.loadingService.hide();
+                this.objectService.errorMessage(err);
+            }
         });
     }
 
@@ -529,19 +566,33 @@ export class DocumentsPage implements OnInit {
         this.isMoveOpen = true;
     }
 
-    submitMove() {
-        this.objectService.requestSent();
+    async submitMove() {
+        if (!await this.loadingService.show()) { return; }
         if (this.moveTarget == 0) {
-            this.documentsService.moveToRoot(this.selectedDocument.id).subscribe(val => {
-                this.objectService.responseMessage(val);
-                this.isMoveOpen = false;
-                this.readData();
+            this.documentsService.moveToRoot(this.selectedDocument.id).subscribe({
+                next: async (val) => {
+                    await this.loadingService.hide();
+                    this.objectService.responseMessage(val);
+                    this.isMoveOpen = false;
+                    this.readData();
+                },
+                error: async (err) => {
+                    await this.loadingService.hide();
+                    this.objectService.errorMessage(err);
+                }
             });
         } else {
-            this.documentsService.moveDocument(this.selectedDocument.id, this.moveTarget).subscribe(val => {
-                this.objectService.responseMessage(val);
-                this.isMoveOpen = false;
-                this.readData();
+            this.documentsService.moveDocument(this.selectedDocument.id, this.moveTarget).subscribe({
+                next: async (val) => {
+                    await this.loadingService.hide();
+                    this.objectService.responseMessage(val);
+                    this.isMoveOpen = false;
+                    this.readData();
+                },
+                error: async (err) => {
+                    await this.loadingService.hide();
+                    this.objectService.errorMessage(err);
+                }
             });
         }
     }
