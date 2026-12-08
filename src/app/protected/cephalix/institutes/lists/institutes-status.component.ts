@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewEncapsulation, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { PopoverController, ModalController } from '@ionic/angular/lazy';
 import { Router } from '@angular/router';
 import { Storage } from '@ionic/storage-angular';
@@ -14,6 +14,8 @@ import { InstituteStatus } from 'src/app/shared/models/cephalix-data-model'
 import { UpdateRenderer } from 'src/app/pipes/ag-update-renderer';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { DateCellRenderer } from 'src/app/pipes/ag-date-renderer';
+import { LoadingService } from 'src/app/services/loading.service';
+
 @Component({
   standalone: false,
     selector: 'cranix-institutes-status',
@@ -22,7 +24,7 @@ import { DateCellRenderer } from 'src/app/pipes/ag-date-renderer';
   changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None
 })
-export class InstitutesStatusComponent {
+export class InstitutesStatusComponent implements OnDestroy {
   context;
   rowData: any[]
   selectedStatus: InstituteStatus = null;
@@ -36,13 +38,22 @@ export class InstitutesStatusComponent {
     public modalCtrl: ModalController,
     public popoverCtrl: PopoverController,
     public languageS: LanguageService,
-    public route: Router
+    public route: Router,
+    private loadingService: LoadingService
   ) {
     this.context = { componentParent: this };
     this.now = new Date().getTime();
     this.readStatus()
   }
-  readStatus() {
+
+  ngOnDestroy() {
+    this.loadingService.hide();
+  }
+
+  async readStatus() {
+    if (!await this.loadingService.show()) {
+      return;
+    }
     this.authService.log('WillEnter EVENT')
     let subs = this.cephalixService.getStatusOfInstitutes().subscribe({
       next: (val) => {
@@ -52,8 +63,12 @@ export class InstitutesStatusComponent {
           return i1.name.toUpperCase() < i2.name.toUpperCase() ? -1 : 1
         });
         this.rowData = val;
+	this.loadingService.hide();
       },
-      error: (err) => { this.authService.log(err) },
+      error: (err) => {
+	      this.loadingService.hide();
+	      this.authService.log(err)
+      },
       complete: () => { subs.unsubscribe() }
     })
   }
@@ -111,7 +126,7 @@ export class InstitutesStatusComponent {
       complete: () => { sub.unsubscribe(); }
     });
   }
-  
+
   redirectToEdit(status: InstituteStatus) {
     this.objectService.selectedObject = this.objectService.getObjectById("institute", status.cephalixInstituteId);
     this.route.navigate([`/pages/cephalix/institutes/${status.cephalixInstituteId}`]);
