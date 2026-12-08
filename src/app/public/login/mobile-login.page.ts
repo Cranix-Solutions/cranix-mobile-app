@@ -1,5 +1,7 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
 //Own modules
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -20,7 +22,7 @@ class server {
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./login.page.scss'],
 })
-export class MobileLoginPage{
+export class MobileLoginPage implements OnDestroy{
     connection: server = new server
     isAddConnectionOpen: boolean = false
     saveConnection: boolean = true;
@@ -29,6 +31,7 @@ export class MobileLoginPage{
     totppin: string = "";
     newConnection: boolean = false;
     titleAddEdit: string = ""
+    private loginSubscription: Subscription
 
     constructor(
         public authService: AuthenticationService,
@@ -60,11 +63,24 @@ export class MobileLoginPage{
         })
     }
 
+    ngOnDestroy() {
+        this.loginSubscription?.unsubscribe();
+    }
+
     onLogin() {
         this.utilsService.savedUrl = this.connection.url;
         this.authService.authenticationState.next(false);
+        // Drop a subscription left over from a previous (failed) attempt so a
+        // later successful login can not save the connection more than once.
+        this.loginSubscription?.unsubscribe();
         this.authService.setUpSession( this.connection.user, this.connection.name )
-        this.authService.authenticationState.subscribe(state => {
+        // The authenticationState is a BehaviorSubject that emits several times
+        // during login. Only react to the successful login (state === true) and
+        // take a single emission so the connection is saved exactly once.
+        this.loginSubscription = this.authService.authenticationState.pipe(
+            filter(state => state === true),
+            take(1)
+        ).subscribe(() => {
             console.log("Login ok")
             if(this.saveConnection){
                 console.log("save connection")
@@ -75,6 +91,7 @@ export class MobileLoginPage{
                 console.log(this.servers)
                 localStorage.setItem("servers", JSON.stringify(this.servers))
             }
+            this.newConnection = false;
             this.isAddConnectionOpen = false;
         })
         
