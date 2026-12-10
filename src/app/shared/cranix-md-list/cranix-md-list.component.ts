@@ -6,6 +6,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { UtilsService } from 'src/app/services/utils.service';
 import { CranixNotesComponent } from 'src/app/shared/cranix-notes/cranix-notes.component'
+import { CranixImportComponent } from 'src/app/shared/cranix-import/cranix-import.component'
 import { ActionsComponent } from '../actions/actions.component';
 
 @Component({
@@ -209,6 +210,32 @@ export class CranixMdListComponent implements OnInit, OnChanges, OnDestroy {
       cssClass: 'big-modal'
     })
     modal.present();
+  }
+
+  /**
+   * Whether the import of a list of objects is supported for this list and the
+   * current user is allowed to do it.
+   */
+  canImport(): boolean {
+    switch (this.objectType) {
+      case 'group': return this.authService.isOneOfAllowed(['group.add', 'group.manage']);
+      case 'room': return this.authService.isOneOfAllowed(['room.add', 'room.manage']);
+      case 'device': return this.authService.isOneOfAllowed(['device.add', 'device.manage']);
+      default: return false;
+    }
+  }
+
+  async openImport() {
+    const modal = await this.modalCtrl.create({
+      component: CranixImportComponent,
+      cssClass: 'medium-modal',
+      componentProps: {
+        objectType: this.objectType
+      },
+      animated: true,
+      showBackdrop: true
+    });
+    (await modal).present();
   }
 
   redirectToDelete = (object) => {

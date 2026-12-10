@@ -15,6 +15,12 @@
       <ion-icon slot="icon-only" name="add-circle"></ion-icon>
     </ion-button>
   }
+    @if((objectType == 'group' || objectType == 'room' || objectType == 'device') && canImport()){
+    <ion-button size="small" fill="solid" (click)="openImport()"
+      matTooltip="{{'Import' | translate}} {{objectType + 's' | translate}}">
+      <ion-icon slot="icon-only" name="cloud-upload"></ion-icon>
+    </ion-button>
+    }
     @if(objectType == 'printer' && authService.isAllowed('printer.add')) {
     <ion-button size="small" fill="solid" (click)="addPrinter()"
       matTooltip="{{'Create a new printer queue' | translate }}">

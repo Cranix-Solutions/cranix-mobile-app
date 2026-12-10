@@ -1,0 +1,57 @@
+<ion-header translucent>
+  <ion-toolbar color="primary">
+    <ion-title>{{ 'Import' | translate }} {{ objectType + 's' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="ion-no-margin" (click)="onSubmit()" [disabled]="disabled || !fileToUpload"
+        matTooltip="{{'Start the import' | translate }}">
+        <ion-icon slot="icon-only" color="success" name="checkmark-sharp"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" size="small" (click)="closeWindow()" [disabled]="disabled">
+        <ion-icon slot="icon-only" color="danger" name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content fullscreen>
+  <ion-list>
+    <ion-item>
+      <ion-label position="stacked">{{ 'CSV file' | translate }}</ion-label>
+      <ion-input type="file" accept=".csv,text/csv" (change)="handleFileInput($event)"></ion-input>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-label class="ion-text-wrap">
+        <p>{{ 'The file must be semicolon separated. Expected columns:' | translate }}</p>
+        <p>{{ expectedColumns.join('; ') }}</p>
+      </ion-label>
+    </ion-item>
+    @if(missing.length > 0){
+    <ion-item lines="none" color="danger">
+      <ion-icon slot="start" name="warning" color="danger"></ion-icon>
+      <ion-label class="ion-text-wrap">
+        {{ 'Missing mandatory columns: ' | translate }}{{ missing.join(', ') }}
+      </ion-label>
+    </ion-item>
+    }
+    @if(fileName){
+    <ion-item lines="none">
+      <ion-label>{{ fileName }} - {{ 'Number of data rows: ' | translate }}{{ rowCount }}</ion-label>
+    </ion-item>
+    }
+  </ion-list>
+  @if(previewRows.length > 0){
+  <ion-grid>
+    <ion-row style="background-color : {{authService.rowColors[2]}}">
+      @for(col of header; track $index){
+      <ion-col size="auto"><b>{{ col }}</b></ion-col>
+      }
+    </ion-row>
+    @for(row of previewRows; track $index){
+    <ion-row style="background-color : {{authService.rowColors[$index%2]}}">
+      @for(val of row; track $index){
+      <ion-col size="auto">{{ val }}</ion-col>
+      }
+    </ion-row>
+    }
+  </ion-grid>
+  }
+</ion-content>

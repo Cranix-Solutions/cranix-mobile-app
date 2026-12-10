@@ -10,6 +10,12 @@
     <ion-fab-button (click)="context.componentParent.redirectToEdit(null)">
       <ion-icon name="add-circle"></ion-icon>
     </ion-fab-button>
+    @if((objectType == 'group' || objectType == 'room' || objectType == 'device') && canImport()){
+    <ion-fab-button (click)="openImport()"
+      matTooltip="{{'Import' | translate}} {{objectType + 's' | translate}}">
+      <ion-icon name="cloud-upload"></ion-icon>
+    </ion-fab-button>
+    }
     @if(objectType == 'printer'){
     <ion-fab-button (click)="context.componentParent.addPrinter($event)" disabled>
       <ion-icon name="print-outline"></ion-icon>

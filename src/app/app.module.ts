@@ -30,6 +30,7 @@ import { GenericObjectService } from './services/generic-object.service';
 import { CrxObjectService } from './services/crx-object-service';
 import { GroupsService } from './services/groups.service';
 import { HwconfsService } from './services/hwconfs.service';
+import { ImportService } from './services/import.service';
 import { InformationsService } from './services/informations.services';
 import { LanguageService } from './services/language.service';
 import { MailService } from './services/mail.service';
@@ -88,6 +89,7 @@ export function createTranslateLoader(http: HttpClient) {
     GenericObjectService,
     GroupsService,
     HwconfsService,
+    ImportService,
     InformationsService,
     LanguageService,
     MailService,

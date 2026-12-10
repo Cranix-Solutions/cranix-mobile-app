@@ -22,6 +22,7 @@ import { SelectColumnsComponent } from 'src/app/shared/select-columns/select-col
 import { hiddenColumns, getObjectKeys } from 'src/app/shared/models/constants';
 import { YesNoBTNRenderer } from 'src/app/pipes/ag-yesno-renderer';
 import { CranixNotesComponent } from '../cranix-notes/cranix-notes.component';
+import { CranixImportComponent } from '../cranix-import/cranix-import.component';
 import { EditBTNRenderer } from 'src/app/pipes/ag-edit-renderer';
 import { UpdateRenderer } from 'src/app/pipes/ag-update-renderer';
 import { SoftwareEditBTNRenderer } from 'src/app/pipes/ag-software-edit-renderer';
@@ -567,6 +568,37 @@ export class CranixListComponent implements OnInit, OnChanges {
       showBackdrop: true
     });
     await popover.present();
+  }
+
+  /**
+   * Whether the import of a list of objects is supported for this list and the
+   * current user is allowed to do it.
+   */
+  canImport(): boolean {
+    switch (this.objectType) {
+      case 'group': return this.authService.isOneOfAllowed(['group.add', 'group.manage']);
+      case 'room': return this.authService.isOneOfAllowed(['room.add', 'room.manage']);
+      case 'device': return this.authService.isOneOfAllowed(['device.add', 'device.manage']);
+      default: return false;
+    }
+  }
+
+  async openImport() {
+    const modal = await this.modalCtrl.create({
+      component: CranixImportComponent,
+      cssClass: 'medium-modal',
+      componentProps: {
+        objectType: this.objectType
+      },
+      animated: true,
+      showBackdrop: true
+    });
+    modal.onDidDismiss().then((dataReturned) => {
+      if (dataReturned.data) {
+        this.authService.log("Objects were imported", dataReturned.data)
+      }
+    });
+    (await modal).present();
   }
 
   async openCollums(ev: any) {
