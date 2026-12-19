@@ -39,8 +39,11 @@
     <ion-button fill="clear" (click)="isFolderFormOpen = true" matTooltip="{{'New folder' | translate}}">
       <ion-icon slot="icon-only" color="tertiary" name="folder-open"></ion-icon>
     </ion-button>
-    <ion-button fill="clear" (click)="isDocumentFormOpen = true" matTooltip="{{'New document' | translate}}">
+    <ion-button fill="clear" (click)="openDocumentForm(false)" matTooltip="{{'New document' | translate}}">
       <ion-icon slot="icon-only" color="success" name="cloud-upload"></ion-icon>
+    </ion-button>
+    <ion-button fill="clear" (click)="openDocumentForm(true)" matTooltip="{{'New online document' | translate}}">
+      <ion-icon slot="icon-only" color="primary" name="create"></ion-icon>
     </ion-button>
     }@else{
     <ion-button fill="clear" (click)="readData()" matTooltip="{{'Refresh' | translate}}">
@@ -105,10 +108,10 @@
     }
     @for(document of currentDocs; track document.id){
     <div class="crx-list-item">
-      <div class="crx-text" (click)="downloadDocument(document)">
+      <div class="crx-text" (click)="isOnlineDocument(document) ? openOnlineDocument(document) : downloadDocument(document)">
         <ion-icon [name]="mimeIcon(document)" color="primary" size="large"></ion-icon>
       </div>
-      <div class="crx-text" (click)="downloadDocument(document)">
+      <div class="crx-text" (click)="isOnlineDocument(document) ? openOnlineDocument(document) : downloadDocument(document)">
         <b>{{document.name}}</b><br>
         @if(showAllFiles && scope=='my'){
         <ion-icon name="folder" color="tertiary"></ion-icon> {{documentFolderPath(document)}}<br>
@@ -171,6 +174,12 @@
 <ion-popover [isOpen]="isDocumentMenuOpen" [event]="menuEvent" (didDismiss)="isDocumentMenuOpen = false">
   <ng-template>
     <ion-list lines="none">
+      @if(menuDocument && isOnlineDocument(menuDocument)){
+      <ion-item button (click)="openOnlineDocument(menuDocument); isDocumentMenuOpen = false">
+        <ion-icon slot="start" name="create" [color]="canEditOnline(menuDocument) ? 'success' : 'medium'"></ion-icon>
+        <ion-label>{{ (canEditOnline(menuDocument) ? 'Edit online document' : 'View online document') | translate}}</ion-label>
+      </ion-item>
+      }
       @if(menuDocument && authService.isAllowed('documents.modify')){
       @if(canLock(menuDocument)){
       <ion-item button (click)="lockDocument(menuDocument); isDocumentMenuOpen = false">
@@ -226,11 +235,11 @@
   </ng-template>
 </ion-popover>
 
-<ion-modal #documentForm [isOpen]="isDocumentFormOpen" (didDismiss)="isDocumentFormOpen = false">
+<ion-modal #documentForm [isOpen]="isDocumentFormOpen" (didDismiss)="isDocumentFormOpen = false" class="big-modal">
   <ng-template>
     <ion-header>
       <ion-toolbar color="primary">
-        <ion-title>{{'New document' | translate}}</ion-title>
+        <ion-title>{{ (newDocIsOnline ? 'New online document' : 'New document') | translate}}</ion-title>
         <ion-buttons slot="end">
           <ion-button class="ion-no-margin" (click)="submitDocument()">
              <ion-icon slot="icon-only" color="success" name="checkmark-sharp"></ion-icon>
@@ -243,10 +252,16 @@
     </ion-header>
     <ion-content>
       <ion-list>
+        @if(newDocIsOnline){
+        <ion-item>
+          <ion-label [position]="authService.settings.labelPlacement">{{'Content' | translate}}</ion-label>
+        </ion-item>
+        }@else{
         <ion-item>
           <ion-label [position]="authService.settings.labelPlacement">{{'File' | translate}}</ion-label>
           <input type="file" (change)="onDocFileSelected($event)">
         </ion-item>
+        }
         <ion-item>
           <ion-label [position]="authService.settings.labelPlacement">{{'Name' | translate}}</ion-label>
           <ion-input [(ngModel)]="docName"></ion-input>
@@ -269,6 +284,9 @@
         </ion-item>
         }
       </ion-list>
+      @if(newDocIsOnline){
+      <quill-editor [(ngModel)]="newDocContent" [styles]="{height: '300px'}"></quill-editor>
+      }
     </ion-content>
   </ng-template>
 </ion-modal>
@@ -369,7 +387,8 @@
         @for(version of versions; track version.id){
         @if(ownDocument(selectedDocument) || isVersionOwner(version) || !selectedDocument.isVersionProtected){
         <div class="crx-list-item">
-          <div class="crx-text">
+          <div class="crx-text" (click)="openVersionContent(version)"
+            [style.cursor]="isOnlineDocument(selectedDocument) ? 'pointer' : 'default'">
             <b>{{'Version' | translate}} {{version.versionNumber}} {{'Creator' | translate}}: {{ version.creator.fullName }} @if(version.isCurrent){ ({{'current' | translate}})}</b><br>
             {{version.fileName}} &middot; {{formatSize(version.size)}} &middot; {{version.created | date:'short'}}<br>
             @if(version.comment && version.comment.length > 0){
@@ -536,6 +555,42 @@
           }
         </ion-list>
       </ion-radio-group>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal #onlineModal [isOpen]="isOnlineOpen" (didDismiss)="isOnlineOpen = false" class="big-modal">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar color="primary">
+        <ion-title>{{ (onlineReadOnly ? 'View online document' : 'Edit online document') | translate }} {{onlineDocument.name}}</ion-title>
+        <ion-buttons slot="end">
+          @if(!onlineReadOnly){
+          <ion-button class="ion-no-margin" (click)="saveOnlineDocument()">
+             <ion-icon slot="icon-only" color="success" name="checkmark-sharp"></ion-icon>
+          </ion-button>
+          }
+          <ion-button (click)="isOnlineOpen = false" fill="clear">
+            <ion-icon slot="icon-only" name="close" color="danger"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      @if(onlineReadOnly){
+      <ion-text color="medium">
+        <p class="ion-padding-start ion-padding-end">{{'Read only' | translate}}</p>
+      </ion-text>
+      <quill-view-html [content]="onlineContent" theme="snow"></quill-view-html>
+      }@else{
+      <quill-editor [(ngModel)]="onlineContent" [styles]="{height: '300px'}"></quill-editor>
+      <ion-list>
+        <ion-item>
+          <ion-label [position]="authService.settings.labelPlacement">{{'Comment' | translate}}</ion-label>
+          <ion-input [(ngModel)]="onlineComment"></ion-input>
+        </ion-item>
+      </ion-list>
+      }
     </ion-content>
   </ng-template>
 </ion-modal>

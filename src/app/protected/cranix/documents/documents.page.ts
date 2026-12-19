@@ -58,6 +58,14 @@ export class DocumentsPage implements OnInit {
     docTags: string = ""
     docProtected: boolean = false
     docUploadFile: File = null
+    newDocIsOnline: boolean = false
+    newDocContent: string = ""
+
+    onlineDocument: Document = new Document()
+    onlineContent: string = ""
+    onlineComment: string = ""
+    onlineReadOnly: boolean = true
+    isOnlineOpen: boolean = false
 
     newFolderName: string = ""
     newFolderDescription: string = ""
@@ -181,6 +189,22 @@ export class DocumentsPage implements OnInit {
         return document.locked && (this.ownDocument(document) || this.isLockedByMe(document));
     }
 
+    isOnlineDocument(document: Document): boolean {
+        return document.mimeType == 'text/html';
+    }
+
+    /**
+     * An online document may only be modified by users who own it or who were
+     * granted write access (document.mayWrite) and who hold the documents.modify
+     * permission. Locked documents can only be edited by the user holding the lock.
+     */
+    canEditOnline(document: Document): boolean {
+        return this.authService.isAllowed('documents.modify')
+            && document.mayWrite
+            && !this.isLockedByOther(document)
+            && (!document.isVersionProtected || this.ownDocument(document));
+    }
+
     updateCurrentView() {
         if (this.scope == 'shared') {
             this.currentFolders = [];
@@ -242,13 +266,32 @@ export class DocumentsPage implements OnInit {
         this.docUploadFile = event.target.files[0];
     }
 
+    openDocumentForm(isOnline: boolean) {
+        this.newDocIsOnline = isOnline;
+        this.docName = "";
+        this.docDescription = "";
+        this.docTags = "";
+        this.docProtected = false;
+        this.docUploadFile = null;
+        this.newDocContent = "";
+        this.isDocumentFormOpen = true;
+    }
+
     async submitDocument() {
-        if (!this.docUploadFile) {
-            this.objectService.warningMessage(this.languageS.trans('Please select a file to upload!'));
-            return;
-        }
         let fd = new FormData();
-        fd.append('file', this.docUploadFile, this.docUploadFile.name);
+        if (this.newDocIsOnline) {
+            if (!this.docName || this.docName.length == 0) {
+                this.objectService.warningMessage(this.languageS.trans('A document name must be set!'));
+                return;
+            }
+            fd.append('file', new Blob([this.newDocContent || ""], { type: "text/html" }), this.onlineFileName(this.docName));
+        } else {
+            if (!this.docUploadFile) {
+                this.objectService.warningMessage(this.languageS.trans('Please select a file to upload!'));
+                return;
+            }
+            fd.append('file', this.docUploadFile, this.docUploadFile.name);
+        }
         if (this.docName && this.docName.length > 0) { fd.append('name', this.docName); }
         if (this.docDescription && this.docDescription.length > 0) { fd.append('description', this.docDescription); }
         if (this.docTags && this.docTags.length > 0) { fd.append('tags', this.docTags); }
@@ -271,11 +314,18 @@ export class DocumentsPage implements OnInit {
 
     closeDocumentForm() {
         this.isDocumentFormOpen = false;
+        this.newDocIsOnline = false;
         this.docName = "";
         this.docDescription = "";
         this.docTags = "";
         this.docProtected = false;
         this.docUploadFile = null;
+        this.newDocContent = "";
+    }
+
+    onlineFileName(name: string): string {
+        let base = (name && name.length > 0) ? name : "document";
+        return base.replace(/[^a-zA-Z0-9._\- ]/g, "_") + ".html";
     }
 
     downloadDocument(document: Document) {
@@ -285,6 +335,63 @@ export class DocumentsPage implements OnInit {
     fetchContent(document: Document) {
         this.documentsService.getContent(document.id).subscribe(resp => {
             this.documentsService.download(resp, document.fileName);
+        });
+    }
+
+    openOnlineDocument(document: Document, version?: DocumentVersion) {
+        this.onlineDocument = document;
+        this.onlineContent = "";
+        this.onlineComment = "";
+        this.onlineReadOnly = version
+            ? !(version.isCurrent && this.canEditOnline(document))
+            : !this.canEditOnline(document);
+        this.isOnlineOpen = true;
+        let content$ = version
+            ? this.documentsService.getVersionContentText(document.id, version.versionNumber)
+            : this.documentsService.getContentText(document.id);
+        content$.subscribe({
+            next: (val) => {
+                this.onlineContent = val;
+            },
+            error: (err) => {
+                this.objectService.errorMessage(err);
+                this.isOnlineOpen = false;
+            }
+        });
+    }
+
+    /**
+     * Opens the content of a version in the online viewer. Only online documents
+     * (rich text / HTML) can be opened this way; for other documents this is a no-op.
+     */
+    openVersionContent(version: DocumentVersion) {
+        if (this.isOnlineDocument(this.selectedDocument)) {
+            this.openOnlineDocument(this.selectedDocument, version);
+        }
+    }
+
+    async saveOnlineDocument() {
+        if (!this.canEditOnline(this.onlineDocument)) {
+            this.objectService.warningMessage(this.languageS.trans('You are not allowed to modify this document!'));
+            return;
+        }
+        let fd = new FormData();
+        fd.append('file', new Blob([this.onlineContent || ""], { type: "text/html" }), this.onlineFileName(this.onlineDocument.name));
+        if (this.onlineComment && this.onlineComment.length > 0) { fd.append('comment', this.onlineComment); }
+        if (!await this.loadingService.show()) { return; }
+        this.documentsService.addVersion(this.onlineDocument.id, fd).subscribe({
+            next: async (val) => {
+                await this.loadingService.hide();
+                this.objectService.responseMessage(val);
+                this.onlineComment = "";
+                this.isOnlineOpen = false;
+                if (this.isVersionsOpen) { this.loadVersions(); }
+                this.readData();
+            },
+            error: async (err) => {
+                await this.loadingService.hide();
+                this.objectService.errorMessage(err);
+            }
         });
     }
 

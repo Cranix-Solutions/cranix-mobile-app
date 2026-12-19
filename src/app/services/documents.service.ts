@@ -52,6 +52,17 @@ export class DocumentsService {
         });
     }
 
+    /**
+     * Loads the current version of a document as plain text. This is used for
+     * online documents (rich text / HTML) which are edited directly in the app.
+     */
+    getContentText(id: number) {
+        return this.http.get(this.url + `/${id}/content`, {
+            headers: this.authService.headers,
+            responseType: 'text'
+        });
+    }
+
     getVersions(id: number) {
         return this.http.get<DocumentVersion[]>(this.url + `/${id}/versions`, { headers: this.authService.headers });
     }
@@ -65,6 +76,17 @@ export class DocumentsService {
             headers: this.authService.headers,
             observe: 'response',
             responseType: 'blob' as 'json'
+        });
+    }
+
+    /**
+     * Loads a specific version of a document as plain text. Used to open online
+     * documents (rich text / HTML) from the version list.
+     */
+    getVersionContentText(id: number, versionNumber: number) {
+        return this.http.get(this.url + `/${id}/versions/${versionNumber}/content`, {
+            headers: this.authService.headers,
+            responseType: 'text'
         });
     }
 
