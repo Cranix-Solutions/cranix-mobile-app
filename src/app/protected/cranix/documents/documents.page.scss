@@ -8,4 +8,58 @@
   .crx-text > ion-icon {
     margin-right: 8px;
   }
+
+  .media-modal {
+    &::part(content) {
+      background: #000;
+    }
+  }
+
+  .media-content {
+    --background: #000;
+  }
+
+  .crx-media {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+  }
+
+  .media-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    height: 48px;
+    width: 48px;
+    --color: #fff;
+    --background: rgba(0, 0, 0, 0.35);
+    --border-radius: 50%;
+  }
+
+  .media-nav-start {
+    left: 12px;
+  }
+
+  .media-nav-end {
+    right: 12px;
+  }
+
+  .media-counter {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+  }
 }

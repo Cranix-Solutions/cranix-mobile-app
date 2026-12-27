@@ -50,9 +50,9 @@
       <ion-icon slot="icon-only" color="tertiary" name="refresh"></ion-icon>
     </ion-button>
     }
-    <!-- ion-button fill="clear" (click)="setViewMode()" matTooltip="{{'Toggle view mode' | translate}}">
+    <ion-button fill="clear" (click)="setViewMode()" matTooltip="{{'Toggle view mode' | translate}}">
       <ion-icon slot="icon-only" color="primary" [name]="viewModes[viewMode]"></ion-icon>
-    </ion-button -->
+    </ion-button>
   </ion-buttons>
 </ion-toolbar>
 @if(scope=='my' && !showAllFiles){
@@ -108,10 +108,10 @@
     }
     @for(document of currentDocs; track document.id){
     <div class="crx-list-item">
-      <div class="crx-text" (click)="isOnlineDocument(document) ? openOnlineDocument(document) : downloadDocument(document)">
+      <div class="crx-text" (click)="openDocument(document)">
         <ion-icon [name]="mimeIcon(document)" color="primary" size="large"></ion-icon>
       </div>
-      <div class="crx-text" (click)="isOnlineDocument(document) ? openOnlineDocument(document) : downloadDocument(document)">
+      <div class="crx-text" (click)="openDocument(document)">
         <b>{{document.name}}</b><br>
         @if(showAllFiles && scope=='my'){
         <ion-icon name="folder" color="tertiary"></ion-icon> {{documentFolderPath(document)}}<br>
@@ -178,6 +178,12 @@
       <ion-item button (click)="openOnlineDocument(menuDocument); isDocumentMenuOpen = false">
         <ion-icon slot="start" name="create" [color]="canEditOnline(menuDocument) ? 'success' : 'medium'"></ion-icon>
         <ion-label>{{ (canEditOnline(menuDocument) ? 'Edit online document' : 'View online document') | translate}}</ion-label>
+      </ion-item>
+      }
+      @if(menuDocument && isMediaDocument(menuDocument)){
+      <ion-item button (click)="openMedia(menuDocument); isDocumentMenuOpen = false">
+        <ion-icon slot="start" name="eye" color="primary"></ion-icon>
+        <ion-label>{{ (isVideo(menuDocument) ? 'Play video' : 'View image') | translate}}</ion-label>
       </ion-item>
       }
       @if(menuDocument && authService.isAllowed('documents.modify')){
@@ -388,7 +394,7 @@
         @if(ownDocument(selectedDocument) || isVersionOwner(version) || !selectedDocument.isVersionProtected){
         <div class="crx-list-item">
           <div class="crx-text" (click)="openVersionContent(version)"
-            [style.cursor]="isOnlineDocument(selectedDocument) ? 'pointer' : 'default'">
+            [style.cursor]="(isOnlineDocument(selectedDocument) || isMediaDocument(selectedDocument)) ? 'pointer' : 'default'">
             <b>{{'Version' | translate}} {{version.versionNumber}} {{'Creator' | translate}}: {{ version.creator.fullName }} @if(version.isCurrent){ ({{'current' | translate}})}</b><br>
             {{version.fileName}} &middot; {{formatSize(version.size)}} &middot; {{version.created | date:'short'}}<br>
             @if(version.comment && version.comment.length > 0){
@@ -590,6 +596,49 @@
           <ion-input [(ngModel)]="onlineComment"></ion-input>
         </ion-item>
       </ion-list>
+      }
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal #mediaModal [isOpen]="isMediaOpen" (didDismiss)="closeMedia()" class="media-modal">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar color="dark">
+        <ion-title>{{mediaDocument ? mediaDocument.name : ''}}</ion-title>
+        <ion-buttons slot="end">
+          @if(hasImageSlideshow()){
+          <ion-button fill="clear" (click)="toggleSlideshow()"
+            matTooltip="{{ (slideshowPlaying ? 'Pause slideshow' : 'Start slideshow') | translate}}">
+            <ion-icon slot="icon-only" [name]="slideshowPlaying ? 'pause' : 'play'"></ion-icon>
+          </ion-button>
+          }
+          <ion-button fill="clear" (click)="downloadDocument(mediaDocument)"
+            matTooltip="{{'Download' | translate}}">
+            <ion-icon slot="icon-only" name="download"></ion-icon>
+          </ion-button>
+          <ion-button (click)="closeMedia()" fill="clear">
+            <ion-icon slot="icon-only" name="close"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="media-content" [scrollY]="false">
+      @if(mediaUrl){
+        @if(isVideo(mediaDocument)){
+        <video class="crx-media" [src]="mediaUrl" controls autoplay></video>
+        }@else{
+        <img class="crx-media" [src]="mediaUrl" [alt]="mediaDocument.fileName">
+        }
+      }
+      @if(hasImageSlideshow()){
+      <ion-button class="media-nav media-nav-start" fill="clear" (click)="prevMedia()">
+        <ion-icon slot="icon-only" name="chevron-back"></ion-icon>
+      </ion-button>
+      <ion-button class="media-nav media-nav-end" fill="clear" (click)="nextMedia()">
+        <ion-icon slot="icon-only" name="chevron-forward"></ion-icon>
+      </ion-button>
+      <div class="media-counter">{{mediaIndex + 1}} / {{mediaDocuments.length}}</div>
       }
     </ion-content>
   </ng-template>

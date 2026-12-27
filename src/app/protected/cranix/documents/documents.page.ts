@@ -1,4 +1,5 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { AlertController } from '@ionic/angular/lazy';
 import { Storage } from '@ionic/storage-angular';
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -15,7 +16,7 @@ import { Document, DocumentFolder, DocumentRight, DocumentVersion, Group, User }
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./documents.page.scss'],
 })
-export class DocumentsPage implements OnInit {
+export class DocumentsPage implements OnInit, OnDestroy {
 
     scope: string = 'my'
     viewMode: number = 0;
@@ -67,6 +68,16 @@ export class DocumentsPage implements OnInit {
     onlineReadOnly: boolean = true
     isOnlineOpen: boolean = false
 
+    isMediaOpen: boolean = false
+    mediaDocument: Document = null
+    mediaDocuments: Document[] = []
+    mediaIndex: number = 0
+    mediaVersion: DocumentVersion = null
+    mediaUrl: SafeUrl = null
+    mediaObjectURL: string = ""
+    slideshowPlaying: boolean = false
+    private slideshowTimer: any = null
+
     newFolderName: string = ""
     newFolderDescription: string = ""
 
@@ -89,7 +100,8 @@ export class DocumentsPage implements OnInit {
         public alertCtrl: AlertController,
         private documentsService: DocumentsService,
         private loadingService: LoadingService,
-        private storage: Storage
+        private storage: Storage,
+        private sanitizer: DomSanitizer
     ) {
     }
 
@@ -191,6 +203,37 @@ export class DocumentsPage implements OnInit {
 
     isOnlineDocument(document: Document): boolean {
         return document.mimeType == 'text/html';
+    }
+
+    isImage(document: Document): boolean {
+        return !!document.mimeType && document.mimeType.startsWith('image/');
+    }
+
+    isVideo(document: Document): boolean {
+        return !!document.mimeType && document.mimeType.startsWith('video/');
+    }
+
+    /**
+     * Images and videos can be displayed directly in the browser using HTML5
+     * instead of forcing the user to download them.
+     */
+    isMediaDocument(document: Document): boolean {
+        return this.isImage(document) || this.isVideo(document);
+    }
+
+    /**
+     * Opens a document in the viewer that fits its type: online (HTML) documents
+     * in the rich text editor, images and videos in the HTML5 media viewer and
+     * everything else is downloaded.
+     */
+    openDocument(document: Document) {
+        if (this.isOnlineDocument(document)) {
+            this.openOnlineDocument(document);
+        } else if (this.isMediaDocument(document)) {
+            this.openMedia(document);
+        } else {
+            this.downloadDocument(document);
+        }
     }
 
     /**
@@ -367,7 +410,125 @@ export class DocumentsPage implements OnInit {
     openVersionContent(version: DocumentVersion) {
         if (this.isOnlineDocument(this.selectedDocument)) {
             this.openOnlineDocument(this.selectedDocument, version);
+        } else if (this.isMediaDocument(this.selectedDocument)) {
+            this.openMediaVersion(this.selectedDocument, version);
         }
+    }
+
+    /**
+     * Opens an image or video in the HTML5 media viewer. When the current view
+     * contains more than one image the viewer offers a slideshow over all images
+     * of the view.
+     */
+    openMedia(document: Document) {
+        this.mediaVersion = null;
+        if (this.isImage(document)) {
+            this.mediaDocuments = this.currentDocs.filter(d => this.isImage(d));
+            this.mediaIndex = this.mediaDocuments.findIndex(d => d.id == document.id);
+            if (this.mediaIndex < 0) {
+                this.mediaDocuments = [document];
+                this.mediaIndex = 0;
+            }
+        } else {
+            this.mediaDocuments = [document];
+            this.mediaIndex = 0;
+        }
+        this.isMediaOpen = true;
+        this.loadMedia();
+    }
+
+    /**
+     * Opens a single version of an image or video document in the HTML5 media
+     * viewer. No slideshow is offered for a specific version.
+     */
+    openMediaVersion(document: Document, version: DocumentVersion) {
+        this.mediaVersion = version;
+        this.mediaDocuments = [document];
+        this.mediaIndex = 0;
+        this.isMediaOpen = true;
+        this.loadMedia();
+    }
+
+    loadMedia() {
+        this.releaseMediaUrl();
+        this.mediaDocument = this.mediaDocuments[this.mediaIndex];
+        if (!this.mediaDocument) { return; }
+        const content$ = this.mediaVersion
+            ? this.documentsService.getVersionContent(this.mediaDocument.id, this.mediaVersion.versionNumber)
+            : this.documentsService.getContent(this.mediaDocument.id);
+        content$.subscribe({
+            next: (resp) => {
+                const contentType = resp.headers.get('Content-Type') || this.mediaDocument.mimeType || 'application/octet-stream';
+                const blob: Blob = new Blob([resp.body!], { type: contentType });
+                this.mediaObjectURL = window.URL.createObjectURL(blob);
+                this.mediaUrl = this.sanitizer.bypassSecurityTrustUrl(this.mediaObjectURL);
+            },
+            error: (err) => {
+                this.objectService.errorMessage(err);
+                this.closeMedia();
+            }
+        });
+    }
+
+    releaseMediaUrl() {
+        if (this.mediaObjectURL) {
+            window.URL.revokeObjectURL(this.mediaObjectURL);
+            this.mediaObjectURL = "";
+        }
+        this.mediaUrl = null;
+    }
+
+    closeMedia() {
+        this.stopSlideshow();
+        this.isMediaOpen = false;
+        this.releaseMediaUrl();
+        this.mediaDocuments = [];
+        this.mediaIndex = 0;
+        this.mediaDocument = null;
+        this.mediaVersion = null;
+    }
+
+    hasImageSlideshow(): boolean {
+        return !this.mediaVersion && this.mediaDocuments.length > 1 && this.isImage(this.mediaDocument);
+    }
+
+    nextMedia() {
+        if (this.mediaDocuments.length < 2) { return; }
+        this.mediaIndex = (this.mediaIndex + 1) % this.mediaDocuments.length;
+        this.loadMedia();
+    }
+
+    prevMedia() {
+        if (this.mediaDocuments.length < 2) { return; }
+        this.mediaIndex = (this.mediaIndex - 1 + this.mediaDocuments.length) % this.mediaDocuments.length;
+        this.loadMedia();
+    }
+
+    toggleSlideshow() {
+        if (this.slideshowPlaying) {
+            this.stopSlideshow();
+        } else {
+            this.startSlideshow();
+        }
+    }
+
+    startSlideshow() {
+        if (!this.hasImageSlideshow()) { return; }
+        this.slideshowPlaying = true;
+        this.slideshowTimer = setInterval(() => this.nextMedia(), 4000);
+    }
+
+    stopSlideshow() {
+        this.slideshowPlaying = false;
+        if (this.slideshowTimer) {
+            clearInterval(this.slideshowTimer);
+            this.slideshowTimer = null;
+        }
+    }
+
+    ngOnDestroy() {
+        this.stopSlideshow();
+        this.releaseMediaUrl();
     }
 
     async saveOnlineDocument() {
