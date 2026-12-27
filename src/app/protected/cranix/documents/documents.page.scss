@@ -10,8 +10,17 @@
   }
 
   .media-modal {
+    --width: 60vw;
+    --height: 60vh;
+    --max-width: 95vw;
+    --max-height: 95vh;
+    --min-width: 240px;
+    --min-height: 160px;
     &::part(content) {
       background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      resize: both;
     }
   }
 

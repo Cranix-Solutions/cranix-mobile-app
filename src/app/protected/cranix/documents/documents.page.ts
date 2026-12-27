@@ -75,6 +75,8 @@ export class DocumentsPage implements OnInit, OnDestroy {
     mediaVersion: DocumentVersion = null
     mediaUrl: SafeUrl = null
     mediaObjectURL: string = ""
+    mediaWidth: string = ""
+    mediaHeight: string = ""
     slideshowPlaying: boolean = false
     private slideshowTimer: any = null
 
@@ -449,21 +451,25 @@ export class DocumentsPage implements OnInit, OnDestroy {
         this.loadMedia();
     }
 
-    loadMedia() {
+    async loadMedia() {
         this.releaseMediaUrl();
+        this.resetMediaSize();
         this.mediaDocument = this.mediaDocuments[this.mediaIndex];
         if (!this.mediaDocument) { return; }
         const content$ = this.mediaVersion
             ? this.documentsService.getVersionContent(this.mediaDocument.id, this.mediaVersion.versionNumber)
             : this.documentsService.getContent(this.mediaDocument.id);
+        if (!await this.loadingService.show()) { return; }
         content$.subscribe({
-            next: (resp) => {
+            next: async (resp) => {
+                await this.loadingService.hide();
                 const contentType = resp.headers.get('Content-Type') || this.mediaDocument.mimeType || 'application/octet-stream';
                 const blob: Blob = new Blob([resp.body!], { type: contentType });
                 this.mediaObjectURL = window.URL.createObjectURL(blob);
                 this.mediaUrl = this.sanitizer.bypassSecurityTrustUrl(this.mediaObjectURL);
             },
-            error: (err) => {
+            error: async (err) => {
+                await this.loadingService.hide();
                 this.objectService.errorMessage(err);
                 this.closeMedia();
             }
@@ -478,10 +484,55 @@ export class DocumentsPage implements OnInit, OnDestroy {
         this.mediaUrl = null;
     }
 
+    /**
+     * Sizes the media modal to the aspect ratio of the loaded media and clamps
+     * it to the available viewport. This avoids the disturbing fixed-size window
+     * and the letterboxing that comes with it for pictures and videos.
+     */
+    onMediaLoaded(event: Event) {
+        const el = event.target as HTMLImageElement | HTMLVideoElement;
+        let naturalWidth = 0;
+        let naturalHeight = 0;
+        if (el instanceof HTMLVideoElement) {
+            naturalWidth = el.videoWidth;
+            naturalHeight = el.videoHeight;
+        } else {
+            naturalWidth = (el as HTMLImageElement).naturalWidth;
+            naturalHeight = (el as HTMLImageElement).naturalHeight;
+        }
+        this.fitMediaToViewport(naturalWidth, naturalHeight);
+    }
+
+    /**
+     * Computes the modal size for the given media dimensions. The media is
+     * never upscaled and the resulting window always fits into the viewport.
+     */
+    fitMediaToViewport(naturalWidth: number, naturalHeight: number) {
+        if (!naturalWidth || !naturalHeight) {
+            this.resetMediaSize();
+            return;
+        }
+        const headerHeight = 56;
+        const maxWidth = window.innerWidth * 0.95;
+        const maxHeight = window.innerHeight * 0.95 - headerHeight;
+        const scale = Math.min(1, maxWidth / naturalWidth, maxHeight / naturalHeight);
+        this.mediaWidth = Math.round(naturalWidth * scale) + 'px';
+        this.mediaHeight = Math.round(naturalHeight * scale + headerHeight) + 'px';
+    }
+
+    /**
+     * Falls back to a viewport relative default size while the media is loading.
+     */
+    resetMediaSize() {
+        this.mediaWidth = "";
+        this.mediaHeight = "";
+    }
+
     closeMedia() {
         this.stopSlideshow();
         this.isMediaOpen = false;
         this.releaseMediaUrl();
+        this.resetMediaSize();
         this.mediaDocuments = [];
         this.mediaIndex = 0;
         this.mediaDocument = null;

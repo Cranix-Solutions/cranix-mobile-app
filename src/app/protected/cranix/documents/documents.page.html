@@ -30,12 +30,6 @@
     (ionChange)="readData()" (ionClear)="readData()"></ion-searchbar>
   <ion-buttons slot="end">
     @if(scope=='my'){
-    <ion-buttons slot="end">
-      <ion-button fill="clear" (click)="toggleShowAllFiles()"
-        matTooltip="{{ (showAllFiles ? 'Show folders' : 'Show all files') | translate }}">
-        <ion-icon slot="icon-only" [color]="showAllFiles ? 'primary' : 'medium'" name="documents"></ion-icon>
-      </ion-button>
-    </ion-buttons>
     <ion-button fill="clear" (click)="isFolderFormOpen = true" matTooltip="{{'New folder' | translate}}">
       <ion-icon slot="icon-only" color="tertiary" name="folder-open"></ion-icon>
     </ion-button>
@@ -44,6 +38,10 @@
     </ion-button>
     <ion-button fill="clear" (click)="openDocumentForm(true)" matTooltip="{{'New online document' | translate}}">
       <ion-icon slot="icon-only" color="primary" name="create"></ion-icon>
+    </ion-button>
+    <ion-button fill="clear" (click)="toggleShowAllFiles()"
+      matTooltip="{{ (showAllFiles ? 'Show folders' : 'Show all files') | translate }}">
+      <ion-icon slot="icon-only" [color]="showAllFiles ? 'primary' : 'medium'" name="documents"></ion-icon>
     </ion-button>
     }@else{
     <ion-button fill="clear" (click)="readData()" matTooltip="{{'Refresh' | translate}}">
@@ -601,7 +599,9 @@
   </ng-template>
 </ion-modal>
 
-<ion-modal #mediaModal [isOpen]="isMediaOpen" (didDismiss)="closeMedia()" class="media-modal">
+<ion-modal #mediaModal [isOpen]="isMediaOpen" (didDismiss)="closeMedia()"
+  class="media-modal"
+  [style.--width]="mediaWidth" [style.--height]="mediaHeight">
   <ng-template>
     <ion-header>
       <ion-toolbar color="dark">
@@ -626,9 +626,9 @@
     <ion-content class="media-content" [scrollY]="false">
       @if(mediaUrl){
         @if(isVideo(mediaDocument)){
-        <video class="crx-media" [src]="mediaUrl" controls autoplay></video>
+        <video class="crx-media" [src]="mediaUrl" controls autoplay (loadedmetadata)="onMediaLoaded($event)"></video>
         }@else{
-        <img class="crx-media" [src]="mediaUrl" [alt]="mediaDocument.fileName">
+        <img class="crx-media" [src]="mediaUrl" [alt]="mediaDocument.fileName" (load)="onMediaLoaded($event)">
         }
       }
       @if(hasImageSlideshow()){
