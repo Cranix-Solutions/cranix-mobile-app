@@ -621,6 +621,10 @@
             (onChange)="shareUser = $event.value"></cranix-search>
         </ion-item>
         <ion-item>
+          <cranix-search objectType="group" [items]="groups" emptyLabel="Select a group"
+            (onChange)="shareGroup = $event.value"></cranix-search>
+        </ion-item>
+        <ion-item>
           <ion-label [position]="authService.settings.labelPlacement">{{'or E-mail address' | translate}}</ion-label>
           <ion-input type="email" [(ngModel)]="shareEmail"></ion-input>
         </ion-item>

@@ -936,7 +936,7 @@
     "Send access link": "Zugriffslink senden",
     "Revoke access": "Zugriff entziehen",
     "No external access": "Kein externer Zugriff",
-    "Please select a user or enter an email address!": "Bitte wählen Sie einen Benutzer oder geben Sie eine E-Mail-Adresse ein!",
+    "Please select a user, a group or enter an email address!": "Bitte wählen Sie einen Benutzer, eine Gruppe oder geben Sie eine E-Mail-Adresse ein!",
     "Do you realy want to revoke the access?": "Möchten Sie den Zugriff wirklich entziehen?",
     "Shared document": "Freigegebenes Dokument",
     "Open document": "Dokument öffnen",

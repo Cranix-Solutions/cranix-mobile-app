@@ -84,6 +84,7 @@ export class DocumentsPage implements OnInit {
     isShareOpen: boolean = false
     shares: DocumentShare[] = []
     shareUser: User = new User()
+    shareGroup: Group = new Group()
     shareEmail: string = ""
     shareMayWrite: boolean = false
     shareValidFrom: string = ""
@@ -784,6 +785,7 @@ export class DocumentsPage implements OnInit {
 
     resetShareForm() {
         this.shareUser = new User();
+        this.shareGroup = new Group();
         this.shareEmail = "";
         this.shareMayWrite = false;
         this.shareValidFrom = "";
@@ -791,9 +793,12 @@ export class DocumentsPage implements OnInit {
     }
 
     shareRecipient(share: DocumentShare): string {
-        if (share.sharedWith && share.sharedWith.fullName) { return share.sharedWith.fullName; }
-        if (share.sharedWith && share.sharedWith.uid) { return share.sharedWith.uid; }
-        return share.emailAddress;
+        let name = "";
+        if (share.sharedWith && share.sharedWith.fullName) { name = share.sharedWith.fullName; }
+        else if (share.sharedWith && share.sharedWith.uid) { name = share.sharedWith.uid; }
+        else { name = share.emailAddress; }
+        if (share.sharedGroup && share.sharedGroup.name) { name = name + " (" + share.sharedGroup.name + ")"; }
+        return name;
     }
 
     /**
@@ -806,13 +811,17 @@ export class DocumentsPage implements OnInit {
     }
 
     async submitShare() {
-        if ((!this.shareUser || this.shareUser.id == 0) && (!this.shareEmail || this.shareEmail.length == 0)) {
-            this.objectService.warningMessage(this.languageS.trans('Please select a user or enter an email address!'));
+        const hasUser = this.shareUser && this.shareUser.id > 0;
+        const hasGroup = this.shareGroup && this.shareGroup.id > 0;
+        const hasEmail = this.shareEmail && this.shareEmail.length > 0;
+        if (!hasUser && !hasGroup && !hasEmail) {
+            this.objectService.warningMessage(this.languageS.trans('Please select a user, a group or enter an email address!'));
             return;
         }
         let share = new DocumentShare();
-        if (this.shareUser && this.shareUser.id > 0) { share.userId = this.shareUser.id; }
-        if (this.shareEmail && this.shareEmail.length > 0) { share.emailAddress = this.shareEmail; }
+        if (hasUser) { share.userId = this.shareUser.id; }
+        if (hasGroup) { share.groupId = this.shareGroup.id; }
+        if (hasEmail) { share.emailAddress = this.shareEmail; }
         share.mayWrite = this.shareMayWrite;
         if (this.shareValidFrom) { share.validFrom = this.toIsoDate(this.shareValidFrom); }
         if (this.shareValidUntil) { share.validUntil = this.toIsoDate(this.shareValidUntil); }

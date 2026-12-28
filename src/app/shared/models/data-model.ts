@@ -813,6 +813,8 @@ export class DocumentShare {
 	documentId: number = 0
 	sharedWith: User = null
 	userId: number = 0
+	sharedGroup: Group = null
+	groupId: number = 0
 	emailAddress: string = ""
 	mayWrite: boolean = false
 	validFrom: Date | string = null

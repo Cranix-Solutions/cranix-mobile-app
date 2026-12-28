@@ -704,7 +704,7 @@
     "Send access link": "Send access link",
     "Revoke access": "Revoke access",
     "No external access": "No external access",
-    "Please select a user or enter an email address!": "Please select a user or enter an email address!",
+    "Please select a user, a group or enter an email address!": "Please select a user, a group or enter an email address!",
     "Do you realy want to revoke the access?": "Do you realy want to revoke the access?",
     "Shared document": "Shared document",
     "Open document": "Open document",

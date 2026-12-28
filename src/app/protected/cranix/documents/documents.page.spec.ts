@@ -69,6 +69,27 @@ describe('DocumentsPage', () => {
     expect(args[1].validUntil).toBe('2026-02-01T00:00:00');
   });
 
+  it('builds a share request for a group', async () => {
+    const service = {
+      share: jasmine.createSpy('share').and.returnValue(of({ code: 'OK' })),
+      getShares: () => of([])
+    } as any;
+    const objects = { responseMessage: () => { }, warningMessage: () => { } } as any;
+    const loading = { show: () => Promise.resolve(true), hide: () => Promise.resolve() } as any;
+    const page = new DocumentsPage(
+      { isAllowed: () => true } as any, objects, { trans: (t) => t } as any,
+      {} as any, service, loading, {} as any);
+    page.selectedDocument = image(8);
+    page.shareGroup = { id: 4 } as any;
+
+    await page.submitShare();
+
+    expect(service.share).toHaveBeenCalled();
+    const args = service.share.calls.mostRecent().args;
+    expect(args[0]).toBe(8);
+    expect(args[1].groupId).toBe(4);
+  });
+
   it('does not send a share request without a recipient', async () => {
     const service = { share: jasmine.createSpy('share') } as any;
     let warned = false;
