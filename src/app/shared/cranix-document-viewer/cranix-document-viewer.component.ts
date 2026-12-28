@@ -221,7 +221,10 @@ export class CranixDocumentViewerComponent implements OnDestroy {
         const item = this.current();
         if (!item || !this.source) { return; }
         const kind = this.kind(item);
-        if (!await this.loadingService.show()) { return; }
+        // Do not show the blocking loading overlay while the slideshow is
+        // running, otherwise it would pop up on every slide.
+        const showLoading = !this.slideshowPlaying;
+        if (showLoading && !await this.loadingService.show()) { return; }
         this.source.loadContent(item, this.index).subscribe({
             next: async (blob) => {
                 this.loadedBlob = blob;
@@ -242,10 +245,10 @@ export class CranixDocumentViewerComponent implements OnDestroy {
                         this.mediaUrl = this.sanitizer.bypassSecurityTrustUrl(this.rawObjectUrl);
                     }
                 }
-                await this.loadingService.hide();
+                if (showLoading) { await this.loadingService.hide(); }
             },
             error: async (err) => {
-                await this.loadingService.hide();
+                if (showLoading) { await this.loadingService.hide(); }
                 this.objectService.errorMessage(err);
                 this.close();
             }
