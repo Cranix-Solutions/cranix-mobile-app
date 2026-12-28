@@ -194,4 +194,17 @@ export class SelfManagementService {
         console.log(url);
         return this.http.post<ServerResponse>(url, fd, { headers: this.authService.formHeaders })
     }
+
+    /**
+     * Stores edited textual content back to the file. This reuses the existing
+     * upload endpoint, which overwrites an existing file in place.
+     */
+    saveFile(dirPath: string, fileName: string, content: string, mimeType: string = 'text/plain') {
+        const url = this.hostname + "/selfmanagement/myFiles/upload";
+        console.log(url);
+        const fd = new FormData();
+        fd.append('dirPath', dirPath);
+        fd.append('file', new Blob([content], { type: mimeType }), fileName);
+        return this.http.post<ServerResponse>(url, fd, { headers: this.authService.formHeaders });
+    }
 }

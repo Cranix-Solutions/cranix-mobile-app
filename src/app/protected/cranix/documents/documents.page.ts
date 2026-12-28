@@ -1,5 +1,6 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import { HttpResponse } from '@angular/common/http';
+import { map } from 'rxjs';
 import { AlertController } from '@ionic/angular/lazy';
 import { Storage } from '@ionic/storage-angular';
 import { AuthenticationService } from 'src/app/services/auth.service';
@@ -7,6 +8,7 @@ import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { LanguageService } from 'src/app/services/language.service';
 import { DocumentsService } from 'src/app/services/documents.service';
 import { LoadingService } from 'src/app/services/loading.service';
+import { CranixDocumentViewerComponent, DocumentViewItem, DocumentViewerSource, documentViewKind, isTextualKind } from 'src/app/shared/cranix-document-viewer/cranix-document-viewer.component';
 import { Document, DocumentFolder, DocumentRight, DocumentVersion, Group, User } from 'src/app/shared/models/data-model';
 
 @Component({
@@ -16,7 +18,9 @@ import { Document, DocumentFolder, DocumentRight, DocumentVersion, Group, User }
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./documents.page.scss'],
 })
-export class DocumentsPage implements OnInit, OnDestroy {
+export class DocumentsPage implements OnInit {
+
+    @ViewChild('viewer') viewer: CranixDocumentViewerComponent;
 
     scope: string = 'my'
     viewMode: number = 0;
@@ -62,24 +66,6 @@ export class DocumentsPage implements OnInit, OnDestroy {
     newDocIsOnline: boolean = false
     newDocContent: string = ""
 
-    onlineDocument: Document = new Document()
-    onlineContent: string = ""
-    onlineComment: string = ""
-    onlineReadOnly: boolean = true
-    isOnlineOpen: boolean = false
-
-    isMediaOpen: boolean = false
-    mediaDocument: Document = null
-    mediaDocuments: Document[] = []
-    mediaIndex: number = 0
-    mediaVersion: DocumentVersion = null
-    mediaUrl: SafeUrl = null
-    mediaObjectURL: string = ""
-    mediaWidth: string = ""
-    mediaHeight: string = ""
-    slideshowPlaying: boolean = false
-    private slideshowTimer: any = null
-
     newFolderName: string = ""
     newFolderDescription: string = ""
 
@@ -102,8 +88,7 @@ export class DocumentsPage implements OnInit, OnDestroy {
         public alertCtrl: AlertController,
         private documentsService: DocumentsService,
         private loadingService: LoadingService,
-        private storage: Storage,
-        private sanitizer: DomSanitizer
+        private storage: Storage
     ) {
     }
 
@@ -224,18 +209,105 @@ export class DocumentsPage implements OnInit, OnDestroy {
     }
 
     /**
-     * Opens a document in the viewer that fits its type: online (HTML) documents
-     * in the rich text editor, images and videos in the HTML5 media viewer and
-     * everything else is downloaded.
+     * True when the document can be shown inline in the browser (image, video,
+     * audio, pdf, online html, markdown or plain text). Everything else is
+     * downloaded instead.
+     */
+    isViewable(document: Document): boolean {
+        return documentViewKind(document) != 'download';
+    }
+
+    /**
+     * Opens a document in the shared document viewer. Types the browser can not
+     * render are downloaded as before.
      */
     openDocument(document: Document) {
-        if (this.isOnlineDocument(document)) {
-            this.openOnlineDocument(document);
-        } else if (this.isMediaDocument(document)) {
-            this.openMedia(document);
-        } else {
+        if (!this.isViewable(document)) {
             this.downloadDocument(document);
+            return;
         }
+        if (!this.viewer) { return; }
+        this.viewer.open(this.buildDocumentSource(document, this.currentDocs));
+    }
+
+    private toViewItem(document: Document, editable: boolean = false): DocumentViewItem {
+        return {
+            name: document.name,
+            fileName: document.fileName,
+            mimeType: document.mimeType,
+            size: document.size,
+            editable: editable
+        };
+    }
+
+    private toBlob(resp: HttpResponse<Blob>, document: Document): Blob {
+        const contentType = resp.headers.get('Content-Type') || document.mimeType || 'application/octet-stream';
+        return new Blob([resp.body!], { type: contentType });
+    }
+
+    /**
+     * Builds the source for the shared viewer. When an image is opened all
+     * images of the current view are handed over so the viewer can offer a
+     * slideshow.
+     */
+    buildDocumentSource(document: Document, candidates: Document[] = []): DocumentViewerSource {
+        let docs: Document[] = [document];
+        let startIndex = 0;
+        if (documentViewKind(document) === 'image' && candidates.length > 0) {
+            const images = candidates.filter(d => documentViewKind(d) === 'image');
+            const idx = images.findIndex(d => d.id == document.id);
+            if (idx >= 0) {
+                docs = images;
+                startIndex = idx;
+            }
+        }
+        const mayEdit = this.mayEditContent(document);
+        const items = docs.map((d, i) => this.toViewItem(d, i == startIndex && mayEdit));
+        const source: DocumentViewerSource = {
+            items: items,
+            startIndex: startIndex,
+            loadContent: (item, index) => this.documentsService.getContent(docs[index].id)
+                .pipe(map(resp => this.toBlob(resp, docs[index])))
+        };
+        if (mayEdit) {
+            source.saveContent = (item, index, content, comment) =>
+                this.documentsService.addVersion(docs[index].id, this.buildContentFormData(docs[index], content, comment));
+        }
+        return source;
+    }
+
+    /**
+     * Textual documents (html, markdown, plain text / code) may be edited and
+     * saved as a new version when the user is allowed to modify the document.
+     */
+    mayEditContent(document: Document): boolean {
+        return isTextualKind(documentViewKind(document)) && this.canEditOnline(document);
+    }
+
+    /**
+     * Refreshes the current view (and the open version list) after the viewer
+     * was closed, e.g. after a document was edited and saved.
+     */
+    onViewerClose() {
+        if (this.isVersionsOpen) { this.loadVersions(); }
+        this.readData();
+    }
+
+    private buildContentFormData(document: Document, content: string, comment: string): FormData {
+        let fd = new FormData();
+        fd.append('file', new Blob([content], { type: document.mimeType || 'text/html' }), this.contentFileName(document));
+        if (comment && comment.length > 0) { fd.append('comment', comment); }
+        return fd;
+    }
+
+    /**
+     * Keeps the real file name (and therefore its extension and content type)
+     * when saving edited textual content.
+     */
+    contentFileName(document: Document): string {
+        if (document.fileName && document.fileName.length > 0) { return document.fileName; }
+        let base = (document.name && document.name.length > 0) ? document.name : "document";
+        return base.replace(/[^a-zA-Z0-9._\- ]/g, "_") + ".txt";
     }
 
     /**
@@ -383,228 +455,33 @@ export class DocumentsPage implements OnInit, OnDestroy {
         });
     }
 
-    openOnlineDocument(document: Document, version?: DocumentVersion) {
-        this.onlineDocument = document;
-        this.onlineContent = "";
-        this.onlineComment = "";
-        this.onlineReadOnly = version
-            ? !(version.isCurrent && this.canEditOnline(document))
-            : !this.canEditOnline(document);
-        this.isOnlineOpen = true;
-        let content$ = version
-            ? this.documentsService.getVersionContentText(document.id, version.versionNumber)
-            : this.documentsService.getContentText(document.id);
-        content$.subscribe({
-            next: (val) => {
-                this.onlineContent = val;
-            },
-            error: (err) => {
-                this.objectService.errorMessage(err);
-                this.isOnlineOpen = false;
-            }
-        });
-    }
-
     /**
-     * Opens the content of a version in the online viewer. Only online documents
-     * (rich text / HTML) can be opened this way; for other documents this is a no-op.
+     * Opens a version of the document in the shared viewer. Types the browser
+     * can not render are ignored here; they can be downloaded from the version
+     * list instead.
      */
     openVersionContent(version: DocumentVersion) {
-        if (this.isOnlineDocument(this.selectedDocument)) {
-            this.openOnlineDocument(this.selectedDocument, version);
-        } else if (this.isMediaDocument(this.selectedDocument)) {
-            this.openMediaVersion(this.selectedDocument, version);
+        const document = this.selectedDocument;
+        if (!this.isViewable(document) || !this.viewer) { return; }
+        const mayEdit = this.mayEditContent(document) && version.isCurrent;
+        const item: DocumentViewItem = {
+            name: document.name + ' (' + this.languageS.trans('Version') + ' ' + version.versionNumber + ')',
+            fileName: version.fileName,
+            mimeType: version.mimeType || document.mimeType,
+            size: version.size,
+            editable: mayEdit
+        };
+        const source: DocumentViewerSource = {
+            items: [item],
+            startIndex: 0,
+            loadContent: () => this.documentsService.getVersionContent(document.id, version.versionNumber)
+                .pipe(map(resp => this.toBlob(resp, document)))
+        };
+        if (mayEdit) {
+            source.saveContent = (it, index, content, comment) =>
+                this.documentsService.addVersion(document.id, this.buildContentFormData(document, content, comment));
         }
-    }
-
-    /**
-     * Opens an image or video in the HTML5 media viewer. When the current view
-     * contains more than one image the viewer offers a slideshow over all images
-     * of the view.
-     */
-    openMedia(document: Document) {
-        this.mediaVersion = null;
-        if (this.isImage(document)) {
-            this.mediaDocuments = this.currentDocs.filter(d => this.isImage(d));
-            this.mediaIndex = this.mediaDocuments.findIndex(d => d.id == document.id);
-            if (this.mediaIndex < 0) {
-                this.mediaDocuments = [document];
-                this.mediaIndex = 0;
-            }
-        } else {
-            this.mediaDocuments = [document];
-            this.mediaIndex = 0;
-        }
-        this.isMediaOpen = true;
-        this.loadMedia();
-    }
-
-    /**
-     * Opens a single version of an image or video document in the HTML5 media
-     * viewer. No slideshow is offered for a specific version.
-     */
-    openMediaVersion(document: Document, version: DocumentVersion) {
-        this.mediaVersion = version;
-        this.mediaDocuments = [document];
-        this.mediaIndex = 0;
-        this.isMediaOpen = true;
-        this.loadMedia();
-    }
-
-    async loadMedia() {
-        this.releaseMediaUrl();
-        this.resetMediaSize();
-        this.mediaDocument = this.mediaDocuments[this.mediaIndex];
-        if (!this.mediaDocument) { return; }
-        const content$ = this.mediaVersion
-            ? this.documentsService.getVersionContent(this.mediaDocument.id, this.mediaVersion.versionNumber)
-            : this.documentsService.getContent(this.mediaDocument.id);
-        if (!await this.loadingService.show()) { return; }
-        content$.subscribe({
-            next: async (resp) => {
-                await this.loadingService.hide();
-                const contentType = resp.headers.get('Content-Type') || this.mediaDocument.mimeType || 'application/octet-stream';
-                const blob: Blob = new Blob([resp.body!], { type: contentType });
-                this.mediaObjectURL = window.URL.createObjectURL(blob);
-                this.mediaUrl = this.sanitizer.bypassSecurityTrustUrl(this.mediaObjectURL);
-            },
-            error: async (err) => {
-                await this.loadingService.hide();
-                this.objectService.errorMessage(err);
-                this.closeMedia();
-            }
-        });
-    }
-
-    releaseMediaUrl() {
-        if (this.mediaObjectURL) {
-            window.URL.revokeObjectURL(this.mediaObjectURL);
-            this.mediaObjectURL = "";
-        }
-        this.mediaUrl = null;
-    }
-
-    /**
-     * Sizes the media modal to the aspect ratio of the loaded media and clamps
-     * it to the available viewport. This avoids the disturbing fixed-size window
-     * and the letterboxing that comes with it for pictures and videos.
-     */
-    onMediaLoaded(event: Event) {
-        const el = event.target as HTMLImageElement | HTMLVideoElement;
-        let naturalWidth = 0;
-        let naturalHeight = 0;
-        if (el instanceof HTMLVideoElement) {
-            naturalWidth = el.videoWidth;
-            naturalHeight = el.videoHeight;
-        } else {
-            naturalWidth = (el as HTMLImageElement).naturalWidth;
-            naturalHeight = (el as HTMLImageElement).naturalHeight;
-        }
-        this.fitMediaToViewport(naturalWidth, naturalHeight);
-    }
-
-    /**
-     * Computes the modal size for the given media dimensions. The media is
-     * never upscaled and the resulting window always fits into the viewport.
-     */
-    fitMediaToViewport(naturalWidth: number, naturalHeight: number) {
-        if (!naturalWidth || !naturalHeight) {
-            this.resetMediaSize();
-            return;
-        }
-        const headerHeight = 56;
-        const maxWidth = window.innerWidth * 0.95;
-        const maxHeight = window.innerHeight * 0.95 - headerHeight;
-        const scale = Math.min(1, maxWidth / naturalWidth, maxHeight / naturalHeight);
-        this.mediaWidth = Math.round(naturalWidth * scale) + 'px';
-        this.mediaHeight = Math.round(naturalHeight * scale + headerHeight) + 'px';
-    }
-
-    /**
-     * Falls back to a viewport relative default size while the media is loading.
-     */
-    resetMediaSize() {
-        this.mediaWidth = "";
-        this.mediaHeight = "";
-    }
-
-    closeMedia() {
-        this.stopSlideshow();
-        this.isMediaOpen = false;
-        this.releaseMediaUrl();
-        this.resetMediaSize();
-        this.mediaDocuments = [];
-        this.mediaIndex = 0;
-        this.mediaDocument = null;
-        this.mediaVersion = null;
-    }
-
-    hasImageSlideshow(): boolean {
-        return !this.mediaVersion && this.mediaDocuments.length > 1 && this.isImage(this.mediaDocument);
-    }
-
-    nextMedia() {
-        if (this.mediaDocuments.length < 2) { return; }
-        this.mediaIndex = (this.mediaIndex + 1) % this.mediaDocuments.length;
-        this.loadMedia();
-    }
-
-    prevMedia() {
-        if (this.mediaDocuments.length < 2) { return; }
-        this.mediaIndex = (this.mediaIndex - 1 + this.mediaDocuments.length) % this.mediaDocuments.length;
-        this.loadMedia();
-    }
-
-    toggleSlideshow() {
-        if (this.slideshowPlaying) {
-            this.stopSlideshow();
-        } else {
-            this.startSlideshow();
-        }
-    }
-
-    startSlideshow() {
-        if (!this.hasImageSlideshow()) { return; }
-        this.slideshowPlaying = true;
-        this.slideshowTimer = setInterval(() => this.nextMedia(), 4000);
-    }
-
-    stopSlideshow() {
-        this.slideshowPlaying = false;
-        if (this.slideshowTimer) {
-            clearInterval(this.slideshowTimer);
-            this.slideshowTimer = null;
-        }
-    }
-
-    ngOnDestroy() {
-        this.stopSlideshow();
-        this.releaseMediaUrl();
-    }
-
-    async saveOnlineDocument() {
-        if (!this.canEditOnline(this.onlineDocument)) {
-            this.objectService.warningMessage(this.languageS.trans('You are not allowed to modify this document!'));
-            return;
-        }
-        let fd = new FormData();
-        fd.append('file', new Blob([this.onlineContent || ""], { type: "text/html" }), this.onlineFileName(this.onlineDocument.name));
-        if (this.onlineComment && this.onlineComment.length > 0) { fd.append('comment', this.onlineComment); }
-        if (!await this.loadingService.show()) { return; }
-        this.documentsService.addVersion(this.onlineDocument.id, fd).subscribe({
-            next: async (val) => {
-                await this.loadingService.hide();
-                this.objectService.responseMessage(val);
-                this.onlineComment = "";
-                this.isOnlineOpen = false;
-                if (this.isVersionsOpen) { this.loadVersions(); }
-                this.readData();
-            },
-            error: async (err) => {
-                await this.loadingService.hide();
-                this.objectService.errorMessage(err);
-            }
-        });
+        this.viewer.open(source);
     }
 
     lockDocument(document: Document) {

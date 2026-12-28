@@ -1,11 +1,13 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import { HttpResponse } from '@angular/common/http';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { AuthenticationService } from 'src/app/services/auth.service';
 import { SelfManagementService } from 'src/app/services/selfmanagement.service';
 import { UtilsService } from 'src/app/services/utils.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { DirEntry } from 'src/app/shared/models/data-model';
-import { firstValueFrom } from 'rxjs';
+import { CranixDocumentViewerComponent, DocumentViewItem, DocumentViewerSource, documentViewKind } from 'src/app/shared/cranix-document-viewer/cranix-document-viewer.component';
+import { firstValueFrom, map } from 'rxjs';
 
 @Component({
   standalone: false,
@@ -26,6 +28,8 @@ export class MyDataComponent  implements OnInit {
   isUploadOpen: boolean = false
   newDirName: string = ""
   selectedEntry: DirEntry;
+
+  @ViewChild('viewer') viewer: CranixDocumentViewerComponent;
   constructor(
     private selfService: SelfManagementService,
     private objService: GenericObjectService,
@@ -85,33 +89,50 @@ export class MyDataComponent  implements OnInit {
         this.objService.errorMessage("You have no access in this directory")
       }
     }else{
-      this.selfService.getFile(entry.path).subscribe(
-        (resp) => {
-          const contentType = resp.headers.get('Content-Type') || 'application/octet-stream';
-          const blob: Blob = new Blob([resp.body!], { type: contentType });
-
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-
-          // Optionaler Dateiname aus Header (Content-Disposition)
-          const contentDisposition = resp.headers.get('Content-Disposition');
-          let fileName = 'download';
-          if (contentDisposition) {
-            const match = /filename[^;=\n]*=\s*(\"?)([^\";\n]+)\1/ig.exec(contentDisposition);
-            if (match && match[2]) {
-              fileName = match[2].trim().replace(/"/g, '');
-            }
-          }
-          a.download = fileName;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          window.URL.revokeObjectURL(url);
-          this.disabled = false
-        }
-      )
+      this.disabled = false
+      this.openFile(entry)
     }
+  }
+
+  /**
+   * Shows a file inline in the shared document viewer instead of downloading it
+   * immediately. Textual files may be edited and are stored back into the same
+   * directory.
+   */
+  openFile(entry: DirEntry) {
+    if(!this.viewer) { return }
+    const item: DocumentViewItem = {
+      name: entry.name,
+      fileName: entry.name,
+      mimeType: entry.type,
+      size: entry.size,
+      editable: this.isEditableEntry(entry)
+    }
+    const source: DocumentViewerSource = {
+      items: [item],
+      startIndex: 0,
+      loadContent: () => this.selfService.getFile(entry.path).pipe(map(resp => this.toBlob(resp, entry)))
+    }
+    if(item.editable) {
+      source.saveContent = (it, index, content) =>
+        this.selfService.saveFile(this.parentPath(entry.path), entry.name, content, entry.type)
+    }
+    this.viewer.open(source)
+  }
+
+  private isEditableEntry(entry: DirEntry): boolean {
+    const kind = documentViewKind({ mimeType: entry.type, fileName: entry.name })
+    return entry.may_rm && (kind === 'html' || kind === 'markdown' || kind === 'text')
+  }
+
+  private toBlob(resp: HttpResponse<Blob>, entry: DirEntry): Blob {
+    const contentType = resp.headers.get('Content-Type') || entry.type || 'application/octet-stream';
+    return new Blob([resp.body!], { type: contentType });
+  }
+
+  private parentPath(path: string): string {
+    const idx = path.lastIndexOf('/');
+    return idx > 0 ? path.substring(0, idx) : '/';
   }
   createDir(){
     this.disabled = true

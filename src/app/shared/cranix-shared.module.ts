@@ -11,6 +11,7 @@ import { CheckBoxBTNRenderer } from 'src/app/pipes/ag-checkbox-renderer';
 import { CommonModule } from '@angular/common';
 import { CranixListComponent } from 'src/app/shared/cranix-list/cranix-list.component'
 import { CranixMdListComponent } from 'src/app/shared/cranix-md-list/cranix-md-list.component'
+import { CranixDocumentViewerComponent } from './cranix-document-viewer/cranix-document-viewer.component';
 import { CranixImportComponent } from 'src/app/shared/cranix-import/cranix-import.component'
 import { CranixNotesComponent } from './cranix-notes/cranix-notes.component';
 import { CranixPtmViewComponent } from 'src/app/shared/cranix-ptm-view/cranix-ptm-view.component'
@@ -73,6 +74,7 @@ import { QuillModule } from 'ngx-quill'
     ApplyBTNRenderer,
     ApplyCheckBoxBTNRenderer,
     CheckBoxBTNRenderer,
+    CranixDocumentViewerComponent,
     CranixImportComponent,
     CranixListComponent,
     CranixMdListComponent,
@@ -136,6 +138,7 @@ import { QuillModule } from 'ngx-quill'
     AgChartsModule,
     AgGridModule,
     CommonModule,
+    CranixDocumentViewerComponent,
     CranixImportComponent,
     CranixListComponent,
     CranixMdListComponent,
