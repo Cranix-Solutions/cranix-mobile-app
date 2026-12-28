@@ -10,17 +10,18 @@ import { CranixDocumentViewerComponent, DocumentViewItem, DocumentViewerSource }
 
 /**
  * Trusted page that opens a document which was shared for external access.
- * The page is reached via a token link (trusted/registerDocument/&lt;id&gt;) and
- * loads the document through the token protected "free" endpoints.
+ * The page is reached via a token link
+ * (trusted/externalDocumentAccess/&lt;id&gt;) and loads the document through the
+ * token protected "free" endpoints.
  */
 @Component({
   standalone: false,
-  selector: 'app-register-document',
-  templateUrl: './register-document.component.html',
+  selector: 'app-external-document-access',
+  templateUrl: './external-document-access.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./register-document.component.scss'],
+  styleUrls: ['./external-document-access.component.scss'],
 })
-export class RegisterDocumentComponent implements OnInit, OnDestroy {
+export class ExternalDocumentAccessComponent implements OnInit, OnDestroy {
 
   @ViewChild('viewer') viewer: CranixDocumentViewerComponent;
 

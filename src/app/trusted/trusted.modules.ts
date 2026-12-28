@@ -5,7 +5,7 @@ import { FullCalendarModule } from '@fullcalendar/angular';
 import { CranixSharedModule } from 'src/app/shared/cranix-shared.module';
 import { RegisterCourseComponent } from './register-course/register-course.component';
 import { RegisterPTMComponent } from './register-ptm/register-ptm.component';
-import { RegisterDocumentComponent } from './register-document/register-document.component';
+import { ExternalDocumentAccessComponent } from './external-document-access/external-document-access.component';
 const routes: Routes = [
   {
     path: '',
@@ -19,8 +19,8 @@ const routes: Routes = [
           component: RegisterCourseComponent
         },
         {
-          path: 'registerDocument/:id',
-          component: RegisterDocumentComponent
+          path: 'externalDocumentAccess/:id',
+          component: ExternalDocumentAccessComponent
         }
     ]
   }
@@ -32,7 +32,7 @@ const routes: Routes = [
     FullCalendarModule,
     RouterModule.forChild(routes)
   ],
-  exports: [RouterModule,RegisterPTMComponent, RegisterCourseComponent, RegisterDocumentComponent],
-  declarations: [RegisterPTMComponent, RegisterCourseComponent, RegisterDocumentComponent]
+  exports: [RouterModule,RegisterPTMComponent, RegisterCourseComponent, ExternalDocumentAccessComponent],
+  declarations: [RegisterPTMComponent, RegisterCourseComponent, ExternalDocumentAccessComponent]
 })
 export class TrustedModule {}

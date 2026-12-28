@@ -1,8 +1,8 @@
-import { RegisterDocumentComponent } from './register-document.component';
+import { ExternalDocumentAccessComponent } from './external-document-access.component';
 import { Document } from 'src/app/shared/models/data-model';
 import { of } from 'rxjs';
 
-describe('RegisterDocumentComponent', () => {
+describe('ExternalDocumentAccessComponent', () => {
 
   function document(mayWrite: boolean): Document {
     const doc = new Document();
@@ -14,9 +14,9 @@ describe('RegisterDocumentComponent', () => {
     return doc;
   }
 
-  function create(doc: Document): RegisterDocumentComponent {
+  function create(doc: Document): ExternalDocumentAccessComponent {
     const service = { getFree: () => of(doc) } as any;
-    return new RegisterDocumentComponent(
+    return new ExternalDocumentAccessComponent(
       { snapshot: { params: { id: doc.id } } } as any,
       service,
       { errorMessage: () => { } } as any,
