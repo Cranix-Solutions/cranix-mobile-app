@@ -1,3 +1,20 @@
+@if(inline){
+<div class="crx-inline-viewer">
+  <ion-toolbar [color]="(isImage() || isVideo()) ? 'dark' : 'primary'">
+    <ion-buttons slot="end">
+      <ng-container [ngTemplateOutlet]="actions"></ng-container>
+    </ion-buttons>
+  </ion-toolbar>
+  @if(canSave()){
+  <ion-toolbar>
+    <ion-input [(ngModel)]="comment" placeholder="{{'Comment' | translate}}"></ion-input>
+  </ion-toolbar>
+  }
+  <div class="crx-inline-body" [class.crx-media-content]="isImage() || isVideo()">
+    <ng-container [ngTemplateOutlet]="body"></ng-container>
+  </div>
+</div>
+}@else{
 <ion-modal class="crx-document-viewer" [isOpen]="isOpen" (didDismiss)="close()"
   [style.--width]="mediaWidth" [style.--height]="mediaHeight">
   <ng-template>
@@ -5,29 +22,7 @@
       <ion-toolbar [color]="(isImage() || isVideo()) ? 'dark' : 'primary'">
         <ion-title>{{current()?.name}}</ion-title>
         <ion-buttons slot="end">
-          @if(isMarkdown() && isEditable()){
-          <ion-button fill="clear" (click)="toggleMarkdownPreview()"
-            matTooltip="{{ (markdownPreview ? 'Source' : 'Preview') | translate}}">
-            <ion-icon slot="icon-only" [name]="markdownPreview ? 'code-slash' : 'eye'"></ion-icon>
-          </ion-button>
-          }
-          @if(hasSlideshow()){
-          <ion-button fill="clear" (click)="toggleSlideshow()"
-            matTooltip="{{ (slideshowPlaying ? 'Pause slideshow' : 'Start slideshow') | translate}}">
-            <ion-icon slot="icon-only" [name]="slideshowPlaying ? 'pause' : 'play'"></ion-icon>
-          </ion-button>
-          }
-          <ion-button fill="clear" (click)="download()" matTooltip="{{'Download' | translate}}">
-            <ion-icon slot="icon-only" name="download"></ion-icon>
-          </ion-button>
-          @if(canSave()){
-          <ion-button fill="clear" (click)="save()" matTooltip="{{'Save' | translate}}">
-            <ion-icon slot="icon-only" color="success" name="checkmark-sharp"></ion-icon>
-          </ion-button>
-          }
-          <ion-button fill="clear" (click)="close()">
-            <ion-icon slot="icon-only" name="close"></ion-icon>
-          </ion-button>
+          <ng-container [ngTemplateOutlet]="actions"></ng-container>
         </ion-buttons>
       </ion-toolbar>
       @if(canSave()){
@@ -38,60 +33,93 @@
     </ion-header>
     <ion-content class="crx-viewer-content" [class.crx-media-content]="isImage() || isVideo()"
       [scrollY]="!(isImage() || isVideo())">
-      @if(isImage()){
-      <img class="crx-media" [src]="mediaUrl" [alt]="current()?.fileName" (load)="onMediaLoaded($event)">
-      }
-      @if(isVideo()){
-      <video class="crx-media" [src]="mediaUrl" controls autoplay (loadedmetadata)="onMediaLoaded($event)"></video>
-      }
-      @if(isAudio()){
-      <div class="crx-audio">
-        <audio [src]="mediaUrl" controls autoplay></audio>
-      </div>
-      }
-      @if(isPdf()){
-      <iframe class="crx-pdf" [src]="pdfUrl" [title]="current()?.name"></iframe>
-      }
-      @if(isHtml()){
-      @if(isEditable()){
-      <quill-editor [(ngModel)]="textContent" [styles]="{height: 'calc(100vh - 210px)'}"></quill-editor>
-      }@else{
-      <quill-view-html [content]="textContent" theme="snow"></quill-view-html>
-      }
-      }
-      @if(isMarkdown()){
-      @if(showMarkdownSource()){
-      <textarea class="crx-text-editor" [(ngModel)]="textContent"></textarea>
-      }@else{
-      <div class="crx-markdown" [innerHTML]="renderedMarkdown"></div>
-      }
-      }
-      @if(isText()){
-      @if(isEditable()){
-      <textarea class="crx-text-editor" [(ngModel)]="textContent"></textarea>
-      }@else{
-      <pre class="crx-pre">{{textContent}}</pre>
-      }
-      }
-      @if(isDownload()){
-      <div class="crx-download">
-        <ion-icon name="document" size="large"></ion-icon>
-        <p>{{'No preview available' | translate}}</p>
-        <ion-button (click)="download()">
-          <ion-icon slot="start" name="download"></ion-icon>
-          {{'Download' | translate}}
-        </ion-button>
-      </div>
-      }
-      @if(hasSlideshow()){
-      <ion-button class="media-nav media-nav-start" fill="clear" (click)="prevMedia()">
-        <ion-icon slot="icon-only" name="chevron-back"></ion-icon>
-      </ion-button>
-      <ion-button class="media-nav media-nav-end" fill="clear" (click)="nextMedia()">
-        <ion-icon slot="icon-only" name="chevron-forward"></ion-icon>
-      </ion-button>
-      <div class="media-counter">{{index + 1}} / {{items.length}}</div>
-      }
+      <ng-container [ngTemplateOutlet]="body"></ng-container>
     </ion-content>
   </ng-template>
 </ion-modal>
+}
+
+<ng-template #actions>
+  @if(isMarkdown() && isEditable()){
+  <ion-button fill="clear" (click)="toggleMarkdownPreview()"
+    matTooltip="{{ (markdownPreview ? 'Source' : 'Preview') | translate}}">
+    <ion-icon slot="icon-only" [name]="markdownPreview ? 'code-slash' : 'eye'"></ion-icon>
+  </ion-button>
+  }
+  @if(hasSlideshow()){
+  <ion-button fill="clear" (click)="toggleSlideshow()"
+    matTooltip="{{ (slideshowPlaying ? 'Pause slideshow' : 'Start slideshow') | translate}}">
+    <ion-icon slot="icon-only" [name]="slideshowPlaying ? 'pause' : 'play'"></ion-icon>
+  </ion-button>
+  }
+  <ion-button fill="clear" (click)="download()" matTooltip="{{'Download' | translate}}">
+    <ion-icon slot="icon-only" name="download"></ion-icon>
+  </ion-button>
+  @if(canSave()){
+  <ion-button fill="clear" (click)="save()" matTooltip="{{'Save' | translate}}">
+    <ion-icon slot="icon-only" color="success" name="checkmark-sharp"></ion-icon>
+  </ion-button>
+  }
+  @if(!inline){
+  <ion-button fill="clear" (click)="close()">
+    <ion-icon slot="icon-only" name="close"></ion-icon>
+  </ion-button>
+  }
+</ng-template>
+
+<ng-template #body>
+  @if(isImage()){
+  <img class="crx-media" [src]="mediaUrl" [alt]="current()?.fileName" (load)="onMediaLoaded($event)">
+  }
+  @if(isVideo()){
+  <video class="crx-media" [src]="mediaUrl" controls autoplay (loadedmetadata)="onMediaLoaded($event)"></video>
+  }
+  @if(isAudio()){
+  <div class="crx-audio">
+    <audio [src]="mediaUrl" controls autoplay></audio>
+  </div>
+  }
+  @if(isPdf()){
+  <iframe class="crx-pdf" [src]="pdfUrl" [title]="current()?.name"></iframe>
+  }
+  @if(isHtml()){
+  @if(isEditable()){
+  <quill-editor [(ngModel)]="textContent" [styles]="{height: 'calc(100vh - 210px)'}"></quill-editor>
+  }@else{
+  <quill-view-html [content]="textContent" theme="snow"></quill-view-html>
+  }
+  }
+  @if(isMarkdown()){
+  @if(showMarkdownSource()){
+  <textarea class="crx-text-editor" [(ngModel)]="textContent"></textarea>
+  }@else{
+  <div class="crx-markdown" [innerHTML]="renderedMarkdown"></div>
+  }
+  }
+  @if(isText()){
+  @if(isEditable()){
+  <textarea class="crx-text-editor" [(ngModel)]="textContent"></textarea>
+  }@else{
+  <pre class="crx-pre">{{textContent}}</pre>
+  }
+  }
+  @if(isDownload()){
+  <div class="crx-download">
+    <ion-icon name="document" size="large"></ion-icon>
+    <p>{{'No preview available' | translate}}</p>
+    <ion-button (click)="download()">
+      <ion-icon slot="start" name="download"></ion-icon>
+      {{'Download' | translate}}
+    </ion-button>
+  </div>
+  }
+  @if(hasSlideshow()){
+  <ion-button class="media-nav media-nav-start" fill="clear" (click)="prevMedia()">
+    <ion-icon slot="icon-only" name="chevron-back"></ion-icon>
+  </ion-button>
+  <ion-button class="media-nav media-nav-end" fill="clear" (click)="nextMedia()">
+    <ion-icon slot="icon-only" name="chevron-forward"></ion-icon>
+  </ion-button>
+  <div class="media-counter">{{index + 1}} / {{items.length}}</div>
+  }
+</ng-template>

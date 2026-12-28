@@ -1,13 +1,6 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-title>{{selectedDocument ? selectedDocument.name : ('Shared document' | translate)}}</ion-title>
-    <ion-buttons slot="end">
-      @if(selectedDocument){
-      <ion-button fill="clear" (click)="openViewer()" matTooltip="{{'Open document' | translate}}">
-        <ion-icon slot="icon-only" name="eye"></ion-icon>
-      </ion-button>
-      }
-    </ion-buttons>
   </ion-toolbar>
   @if(selectedDocument){
   <ion-toolbar color="light">
@@ -23,5 +16,5 @@
   }
 </ion-header>
 <ion-content>
-  <cranix-document-viewer #viewer (didClose)="loadDocument(false)"></cranix-document-viewer>
+  <cranix-document-viewer [inline]="true" #viewer></cranix-document-viewer>
 </ion-content>

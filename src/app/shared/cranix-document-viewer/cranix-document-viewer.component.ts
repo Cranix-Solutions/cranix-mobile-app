@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, OnDestroy, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
 import { Observable } from 'rxjs';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
@@ -101,6 +101,13 @@ export function isTextualKind(kind: DocumentViewKind): boolean {
     styleUrls: ['./cranix-document-viewer.component.scss'],
 })
 export class CranixDocumentViewerComponent implements OnDestroy {
+
+    /**
+     * When true the viewer is rendered inline (filling its host element) instead
+     * of inside an ion-modal. The default is the modal used by the documents and
+     * my files pages.
+     */
+    @Input() inline: boolean = false;
 
     @Output() didClose = new EventEmitter<void>();
 
@@ -371,7 +378,15 @@ export class CranixDocumentViewerComponent implements OnDestroy {
             next: async (val) => {
                 await this.loadingService.hide();
                 this.objectService.responseMessage(val);
-                this.close();
+                // The API answers with HTTP 200 even for errors.
+                if (val.code != 'OK') { return; }
+                if (this.inline) {
+                    // Stay on the page and show the just saved version.
+                    this.comment = "";
+                    this.loadCurrent();
+                } else {
+                    this.close();
+                }
             },
             error: async (err) => {
                 await this.loadingService.hide();
