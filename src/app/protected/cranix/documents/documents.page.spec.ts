@@ -105,4 +105,28 @@ describe('DocumentsPage', () => {
     expect(service.share).not.toHaveBeenCalled();
     expect(warned).toBeTrue();
   });
+
+  it('keeps the share form when reopened for the same document and resets it for another', () => {
+    const service = { getShares: () => of([]) } as any;
+    const page = new DocumentsPage(
+      { isAllowed: () => true } as any, {} as any, { trans: (t) => t } as any,
+      {} as any, service, {} as any, {} as any);
+    const first = image(1);
+    const second = image(2);
+
+    page.openShares(first);
+    page.shareValidFrom = '2026-01-01T10:00';
+    page.shareValidUntil = '2026-02-01T10:00';
+    page.shareEmail = 'jane@example.com';
+
+    page.openShares(first);
+    expect(page.shareValidFrom).toBe('2026-01-01T10:00');
+    expect(page.shareValidUntil).toBe('2026-02-01T10:00');
+    expect(page.shareEmail).toBe('jane@example.com');
+
+    page.openShares(second);
+    expect(page.shareValidFrom).toBe('');
+    expect(page.shareValidUntil).toBe('');
+    expect(page.shareEmail).toBe('');
+  });
 });

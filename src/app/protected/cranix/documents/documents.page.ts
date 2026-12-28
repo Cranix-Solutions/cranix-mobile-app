@@ -83,6 +83,7 @@ export class DocumentsPage implements OnInit {
 
     isShareOpen: boolean = false
     shares: DocumentShare[] = []
+    shareDocumentId: number = 0
     shareUser: User = new User()
     shareGroup: Group = new Group()
     shareEmail: string = ""
@@ -772,9 +773,18 @@ export class DocumentsPage implements OnInit {
         return this.authService.isAllowed('documents.modify') && !!document && document.mayWrite;
     }
 
+    /**
+     * Opens the share dialog. The recipient and the validity are kept when the
+     * dialog is reopened for the same document (e.g. to retry after an error)
+     * and reset only when another document is shared.
+     */
     openShares(document: Document) {
+        if (this.shareDocumentId !== document.id) {
+            this.shareDocumentId = document.id;
+            this.resetShareForm();
+            this.shares = [];
+        }
         this.selectedDocument = document;
-        this.resetShareForm();
         this.isShareOpen = true;
         this.loadShares();
     }
