@@ -18,6 +18,12 @@ import { LanguageService } from './language.service';
 
 export class AuthenticationService {
     authenticationState = new BehaviorSubject(false);
+    /**
+     * Signals that a session was established from a token link. This is kept
+     * separate from authenticationState because that one controls the app menu,
+     * which must not be shown for external (trusted) pages.
+     */
+    sessionReady = new BehaviorSubject(false);
     isPWA: boolean = false;
     use2fa: boolean = false;
     crx2fa: string = "";
@@ -248,8 +254,9 @@ export class AuthenticationService {
                 //this.loadSettings();
                 console.log(this.session)
                 // Let pages that were opened directly with the token in the url
-                // know that the session is ready (e.g. the trusted pages).
-                this.authenticationState.next(true);
+                // know that the session is ready (e.g. the trusted pages). Do not
+                // set authenticationState: the menu must stay hidden.
+                this.sessionReady.next(true);
                 if (this.session.gotoPath) {
                     this.router.navigate([this.session.gotoPath]);
                 } else {

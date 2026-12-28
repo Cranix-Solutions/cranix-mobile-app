@@ -45,8 +45,8 @@ export class RegisterDocumentComponent implements OnInit, OnDestroy {
     // The token link may open this page directly. In this case the session is
     // created by the app component as soon as the token in the url is resolved.
     // Wait for it before loading the document.
-    this.authSubscription = this.authService.authenticationState.subscribe(state => {
-      if (state && this.authService.session && !this.loaded) {
+    this.authSubscription = this.authService.sessionReady.subscribe(ready => {
+      if (ready && this.authService.session && !this.loaded) {
         this.loadDocument(true);
       }
     });
