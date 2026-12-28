@@ -1,0 +1,19 @@
+<cranix-toolbar title="{{'Shared document' | translate}}"></cranix-toolbar>
+<ion-content class="ion-padding">
+  @if(selectedDocument){
+  <ion-text>
+    <h4>{{selectedDocument.name}}</h4>
+    <p>{{selectedDocument.fileName}} &middot; {{selectedDocument.mimeType}}</p>
+    <p>{{ (selectedDocument.mayWrite ? 'You may edit this document.' : 'Read only') | translate }}</p>
+  </ion-text>
+  <ion-button expand="block" (click)="openViewer()">
+    <ion-icon slot="start" name="eye"></ion-icon>
+    {{'Open document' | translate}}
+  </ion-button>
+  }@else{
+  <ion-text color="medium">
+    <p>{{'Loading data'|translate}}</p>
+  </ion-text>
+  }
+</ion-content>
+<cranix-document-viewer #viewer (didClose)="loadDocument(false)"></cranix-document-viewer>

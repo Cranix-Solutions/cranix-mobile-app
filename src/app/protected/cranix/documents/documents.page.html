@@ -142,6 +142,11 @@
             <ion-icon slot="icon-only" name="lock-open" color="warning"></ion-icon>
           </ion-button>
           }
+          @if(canShare(document)){
+          <ion-button fill="clear" (click)="openShares(document)" matTooltip="{{'Share externally' | translate}}">
+            <ion-icon slot="icon-only" name="link" color="secondary"></ion-icon>
+          </ion-button>
+          }
           @if( scope=='my' ) {
           <ion-button fill="clear" (click)="openEdit(document)" matTooltip="{{'Edit document' | translate}}">
             <ion-icon slot="icon-only" name="create" color="success"></ion-icon>
@@ -201,6 +206,12 @@
       <ion-item button (click)="unlockDocument(menuDocument); isDocumentMenuOpen = false">
         <ion-icon slot="start" name="lock-open" color="warning"></ion-icon>
         <ion-label>{{'Unlock' | translate}}</ion-label>
+      </ion-item>
+      }
+      @if(canShare(menuDocument)){
+      <ion-item button (click)="openShares(menuDocument); isDocumentMenuOpen = false">
+        <ion-icon slot="start" name="link" color="secondary"></ion-icon>
+        <ion-label>{{'Share externally' | translate}}</ion-label>
       </ion-item>
       }
       @if(scope=='my'){
@@ -565,6 +576,70 @@
           }
         </ion-list>
       </ion-radio-group>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal #shareModal [isOpen]="isShareOpen" (didDismiss)="isShareOpen = false">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar color="primary">
+        <ion-title>{{'Share externally' | translate}} {{selectedDocument.name}}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="isShareOpen = false" fill="clear">
+            <ion-icon slot="icon-only" name="close" color="danger"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <ion-list>
+        @for(share of shares; track share.id){
+        <div class="crx-list-item">
+          <div class="crx-text">
+            <b>{{shareRecipient(share)}}</b><br>
+            {{ (share.mayWrite ? 'Read and write' : 'Read only') | translate }}<br>
+            @if(share.validFrom){ {{'Valid from'|translate}}: {{share.validFrom | date:'short'}}<br> }
+            @if(share.validUntil){ {{'Valid until'|translate}}: {{share.validUntil | date:'short'}} }
+          </div>
+          <div class="crx-text-end">
+            <ion-button fill="clear" color="danger" (click)="revokeShare(share)" matTooltip="{{'Revoke access' | translate}}">
+              <ion-icon slot="icon-only" name="trash"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+        }
+        @if(shares.length == 0){
+        <ion-item>
+          <ion-note>{{'No external access' | translate}}</ion-note>
+        </ion-item>
+        }
+      </ion-list>
+      <ion-list>
+        <ion-item>
+          <cranix-search objectType="user" [items]="users" emptyLabel="Select a user"
+            (onChange)="shareUser = $event.value"></cranix-search>
+        </ion-item>
+        <ion-item>
+          <ion-label [position]="authService.settings.labelPlacement">{{'or E-mail address' | translate}}</ion-label>
+          <ion-input type="email" [(ngModel)]="shareEmail"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label [position]="authService.settings.labelPlacement">{{'Valid from' | translate}}</ion-label>
+          <input [(ngModel)]="shareValidFrom" name="shareValidFrom" type="datetime-local">
+        </ion-item>
+        <ion-item>
+          <ion-label [position]="authService.settings.labelPlacement">{{'Valid until' | translate}}</ion-label>
+          <input [(ngModel)]="shareValidUntil" name="shareValidUntil" type="datetime-local">
+        </ion-item>
+        <ion-item>
+          <ion-checkbox [(ngModel)]="shareMayWrite"> {{'May write' | translate}}</ion-checkbox>
+        </ion-item>
+      </ion-list>
+      <ion-button expand="block" (click)="submitShare()">
+        <ion-icon slot="start" name="mail"></ion-icon>
+        {{'Send access link' | translate}}
+      </ion-button>
     </ion-content>
   </ng-template>
 </ion-modal>

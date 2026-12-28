@@ -9,7 +9,7 @@ import { LanguageService } from 'src/app/services/language.service';
 import { DocumentsService } from 'src/app/services/documents.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { CranixDocumentViewerComponent, DocumentViewItem, DocumentViewerSource, documentViewKind, isTextualKind } from 'src/app/shared/cranix-document-viewer/cranix-document-viewer.component';
-import { Document, DocumentFolder, DocumentRight, DocumentVersion, Group, User } from 'src/app/shared/models/data-model';
+import { Document, DocumentFolder, DocumentRight, DocumentShare, DocumentVersion, Group, User } from 'src/app/shared/models/data-model';
 
 @Component({
     standalone: false,
@@ -80,6 +80,14 @@ export class DocumentsPage implements OnInit {
     rightUser: User = new User()
     rightGroup: Group = new Group()
     rightMayWrite: boolean = false
+
+    isShareOpen: boolean = false
+    shares: DocumentShare[] = []
+    shareUser: User = new User()
+    shareEmail: string = ""
+    shareMayWrite: boolean = false
+    shareValidFrom: string = ""
+    shareValidUntil: string = ""
 
     constructor(
         public authService: AuthenticationService,
@@ -753,6 +761,94 @@ export class DocumentsPage implements OnInit {
             this.objectService.responseMessage(val);
             this.loadRights();
         });
+    }
+
+    /**
+     * External access is offered to users who may modify the document (owner or
+     * holder of a write right) and who own the documents.modify permission.
+     */
+    canShare(document: Document): boolean {
+        return this.authService.isAllowed('documents.modify') && !!document && document.mayWrite;
+    }
+
+    openShares(document: Document) {
+        this.selectedDocument = document;
+        this.resetShareForm();
+        this.isShareOpen = true;
+        this.loadShares();
+    }
+
+    loadShares() {
+        this.documentsService.getShares(this.selectedDocument.id).subscribe(val => this.shares = val);
+    }
+
+    resetShareForm() {
+        this.shareUser = new User();
+        this.shareEmail = "";
+        this.shareMayWrite = false;
+        this.shareValidFrom = "";
+        this.shareValidUntil = "";
+    }
+
+    shareRecipient(share: DocumentShare): string {
+        if (share.sharedWith && share.sharedWith.fullName) { return share.sharedWith.fullName; }
+        if (share.sharedWith && share.sharedWith.uid) { return share.sharedWith.uid; }
+        return share.emailAddress;
+    }
+
+    /**
+     * A datetime-local input delivers e.g. "2026-01-01T10:00". The backend
+     * parses ISO-8601 dates, so the seconds are appended when they are missing.
+     */
+    private toIsoDate(value: string): string {
+        if (!value) { return value; }
+        return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? value + ":00" : value;
+    }
+
+    async submitShare() {
+        if ((!this.shareUser || this.shareUser.id == 0) && (!this.shareEmail || this.shareEmail.length == 0)) {
+            this.objectService.warningMessage(this.languageS.trans('Please select a user or enter an email address!'));
+            return;
+        }
+        let share = new DocumentShare();
+        if (this.shareUser && this.shareUser.id > 0) { share.userId = this.shareUser.id; }
+        if (this.shareEmail && this.shareEmail.length > 0) { share.emailAddress = this.shareEmail; }
+        share.mayWrite = this.shareMayWrite;
+        if (this.shareValidFrom) { share.validFrom = this.toIsoDate(this.shareValidFrom); }
+        if (this.shareValidUntil) { share.validUntil = this.toIsoDate(this.shareValidUntil); }
+        if (!await this.loadingService.show()) { return; }
+        this.documentsService.share(this.selectedDocument.id, share).subscribe({
+            next: async (val) => {
+                await this.loadingService.hide();
+                this.objectService.responseMessage(val);
+                this.resetShareForm();
+                this.loadShares();
+            },
+            error: async (err) => {
+                await this.loadingService.hide();
+                this.objectService.errorMessage(err);
+            }
+        });
+    }
+
+    async revokeShare(share: DocumentShare) {
+        const alert = await this.alertCtrl.create({
+            header: this.languageS.trans('Confirm!'),
+            message: this.languageS.trans('Do you realy want to revoke the access?') + " " + this.shareRecipient(share),
+            buttons: [
+                { text: this.languageS.trans('Cancel'), role: 'cancel' },
+                {
+                    text: this.languageS.trans('OK'),
+                    handler: () => {
+                        this.documentsService.revokeShare(this.selectedDocument.id, share.id).subscribe(val => {
+                            this.objectService.responseMessage(val);
+                            this.loadShares();
+                        });
+                    }
+                }
+            ]
+        });
+        alert.present();
     }
 
     openMove(document: Document) {

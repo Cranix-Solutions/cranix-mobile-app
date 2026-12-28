@@ -801,3 +801,22 @@ export class Document {
 	rights: DocumentRight[] = []
 }
 
+/**
+ * An external share of a document. The backend creates a time limited token
+ * session and sends the link by email. The recipient may be an internal CRANIX
+ * user (sharedWith/userId) or an external email address (emailAddress).
+ */
+export class DocumentShare {
+	id: number = 0
+	creator: User = new User()
+	created: Date | string = new Date()
+	documentId: number = 0
+	sharedWith: User = null
+	userId: number = 0
+	emailAddress: string = ""
+	mayWrite: boolean = false
+	validFrom: Date | string = null
+	validUntil: Date | string = null
+	token: string = ""
+}
+

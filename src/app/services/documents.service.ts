@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { UtilsService } from './utils.service';
 import { AuthenticationService } from './auth.service';
-import { Document, DocumentFolder, DocumentRight, DocumentVersion } from '../shared/models/data-model';
+import { Document, DocumentFolder, DocumentRight, DocumentShare, DocumentVersion } from '../shared/models/data-model';
 import { ServerResponse } from '../shared/models/server-models';
 
 @Injectable({
@@ -149,5 +149,45 @@ export class DocumentsService {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* External sharing                                                    */
+    /* ------------------------------------------------------------------ */
+
+    getShares(id: number) {
+        return this.http.get<DocumentShare[]>(this.url + `/${id}/shares`, { headers: this.authService.headers });
+    }
+
+    share(id: number, share: DocumentShare) {
+        return this.http.post<ServerResponse>(this.url + `/${id}/shares`, share, { headers: this.authService.headers });
+    }
+
+    revokeShare(id: number, shareId: number) {
+        return this.http.delete<ServerResponse>(this.url + `/${id}/shares/${shareId}`, { headers: this.authService.headers });
+    }
+
+    getFree(id: number) {
+        return this.http.get<Document>(this.url + `/${id}/free`, { headers: this.authService.headers });
+    }
+
+    getFreeContent(id: number) {
+        return this.http.get<Blob>(this.url + `/${id}/free/content`, {
+            headers: this.authService.headers,
+            observe: 'response',
+            responseType: 'blob' as 'json'
+        });
+    }
+
+    getFreeVersionContent(id: number, versionNumber: number) {
+        return this.http.get<Blob>(this.url + `/${id}/free/versions/${versionNumber}/content`, {
+            headers: this.authService.headers,
+            observe: 'response',
+            responseType: 'blob' as 'json'
+        });
+    }
+
+    saveFreeVersion(id: number, fd: FormData) {
+        return this.http.post<ServerResponse>(this.url + `/${id}/free/versions`, fd, { headers: this.authService.formHeaders });
     }
 }

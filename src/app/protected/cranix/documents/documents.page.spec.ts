@@ -1,5 +1,6 @@
 import { DocumentsPage } from './documents.page';
-import { Document } from 'src/app/shared/models/data-model';
+import { Document, DocumentShare } from 'src/app/shared/models/data-model';
+import { of } from 'rxjs';
 
 describe('DocumentsPage', () => {
 
@@ -29,5 +30,58 @@ describe('DocumentsPage', () => {
     const source = page.buildDocumentSource(image(9), []);
     expect(source.items.length).toBe(1);
     expect(source.startIndex).toBe(0);
+  });
+
+  it('labels a share by the user or the email address', () => {
+    const page = create();
+    const internal = new DocumentShare();
+    internal.sharedWith = { fullName: 'Jane Doe' } as any;
+    expect(page.shareRecipient(internal)).toBe('Jane Doe');
+    const external = new DocumentShare();
+    external.emailAddress = 'jane@example.com';
+    expect(page.shareRecipient(external)).toBe('jane@example.com');
+  });
+
+  it('builds and sends a share request from user, email and validity', async () => {
+    const service = {
+      share: jasmine.createSpy('share').and.returnValue(of({ code: 'OK' })),
+      getShares: () => of([])
+    } as any;
+    const objects = { responseMessage: () => { }, warningMessage: () => { } } as any;
+    const loading = { show: () => Promise.resolve(true), hide: () => Promise.resolve() } as any;
+    const page = new DocumentsPage(
+      { isAllowed: () => true } as any, objects, { trans: (t) => t } as any,
+      {} as any, service, loading, {} as any);
+    page.selectedDocument = image(7);
+    page.shareUser = { id: 5 } as any;
+    page.shareMayWrite = true;
+    page.shareValidFrom = '2026-01-01T00:00:00';
+    page.shareValidUntil = '2026-02-01T00:00:00';
+
+    await page.submitShare();
+
+    expect(service.share).toHaveBeenCalled();
+    const args = service.share.calls.mostRecent().args;
+    expect(args[0]).toBe(7);
+    expect(args[1].userId).toBe(5);
+    expect(args[1].mayWrite).toBeTrue();
+    expect(args[1].validFrom).toBe('2026-01-01T00:00:00');
+    expect(args[1].validUntil).toBe('2026-02-01T00:00:00');
+  });
+
+  it('does not send a share request without a recipient', async () => {
+    const service = { share: jasmine.createSpy('share') } as any;
+    let warned = false;
+    const objects = { responseMessage: () => { }, warningMessage: () => { warned = true; } } as any;
+    const loading = { show: () => Promise.resolve(true), hide: () => Promise.resolve() } as any;
+    const page = new DocumentsPage(
+      { isAllowed: () => true } as any, objects, { trans: (t) => t } as any,
+      {} as any, service, loading, {} as any);
+    page.selectedDocument = image(7);
+
+    await page.submitShare();
+
+    expect(service.share).not.toHaveBeenCalled();
+    expect(warned).toBeTrue();
   });
 });
