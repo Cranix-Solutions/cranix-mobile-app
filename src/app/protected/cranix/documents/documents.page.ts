@@ -84,8 +84,8 @@ export class DocumentsPage implements OnInit {
     isShareOpen: boolean = false
     shares: DocumentShare[] = []
     shareDocumentId: number = 0
-    shareUser: User = new User()
-    shareGroup: Group = new Group()
+    shareUsers: User[] = []
+    shareGroups: Group[] = []
     shareEmail: string = ""
     shareMayWrite: boolean = false
     shareValidFrom: string = ""
@@ -794,8 +794,8 @@ export class DocumentsPage implements OnInit {
     }
 
     resetShareForm() {
-        this.shareUser = new User();
-        this.shareGroup = new Group();
+        this.shareUsers = [];
+        this.shareGroups = [];
         this.shareEmail = "";
         this.shareMayWrite = false;
         this.shareValidFrom = "";
@@ -821,16 +821,16 @@ export class DocumentsPage implements OnInit {
     }
 
     async submitShare() {
-        const hasUser = this.shareUser && this.shareUser.id > 0;
-        const hasGroup = this.shareGroup && this.shareGroup.id > 0;
-        const hasEmail = this.shareEmail && this.shareEmail.length > 0;
-        if (!hasUser && !hasGroup && !hasEmail) {
+        const userIds = (this.shareUsers || []).filter(u => u && u.id > 0).map(u => u.id);
+        const groupIds = (this.shareGroups || []).filter(g => g && g.id > 0).map(g => g.id);
+        const hasEmail = !!this.shareEmail && this.shareEmail.length > 0;
+        if (userIds.length == 0 && groupIds.length == 0 && !hasEmail) {
             this.objectService.warningMessage(this.languageS.trans('Please select a user, a group or enter an email address!'));
             return;
         }
         let share = new DocumentShare();
-        if (hasUser) { share.userId = this.shareUser.id; }
-        if (hasGroup) { share.groupId = this.shareGroup.id; }
+        if (userIds.length > 0) { share.userIds = userIds; }
+        if (groupIds.length > 0) { share.groupIds = groupIds; }
         if (hasEmail) { share.emailAddress = this.shareEmail; }
         share.mayWrite = this.shareMayWrite;
         if (this.shareValidFrom) { share.validFrom = this.toIsoDate(this.shareValidFrom); }
@@ -840,8 +840,12 @@ export class DocumentsPage implements OnInit {
             next: async (val) => {
                 await this.loadingService.hide();
                 this.objectService.responseMessage(val);
-                this.resetShareForm();
-                this.loadShares();
+                // The CRANIX API answers with HTTP 200 even for errors. Only clear
+                // the form and reload the list when the share was really created.
+                if (val.code == 'OK') {
+                    this.resetShareForm();
+                    this.loadShares();
+                }
             },
             error: async (err) => {
                 await this.loadingService.hide();

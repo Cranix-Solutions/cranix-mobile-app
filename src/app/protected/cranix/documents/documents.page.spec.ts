@@ -53,7 +53,7 @@ describe('DocumentsPage', () => {
       { isAllowed: () => true } as any, objects, { trans: (t) => t } as any,
       {} as any, service, loading, {} as any);
     page.selectedDocument = image(7);
-    page.shareUser = { id: 5 } as any;
+    page.shareUsers = [{ id: 5 } as any];
     page.shareMayWrite = true;
     page.shareValidFrom = '2026-01-01T00:00:00';
     page.shareValidUntil = '2026-02-01T00:00:00';
@@ -63,7 +63,7 @@ describe('DocumentsPage', () => {
     expect(service.share).toHaveBeenCalled();
     const args = service.share.calls.mostRecent().args;
     expect(args[0]).toBe(7);
-    expect(args[1].userId).toBe(5);
+    expect(args[1].userIds).toEqual([5]);
     expect(args[1].mayWrite).toBeTrue();
     expect(args[1].validFrom).toBe('2026-01-01T00:00:00');
     expect(args[1].validUntil).toBe('2026-02-01T00:00:00');
@@ -80,14 +80,37 @@ describe('DocumentsPage', () => {
       { isAllowed: () => true } as any, objects, { trans: (t) => t } as any,
       {} as any, service, loading, {} as any);
     page.selectedDocument = image(8);
-    page.shareGroup = { id: 4 } as any;
+    page.shareGroups = [{ id: 4 } as any];
 
     await page.submitShare();
 
     expect(service.share).toHaveBeenCalled();
     const args = service.share.calls.mostRecent().args;
     expect(args[0]).toBe(8);
-    expect(args[1].groupId).toBe(4);
+    expect(args[1].groupIds).toEqual([4]);
+  });
+
+  it('keeps the form when the server answers with an error code', async () => {
+    const service = {
+      share: jasmine.createSpy('share').and.returnValue(of({ code: 'ERROR', value: 'nope' })),
+      getShares: () => of([])
+    } as any;
+    const objects = { responseMessage: () => { }, warningMessage: () => { } } as any;
+    const loading = { show: () => Promise.resolve(true), hide: () => Promise.resolve() } as any;
+    const page = new DocumentsPage(
+      { isAllowed: () => true } as any, objects, { trans: (t) => t } as any,
+      {} as any, service, loading, {} as any);
+    page.selectedDocument = image(7);
+    page.shareUsers = [{ id: 5 } as any];
+    page.shareEmail = 'jane@example.com';
+    page.shareValidFrom = '2026-01-01T10:00';
+
+    await page.submitShare();
+    await new Promise(resolve => setTimeout(resolve));
+
+    expect(page.shareUsers.length).toBe(1);
+    expect(page.shareEmail).toBe('jane@example.com');
+    expect(page.shareValidFrom).toBe('2026-01-01T10:00');
   });
 
   it('does not send a share request without a recipient', async () => {

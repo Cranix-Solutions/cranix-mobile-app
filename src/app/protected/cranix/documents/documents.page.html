@@ -617,12 +617,12 @@
       </ion-list>
       <ion-list>
         <ion-item>
-          <cranix-search objectType="user" [items]="users" emptyLabel="Select a user"
-            (onChange)="shareUser = $event.value"></cranix-search>
+          <cranix-search objectType="user" [items]="users" [multiple]="true" emptyLabel="Select users"
+            [(ngModel)]="shareUsers"></cranix-search>
         </ion-item>
         <ion-item>
-          <cranix-search objectType="group" [items]="groups" emptyLabel="Select a group"
-            (onChange)="shareGroup = $event.value"></cranix-search>
+          <cranix-search objectType="group" [items]="groups" [multiple]="true" emptyLabel="Select groups"
+            [(ngModel)]="shareGroups"></cranix-search>
         </ion-item>
         <ion-item>
           <ion-label [position]="authService.settings.labelPlacement">{{'or E-mail address' | translate}}</ion-label>
