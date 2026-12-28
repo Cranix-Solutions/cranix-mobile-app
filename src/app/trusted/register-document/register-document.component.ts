@@ -1,7 +1,8 @@
-import { Component, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpResponse } from '@angular/common/http';
-import { map } from 'rxjs';
+import { map, Subscription } from 'rxjs';
+import { AuthenticationService } from 'src/app/services/auth.service';
 import { DocumentsService } from 'src/app/services/documents.service';
 import { GenericObjectService } from 'src/app/services/generic-object.service';
 import { Document } from 'src/app/shared/models/data-model';
@@ -19,22 +20,42 @@ import { CranixDocumentViewerComponent, DocumentViewItem, DocumentViewerSource }
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./register-document.component.scss'],
 })
-export class RegisterDocumentComponent implements OnInit {
+export class RegisterDocumentComponent implements OnInit, OnDestroy {
 
   @ViewChild('viewer') viewer: CranixDocumentViewerComponent;
 
   documentId: number;
   selectedDocument: Document = null;
+  private authSubscription: Subscription = null;
+  private loaded: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
     private documentsService: DocumentsService,
-    private objectService: GenericObjectService
+    private objectService: GenericObjectService,
+    private authService: AuthenticationService
   ) { }
 
   ngOnInit() {
     this.documentId = this.route.snapshot.params['id'];
-    this.loadDocument(true);
+    if (this.authService.session) {
+      this.loadDocument(true);
+      return;
+    }
+    // The token link may open this page directly. In this case the session is
+    // created by the app component as soon as the token in the url is resolved.
+    // Wait for it before loading the document.
+    this.authSubscription = this.authService.authenticationState.subscribe(state => {
+      if (state && this.authService.session && !this.loaded) {
+        this.loadDocument(true);
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    if (this.authSubscription) {
+      this.authSubscription.unsubscribe();
+    }
   }
 
   /**
@@ -42,6 +63,7 @@ export class RegisterDocumentComponent implements OnInit {
    * opened as well.
    */
   loadDocument(open: boolean = false) {
+    this.loaded = true;
     this.documentsService.getFree(this.documentId).subscribe({
       next: (val) => {
         this.selectedDocument = val;

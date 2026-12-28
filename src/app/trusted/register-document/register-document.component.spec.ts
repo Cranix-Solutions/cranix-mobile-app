@@ -19,7 +19,8 @@ describe('RegisterDocumentComponent', () => {
     return new RegisterDocumentComponent(
       { snapshot: { params: { id: doc.id } } } as any,
       service,
-      { errorMessage: () => { } } as any);
+      { errorMessage: () => { } } as any,
+      { session: {} } as any);
   }
 
   it('opens the viewer read only when the share has no write access', () => {

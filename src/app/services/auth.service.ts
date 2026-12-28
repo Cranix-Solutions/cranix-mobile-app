@@ -247,7 +247,9 @@ export class AuthenticationService {
                 this.createMenu();
                 //this.loadSettings();
                 console.log(this.session)
-                //this.authenticationState.next(true);
+                // Let pages that were opened directly with the token in the url
+                // know that the session is ready (e.g. the trusted pages).
+                this.authenticationState.next(true);
                 if (this.session.gotoPath) {
                     this.router.navigate([this.session.gotoPath]);
                 } else {
