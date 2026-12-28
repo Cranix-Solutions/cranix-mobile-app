@@ -96,28 +96,45 @@ export class MyDataComponent  implements OnInit {
 
   /**
    * Shows a file inline in the shared document viewer instead of downloading it
-   * immediately. Textual files may be edited and are stored back into the same
-   * directory.
+   * immediately. When an image is opened all images of the current directory are
+   * handed over so the viewer can offer a slideshow. Textual files may be edited
+   * and are stored back into the same directory.
    */
   openFile(entry: DirEntry) {
     if(!this.viewer) { return }
-    const item: DocumentViewItem = {
+    const kind = documentViewKind({ mimeType: entry.type, fileName: entry.name })
+    let entries: DirEntry[] = [entry]
+    let startIndex = 0
+    if(kind === 'image') {
+      const images = this.dirList.filter(e => e.type != 'd'
+        && documentViewKind({ mimeType: e.type, fileName: e.name }) === 'image')
+      const idx = images.findIndex(e => e.path == entry.path)
+      if(idx >= 0) {
+        entries = images
+        startIndex = idx
+      }
+    }
+    const items = entries.map((e, i) => this.toViewItem(e, i == startIndex && this.isEditableEntry(e)))
+    const source: DocumentViewerSource = {
+      items: items,
+      startIndex: startIndex,
+      loadContent: (item, index) => this.selfService.getFile(entries[index].path).pipe(map(resp => this.toBlob(resp, entries[index])))
+    }
+    if(items[startIndex].editable) {
+      source.saveContent = (item, index, content) =>
+        this.selfService.saveFile(this.parentPath(entries[index].path), entries[index].name, content, entries[index].type)
+    }
+    this.viewer.open(source)
+  }
+
+  private toViewItem(entry: DirEntry, editable: boolean = false): DocumentViewItem {
+    return {
       name: entry.name,
       fileName: entry.name,
       mimeType: entry.type,
       size: entry.size,
-      editable: this.isEditableEntry(entry)
+      editable: editable
     }
-    const source: DocumentViewerSource = {
-      items: [item],
-      startIndex: 0,
-      loadContent: () => this.selfService.getFile(entry.path).pipe(map(resp => this.toBlob(resp, entry)))
-    }
-    if(item.editable) {
-      source.saveContent = (it, index, content) =>
-        this.selfService.saveFile(this.parentPath(entry.path), entry.name, content, entry.type)
-    }
-    this.viewer.open(source)
   }
 
   private isEditableEntry(entry: DirEntry): boolean {
