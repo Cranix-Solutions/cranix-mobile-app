@@ -1,23 +1,27 @@
 <ion-header>
   <ion-toolbar color="primary">
-    <ion-title>{{'Shared document' | translate}}</ion-title>
+    <ion-title>{{selectedDocument ? selectedDocument.name : ('Shared document' | translate)}}</ion-title>
+    <ion-buttons slot="end">
+      @if(selectedDocument){
+      <ion-button fill="clear" (click)="openViewer()" matTooltip="{{'Open document' | translate}}">
+        <ion-icon slot="icon-only" name="eye"></ion-icon>
+      </ion-button>
+      }
+    </ion-buttons>
   </ion-toolbar>
-</ion-header>
-<ion-content class="ion-padding">
   @if(selectedDocument){
-  <ion-text>
-    <h4>{{selectedDocument.name}}</h4>
-    <p>{{selectedDocument.fileName}} &middot; {{selectedDocument.mimeType}}</p>
-    <p>{{ (selectedDocument.mayWrite ? 'You may edit this document.' : 'Read only') | translate }}</p>
-  </ion-text>
-  <ion-button expand="block" (click)="openViewer()">
-    <ion-icon slot="start" name="eye"></ion-icon>
-    {{'Open document' | translate}}
-  </ion-button>
+  <ion-toolbar color="light">
+    <ion-label class="crx-document-info">
+      {{selectedDocument.fileName}} &middot; {{selectedDocument.mimeType}}
+      &middot; {{ (selectedDocument.mayWrite ? 'You may edit this document.' : 'Read only') | translate }}
+    </ion-label>
+  </ion-toolbar>
   }@else{
-  <ion-text color="medium">
-    <p>{{'Loading data'|translate}}</p>
-  </ion-text>
+  <ion-toolbar color="light">
+    <ion-label class="crx-document-info">{{'Loading data'|translate}}</ion-label>
+  </ion-toolbar>
   }
+</ion-header>
+<ion-content>
+  <cranix-document-viewer #viewer (didClose)="loadDocument(false)"></cranix-document-viewer>
 </ion-content>
-<cranix-document-viewer #viewer (didClose)="loadDocument(false)"></cranix-document-viewer>
